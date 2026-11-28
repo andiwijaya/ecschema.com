@@ -53,22 +53,26 @@ function sourceConstraints(sources, nodes) {
   const ambiguous = new Set();
   const warnings = [];
   for (const source of sources) {
-    const { a, b, id } = source;
-    if (a === b) { warnings.push({ code: 'short', id }); continue; }
+    const { a, b, id, voltage, type } = source;
+    const capacitor = type === 'capacitor';
+    if (a === b) {
+      if (!capacitor || Math.abs(voltage) > 1e-8) warnings.push({ code: capacitor ? 'capacitor-conflict' : 'short', id });
+      continue;
+    }
     if (sets.find(a) !== sets.find(b)) {
       sets.join(a, b);
       independent.push(source);
-      tree.get(a).push({ next: b, drop: sourceVoltage, id });
-      tree.get(b).push({ next: a, drop: -sourceVoltage, id });
+      tree.get(a).push({ next: b, drop: voltage, id });
+      tree.get(b).push({ next: a, drop: -voltage, id });
       continue;
     }
     const frontier = [{ key: a, drop: 0, path: [] }];
     const visited = new Set([a]);
     for (const step of frontier) {
       if (step.key === b) {
-        if (step.drop !== sourceVoltage) warnings.push({ code: 'conflict', id });
+        if (Math.abs(step.drop - voltage) > 1e-8) warnings.push({ code: capacitor ? 'capacitor-conflict' : 'conflict', id });
         else {
-          warnings.push({ code: 'redundant', id });
+          if (!capacitor) warnings.push({ code: 'redundant', id });
           [id, ...step.path].forEach(item => ambiguous.add(item));
         }
         break;
@@ -83,19 +87,26 @@ function sourceConstraints(sources, nodes) {
   return { independent, ambiguous, warnings };
 }
 
-function solveIsland(nodes, resistors, sources, reference, junctions = [], injection = null) {
+function solveIsland(nodes, resistors, sources, reference, junctions = [], injection = null, capacitors = [], dt = 0) {
   const index = new Map(nodes.filter(node => node !== reference).map((node, i) => [node, i]));
   const size = index.size + sources.length;
   const matrix = Array.from({ length: size }, () => new Float64Array(size + 1));
   const add = (row, col, value) => { if (row !== undefined && col !== undefined) matrix[row][col] += value; };
-  for (const r of resistors) {
-    const a = index.get(r.a), b = index.get(r.b), g = 1 / r.ohms;
+  const stampConductance = (a, b, g) => {
     add(a, a, g); add(b, b, g); add(a, b, -g); add(b, a, -g);
+  };
+  for (const r of resistors) stampConductance(index.get(r.a), index.get(r.b), 1 / r.ohms);
+  if (dt > 0) for (const capacitor of capacitors) {
+    const a = index.get(capacitor.a), b = index.get(capacitor.b);
+    if (a === b) continue;
+    const g = capacitor.farads / dt;
+    stampConductance(a, b, g);
+    add(a, size, g * capacitor.voltage); add(b, size, -g * capacitor.voltage);
   }
   for (const [i, source] of sources.entries()) {
     const a = index.get(source.a), b = index.get(source.b), s = index.size + i;
     add(a, s, 1); add(b, s, -1); add(s, a, 1); add(s, b, -1);
-    matrix[s][size] = sourceVoltage;
+    matrix[s][size] = source.voltage;
   }
   if (injection !== null) matrix[index.get(injection.node)][size] += injection.amps;
   const solution = junctions.length ? solveJunctions(matrix, index, junctions) : solveLinearSystem(matrix);
@@ -140,9 +151,12 @@ function solveJunctions(matrix, index, junctions) {
   return null;
 }
 
-function passiveReading(mode, a, b, first, second) {
+function passiveReading(mode, a, b, first, second, parts) {
+  const capacitors = first === second ? first.capacitors : [...first.capacitors, ...second.capacitors];
+  if (capacitors.some(item => Math.abs(parts.get(item.id)?.voltage ?? item.voltage) > 1e-6)) return meterReading('charged');
   // Any battery in either island has a terminal reachable along a passive path.
   if (first.sources.length || second.sources.length) return meterReading('powered');
+  if (capacitors.length) return meterReading('reactive');
   if (first !== second) return meterReading('open');
   if (mode === 'diode') {
     if (a === b) return meterReading('ok', 0);
@@ -203,7 +217,7 @@ function bridgeCurrents(graph, injection, allowed) {
   return currents;
 }
 
-export function solve(input, defect = null) {
+export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {}) {
   const circuit = validateCircuit(input);
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
@@ -218,6 +232,11 @@ export function solve(input, defect = null) {
   const switches = circuit.components.filter(c => c.type === 'switch').map(c => ({
     ...c, closed: c.closed && !(defect?.kind === 'switch-open' && c.id === broken.id)
   }));
+  const contacts = circuit.components.filter(c => c.type === 'changeover').map(c => ({
+    id: `s:${c.id}`, a: endpoint(c.id, 'c'), b: endpoint(c.id, c.position === 'charge' ? 'a' : 'b')
+  }));
+  const idleContacts = new Set(circuit.components.filter(c => c.type === 'changeover')
+    .map(c => endpoint(c.id, c.position === 'charge' ? 'b' : 'a')));
   const meter = circuit.meter;
   const complete = meter?.red != null && meter.black != null;
   const isAmmeter = complete && meter.mode === 'current' && meter.port === meterPort(meter.mode);
@@ -228,7 +247,8 @@ export function solve(input, defect = null) {
   const joins = [
     ...circuit.wires.map(w => ({ ...w, id: `w:${w.id}` })),
     ...grounds.map(c => ({ id: `g:${c.id}`, a: endpoint(c.id, 'g'), b: groundKey })),
-    ...switches.filter(c => c.closed).map(c => ({ id: `s:${c.id}`, a: endpoint(c.id, 'a'), b: endpoint(c.id, 'b') }))
+    ...switches.filter(c => c.closed).map(c => ({ id: `s:${c.id}`, a: endpoint(c.id, 'a'), b: endpoint(c.id, 'b') })),
+    ...contacts
   ];
   if (shortResistor) joins.push({ id: `f:${shortResistor}`, a: endpoint(shortResistor, 'a'), b: endpoint(shortResistor, 'b') });
   if (isAmmeter) joins.push({ id: meterEdge, a: meter.red, b: meter.black });
@@ -246,9 +266,14 @@ export function solve(input, defect = null) {
     const a = pinNodes.get(pa), b = pinNodes.get(pb);
     islands.join(a, b);
     const ohms = defect?.kind === 'resistor-drift' && c.id === broken.id ? defect.ohms : c.ohms;
-    return { ...c, ohms, a, b, pa, pb };
+    return { ...c, ohms, a, b, pa, pb, voltage: sourceVoltage };
   });
   const nodesFor = edge => ({ ...edge, a: pinNodes.get(edge.pa), b: pinNodes.get(edge.pb) });
+  const capacitors = circuit.components.filter(c => c.type === 'capacitor').map(c => {
+    const item = nodesFor({ ...c, pa: endpoint(c.id, 'a'), pb: endpoint(c.id, 'b'), farads: c.microfarads * 1e-6, voltage: voltages.get(c.id) ?? 0 });
+    islands.join(item.a, item.b);
+    return item;
+  });
   const devices = circuit.components.filter(c => semiconductorTypes.includes(c.type) && c.id !== openLed).map(component => {
     const junctions = junctionModel(component).map(j => ({ ...nodesFor(j), branches: j.branches.map(nodesFor) }));
     for (const j of junctions) islands.join(j.a, j.b);
@@ -256,10 +281,11 @@ export function solve(input, defect = null) {
   });
   for (const node of pinNodes.values()) {
     const group = islands.find(node);
-    if (!groups.has(group)) groups.set(group, { nodes: new Set(), resistors: [], sources: [], junctions: [], devices: [] });
+    if (!groups.has(group)) groups.set(group, { nodes: new Set(), resistors: [], sources: [], junctions: [], devices: [], capacitors: [] });
     groups.get(group).nodes.add(node);
   }
   for (const item of electrical) groups.get(islands.find(item.a))[item.type === 'battery' ? 'sources' : 'resistors'].push(item);
+  for (const item of capacitors) groups.get(islands.find(item.a)).capacitors.push(item);
   for (const device of devices) {
     const group = groups.get(islands.find(device.junctions[0].a));
     group.junctions.push(...device.junctions);
@@ -274,14 +300,16 @@ export function solve(input, defect = null) {
   const faults = new Map();
   const readings = new Map();
   let floating = 0;
-  for (const [group, { nodes: entries, resistors, sources, junctions, devices: localDevices }] of groups) {
+  const ambiguousCapacitors = new Set();
+  for (const [group, { nodes: entries, resistors, sources, junctions, devices: localDevices, capacitors: localCaps }] of groups) {
     const nodes = [...entries];
-    if (!entries.has(ref)) floating += nodes.length;
-    const constraints = sourceConstraints(sources, nodes);
-    warnings.push(...constraints.warnings);
-    const fault = constraints.warnings.find(w => w.code === 'short' || w.code === 'conflict');
+    if (!entries.has(ref) && !(nodes.length === 1 && idleContacts.has(nodes[0]) && !ideal.get(nodes[0]).length)) floating += nodes.length;
+    const clamped = sourceConstraints([...sources, ...localCaps], nodes);
+    warnings.push(...clamped.warnings);
+    const fault = clamped.warnings.find(w => ['short', 'conflict', 'capacitor-conflict'].includes(w.code));
     if (fault) { faults.set(group, fault.code); continue; }
-    const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0], junctions);
+    const constraints = dt > 0 && localCaps.length ? sourceConstraints(sources, nodes) : clamped;
+    const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0], junctions, null, localCaps, dt);
     if (!computed) { warnings.push({ code: junctions.length ? 'nonconvergent' : 'singular' }); continue; }
     const measurements = localDevices.map(({ component, junctions: deviceJunctions }) => ({ component, ...deviceReadings(deviceJunctions, computed.volts) }));
     const invalid = measurements.filter(({ component, incoming }) => incoming.some(([, current]) => Math.abs(current) > limits[component.type]));
@@ -296,6 +324,7 @@ export function solve(input, defect = null) {
       if (entries.has(ref)) absolute.set(node, volts);
     }
     for (const [id, current] of computed.amps) if (!constraints.ambiguous.has(id)) amps.set(id, current);
+    if (localCaps.some(c => constraints.ambiguous.has(c.id))) ambiguousCapacitors.add(group);
     for (const source of sources.filter(s => constraints.ambiguous.has(s.id))) {
       badNets.add(source.a); badNets.add(source.b);
     }
@@ -318,6 +347,16 @@ export function solve(input, defect = null) {
     if (current === null) continue;
     injectBranch(injection, pa, pb, current);
     if (type === 'resistor' && passiveInjection) injectBranch(passiveInjection, pa, pb, current);
+  }
+  for (const item of capacitors) {
+    const { id, pa, pb, a, b, farads } = item;
+    const voltage = difference(pa, pb);
+    const rawCurrent = voltage === null ? null : a === b ? 0 : dt > 0 ? (voltage - item.voltage) * farads / dt : amps.get(id) ?? null;
+    const current = rawCurrent === 0 ? 0 : rawCurrent;
+    parts.set(id, { voltage, current, power: current === null ? null : voltage * current });
+    if (current === null) continue;
+    injectBranch(injection, pa, pb, current);
+    if (passiveInjection) injectBranch(passiveInjection, pa, pb, current);
   }
   for (const { component: { id, type } } of devices) {
     const state = readings.get(id);
@@ -350,6 +389,9 @@ export function solve(input, defect = null) {
       power: 0
     });
   }
+  for (const contact of contacts) {
+    parts.set(contact.id.slice(2), { voltage: difference(contact.a, contact.b), current: calculated.get(contact.id) ?? null, power: 0 });
+  }
   const nodeVolts = new Map(keys.map(key => [key, absolute.get(pinNodes.get(key)) ?? null]));
   const wireCurrents = new Map(circuit.wires.map(w => [w.id, calculated.get(`w:${w.id}`) ?? null]));
   const probe = circuit.probe.p === null ? null : difference(circuit.probe.p, circuit.probe.n ?? groundKey);
@@ -360,13 +402,14 @@ export function solve(input, defect = null) {
     if (!complete) return meterReading('missing-probes');
     const a = pinNodes.get(meter.red), b = pinNodes.get(meter.black);
     const first = islands.find(a), second = islands.find(b);
-    if (['resistance', 'continuity', 'diode'].includes(meter.mode)) return passiveReading(meter.mode, a, b, groups.get(first), groups.get(second));
+    if (['resistance', 'continuity', 'diode'].includes(meter.mode)) return passiveReading(meter.mode, a, b, groups.get(first), groups.get(second), parts);
     const fault = faults.get(first) ?? faults.get(second);
     if (fault) return meterReading(fault);
     if (!isAmmeter) {
       const volts = difference(meter.red, meter.black);
       return volts === null ? meterReading('indeterminate') : meterReading('ok', volts);
     }
+    if (ambiguousCapacitors.has(first)) return meterReading('indeterminate');
     // Source currents can redistribute along loops of ideal conductors and sources.
     // A meter edge that cuts this graph has a unique current from passive device injections.
     for (const source of groups.get(first).sources) addEdge(ideal, { id: `b:${source.id}`, a: source.pa, b: source.pb });

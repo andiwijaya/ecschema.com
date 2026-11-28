@@ -1,8 +1,10 @@
-import { copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire } from './model.mjs';
-import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, layout, route, viewOf } from './schematic.mjs';
+import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire } from './model.mjs';
+import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, layout, route, updateLed, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { meterStrings, strings } from './strings.mjs';
+import { meterStrings, strings, transientStrings } from './strings.mjs';
+import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
+import { transientChart } from './transient-chart.mjs';
 import { meterLessonCircuit, meterLessons } from './meter-lessons.mjs';
 import { ContinuityBuzzer } from './meter-audio.mjs';
 import { initializeMissions } from './mission-ui.mjs';
@@ -17,15 +19,22 @@ const language = document.documentElement.lang;
 const t = strings[language];
 const m = meterStrings[language];
 const s = missionStrings[language];
+const tr = transientStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
 const state = {
   circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
-  simulation: defaultLesson.type && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
-  meterOpen: false, soundEnabled: false, soundUnavailable: false
+  simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
+  meterOpen: Boolean(defaultLesson.transient), soundEnabled: false, soundUnavailable: false
 };
+let transient = new TransientRun();
+let transientTimer = null;
+const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
+const isTransient = () => !troubleshooting && hasCapacitor(state.circuit);
+const clockFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+const renderChart = troubleshooting ? null : transientChart($('#transient-panel'), language);
 const buzzer = new ContinuityBuzzer(window.AudioContext ?? window.webkitAudioContext);
 if (!troubleshooting) {
   try {
@@ -34,7 +43,7 @@ if (!troubleshooting) {
     if (handoff?.locale === language) {
       state.circuit = importCircuit(handoff.circuit);
       state.lesson = handoff.lesson;
-      state.simulation = handoff.simulation;
+      state.simulation = hasCapacitor(state.circuit) ? 'ready' : handoff.simulation;
       state.meterOpen = handoff.meterOpen ?? Boolean(state.circuit.meter);
     }
   } catch { /* A damaged or unavailable session draft does not block the lab. */ }
@@ -56,7 +65,7 @@ function button(label, action) {
 
 function announce(message) { $('#action-status').textContent = message; }
 const quantity = (value, unit) => formatQuantity(value, unit, language);
-const record = () => ({ circuit: copy(state.circuit), lesson: state.lesson });
+const record = () => ({ circuit: copy(state.circuit), lesson: state.lesson, voltages: new Map(transient.voltages) });
 const activeMeterLead = () => state.tool === 'meter-red' ? 'red' : state.tool === 'meter-black' ? 'black' : null;
 const selectedItem = () => {
   if (!state.selection) return null;
@@ -64,19 +73,86 @@ const selectedItem = () => {
   return state.circuit[list].find(item => item.id === state.selection.id);
 };
 
-function reportSimulation() {
+function reportSimulation(marker, restored) {
   state.solveError = false;
   state.result = null;
-  if (state.simulation === 'running') {
+  if (state.simulation === 'running' || isTransient()) {
     try {
       const start = performance.now();
-      state.result = solve(state.circuit, mission?.defect());
+      if (isTransient()) {
+        state.result = transient.synchronize(state.circuit, marker, restored);
+        if ([...transient.voltages.keys()].some(id => state.result.parts.get(id).voltage === null) && state.simulation === 'running') state.simulation = 'stopped';
+      } else state.result = solve(state.circuit, mission?.defect());
       board.dataset.solveMs = (performance.now() - start).toFixed(3);
     } catch (error) {
       state.solveError = true;
       console.error('ECSchema simulation', error);
     }
   }
+}
+
+function advanceTime(milliseconds) {
+  try {
+    const { result, advanced } = transient.advance(state.circuit, milliseconds);
+    state.result = result;
+    if (!advanced) state.simulation = 'stopped';
+  } catch (error) {
+    state.result = null;
+    state.solveError = true;
+    state.simulation = 'stopped';
+    console.error('ECSchema transient simulation', error);
+  }
+  if (state.showCurrent && !gesture && !board.contains(document.activeElement)) draw();
+  else for (const led of board.querySelectorAll('[data-led-state]')) updateLed(led, state.result?.parts.get(led.dataset.component));
+  const part = selectedItem();
+  if (part) {
+    const cells = $('#component-detail').querySelectorAll('.readings dd');
+    for (const [index, [, reading]] of measurements(part, state.selection.kind).entries()) {
+      if (cells[index] && cells[index].textContent !== reading) cells[index].textContent = reading;
+    }
+  }
+  updateTimeControls();
+  renderProbe();
+  renderMeter();
+  renderStatus();
+  renderChart(state.circuit, transient, state.result);
+  syncTimer();
+}
+
+function syncTimer() {
+  const running = isTransient() && state.simulation === 'running';
+  if (running && transientTimer === null) transientTimer = setInterval(() => advanceTime(sampleMilliseconds), sampleMilliseconds);
+  if (!running && transientTimer !== null) { clearInterval(transientTimer); transientTimer = null; }
+}
+
+function activeChangeover() {
+  const switches = state.circuit.components.filter(item => item.type === 'changeover');
+  return switches.length === 1 ? switches[0] : switches.find(item => item.id === state.selection?.id);
+}
+
+function updateTimeControls() {
+  const active = isTransient();
+  const running = state.simulation === 'running';
+  const start = $('[data-action=start]'), pause = $('[data-action=stop]');
+  start.disabled = running;
+  pause.disabled = !running;
+  pause.textContent = active ? tr.pause : t.stop;
+  $('[data-action=reset]').textContent = active ? tr.reset : t.reset;
+  if (troubleshooting) return;
+  const step = $('[data-action=step]');
+  step.hidden = !active;
+  step.disabled = running;
+  $('#transient-controls').hidden = !active;
+  $('#probe-value').setAttribute('aria-live', active && running ? 'off' : 'polite');
+  $('#meter-value').setAttribute('aria-live', active && running ? 'off' : 'polite');
+  if (!active) return;
+  const selector = activeChangeover();
+  $('#transient-switch-controls').hidden = !selector;
+  if (selector) {
+    $('#transient-switch-id').textContent = selector.id;
+    for (const position of changeoverPositions) $(`[data-action=${position}]`).setAttribute('aria-pressed', String(selector.position === position));
+  }
+  meterText('transient-clock', `${clockFormat.format(transient.elapsed / 1000)} s`);
 }
 
 function render() {
@@ -86,8 +162,7 @@ function render() {
     $('[data-action=redo]').disabled = !state.future.length;
     $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
   }
-  $('[data-action=start]').disabled = state.simulation === 'running';
-  $('[data-action=stop]').disabled = state.simulation !== 'running';
+  updateTimeControls();
   for (const control of document.querySelectorAll('[data-tool]')) {
     control.setAttribute('aria-pressed', String(control.dataset.tool === state.tool || (control.dataset.tool === 'wire' && Boolean(state.pending))));
   }
@@ -103,10 +178,36 @@ function render() {
   if (!troubleshooting) renderProbe();
   renderMeter();
   renderStatus();
+  renderChart?.(state.circuit, transient, state.result);
   mission?.render();
 }
 
 function draw() { viewOf(board, state.circuit, state, state.result, t, language); }
+
+function measurements(item, kind) {
+  const result = state.result;
+  if (kind === 'wire') return [[t.current, quantity(result?.wireCurrents.get(item.id), 'A')]];
+  if (kind === 'junction' || item.type === 'ground') {
+    const key = kind === 'junction' ? junctionKey(item.id) : `${item.id}:g`;
+    return [[t.voltage, quantity(result?.nodeVolts.get(key), 'V')]];
+  }
+  const values = result?.parts.get(item.id);
+  const transistor = item.type === 'npn' || item.type === 'pnp';
+  const labels = transistor ? { voltage: t.collectorVoltage, current: t.collectorCurrent } : {};
+  const metrics = [['voltage', 'V'], ['current', 'A'], ['power', 'W']];
+  if (transistor) metrics.push(['baseVoltage', 'V'], ['baseCurrent', 'A'], ['emitterCurrent', 'A']);
+  const rows = metrics.map(([key, unit]) => [labels[key] ?? t[key], quantity(values?.[key], unit)]);
+  if (transistor || item.type === 'led' || item.type === 'diode') {
+    const region = item.type === 'led' && values?.region ? values.region === 'forward' ? t.ledLit : t.ledDark : t.regions[values?.region];
+    rows.push([t.operatingRegion, region ?? '—']);
+  }
+  return rows;
+}
+
+function setPosition(item, position) {
+  if (!item || item.position === position) return;
+  change(() => { item.position = position; }, { marker: `${item.id} · ${tr[position]}` });
+}
 
 function renderInspector() {
   const pane = $('#component-detail');
@@ -152,32 +253,46 @@ function renderInspector() {
     pane.append(form);
   }
   if (kind === 'component' && item.type === 'switch') {
-    const toggle = button(`${t.toggleSwitch} · ${item.closed ? t.closed : t.opened}`, () => change(() => { item.closed = !item.closed; }));
+    const toggle = button(`${t.toggleSwitch} · ${item.closed ? t.closed : t.opened}`, () => change(() => { item.closed = !item.closed; },
+      { marker: `${item.id} · ${item.closed ? t.opened : t.closed}` }));
     toggle.setAttribute('aria-pressed', String(item.closed));
     pane.append(toggle);
+  }
+  if (kind === 'component' && item.type === 'capacitor') {
+    const form = element('form', undefined, { className: 'resistance-form' });
+    const label = element('label', tr.capacitance, { htmlFor: 'capacitance-value' });
+    const input = element('input', undefined, { id: 'capacitance-value', value: String(item.microfarads), inputMode: 'decimal', required: true });
+    const fields = element('div', undefined, { className: 'resistance-fields' });
+    fields.append(input, element('button', t.applied, { type: 'submit', className: 'lab-button' }));
+    form.append(label, fields);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = input.value.trim().replace(',', '.');
+      const microfarads = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) ? Number(value) : NaN;
+      if (!capacitanceValid(microfarads)) { input.setCustomValidity(tr.invalidCapacitance); input.reportValidity(); return; }
+      change(() => { item.microfarads = microfarads; });
+      $('#capacitance-value')?.focus();
+    });
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    pane.append(form);
+  }
+  if (kind === 'component' && item.type === 'changeover') {
+    const positions = element('div', undefined, { className: 'tool-group' });
+    positions.setAttribute('role', 'group');
+    positions.setAttribute('aria-label', tr.switchPosition);
+    for (const position of changeoverPositions) {
+      const control = button(tr[position], () => { setPosition(item, position); $(`[data-inspector-position=${position}]`)?.focus(); });
+      control.dataset.inspectorPosition = position;
+      control.setAttribute('aria-pressed', String(item.position === position));
+      positions.append(control);
+    }
+    pane.append(positions);
   }
   if (kind === 'wire') pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
   if (state.result) {
     const readings = element('dl', undefined, { className: 'readings' });
-    if (kind === 'wire') {
-      const current = state.result.wireCurrents.get(item.id);
-      readings.append(element('dt', t.current), element('dd', quantity(current, 'A')));
-      if (current === null) pane.append(element('p', t.currentHelp, { className: 'dim' }));
-    } else if (kind === 'junction' || item.type === 'ground') {
-      const key = kind === 'junction' ? junctionKey(item.id) : `${item.id}:g`;
-      readings.append(element('dt', t.voltage), element('dd', quantity(state.result.nodeVolts.get(key), 'V')));
-    } else {
-      const values = state.result.parts.get(item.id);
-      const transistor = item.type === 'npn' || item.type === 'pnp';
-      const labels = transistor ? { voltage: t.collectorVoltage, current: t.collectorCurrent } : {};
-      const metrics = [['voltage', 'V'], ['current', 'A'], ['power', 'W']];
-      if (transistor) metrics.push(['baseVoltage', 'V'], ['baseCurrent', 'A'], ['emitterCurrent', 'A']);
-      for (const [key, unit] of metrics) readings.append(element('dt', labels[key] ?? t[key]), element('dd', quantity(values?.[key], unit)));
-      if (values?.region) {
-        const region = item.type === 'led' ? values.region === 'forward' ? t.ledLit : t.ledDark : t.regions[values.region];
-        readings.append(element('dt', t.operatingRegion), element('dd', region));
-      }
-    }
+    if (kind === 'wire' && state.result.wireCurrents.get(item.id) === null) pane.append(element('p', t.currentHelp, { className: 'dim' }));
+    for (const [label, reading] of measurements(item, kind)) readings.append(element('dt', label), element('dd', reading));
     pane.append(readings);
   } else pane.append(element('p', t.noValues, { className: 'dim' }));
   pane.append(actions);
@@ -265,8 +380,12 @@ function renderStatus() {
   const status = state.solveError || warnings.length ? 'invalid' : state.simulation;
   const badge = $('#simulation-state');
   badge.dataset.state = status;
-  badge.textContent = t[status];
+  meterText('simulation-state', isTransient() && status === 'stopped' ? tr.paused : t[status]);
   const messages = $('#simulation-messages');
+  const hint = state.simulation === 'running' ? t.valid : isTransient() ? tr.pausedHint : t.startHint;
+  const signature = JSON.stringify([state.solveError, warnings, hint]);
+  if (messages.dataset.signature === signature) return;
+  messages.dataset.signature = signature;
   messages.replaceChildren();
   if (state.solveError) messages.append(element('p', t.simulationError));
   else if (warnings.length) {
@@ -276,12 +395,13 @@ function renderStatus() {
       list.append(element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? '')));
     }
     messages.append(list);
-  } else messages.append(element('p', state.simulation === 'running' ? t.valid : t.startHint));
+  } else messages.append(element('p', hint));
 }
 
-function update(recalc = true) {
-  if (recalc) reportSimulation();
+function update(recalc = true, marker = null, restored = null) {
+  if (recalc) reportSimulation(marker, restored);
   render();
+  syncTimer();
 }
 
 function remember(before) {
@@ -290,21 +410,27 @@ function remember(before) {
   state.future = [];
 }
 
-function change(mutate, { recalc = true } = {}) {
+function change(mutate, { recalc = true, marker = null } = {}) {
+  const wasTransient = isTransient();
   const before = troubleshooting ? null : record();
   if (mutate() === false) return false;
+  if (wasTransient && !isTransient()) transient = new TransientRun();
   if (before) remember(before);
-  update(recalc);
+  update(recalc, marker);
   return true;
 }
 
 function restore(from, to) {
   if (!from.length) return;
   to.push(record());
-  const previous = from.pop();
-  if (state.circuit.id !== previous.circuit.id) state.camera = circuitBounds(previous.circuit);
+  const { voltages, ...previous } = from.pop();
+  if (state.circuit.id !== previous.circuit.id) {
+    state.camera = circuitBounds(previous.circuit);
+    transient = new TransientRun();
+    if (hasCapacitor(previous.circuit)) state.simulation = 'ready';
+  }
   Object.assign(state, previous, { selection: null, pending: null, tool: null });
-  update();
+  update(true, null, voltages);
 }
 
 function chooseTool(tool) {
@@ -315,6 +441,7 @@ function chooseTool(tool) {
 
 function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready') {
   change(() => {
+    transient = new TransientRun();
     Object.assign(state, { circuit, lesson, meterOpen, selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation });
   });
 }
@@ -594,7 +721,10 @@ const actions = {
   redo: () => restore(state.future, state.past),
   start: () => { state.simulation = 'running'; update(); },
   stop: () => { state.simulation = 'stopped'; update(); },
-  reset: () => { state.simulation = 'ready'; update(); },
+  reset: () => { state.simulation = 'ready'; transient = new TransientRun(); update(); },
+  step: () => { if (isTransient() && state.simulation !== 'running') { state.simulation = 'stopped'; advanceTime(stepMilliseconds); } },
+  charge: () => setPosition(activeChangeover(), 'charge'),
+  discharge: () => setPosition(activeChangeover(), 'discharge'),
   enlarge: () => zoom(0.78),
   shrink: () => zoom(1.28),
   fit: () => { state.camera = circuitBounds(state.circuit); draw(); },
@@ -630,7 +760,7 @@ for (const control of document.querySelectorAll('[data-example]')) {
   control.addEventListener('click', () => {
     const slug = control.dataset.example;
     const example = templates.find(item => item.slug === slug);
-    load(templateCircuit(slug, language), slug, false, example?.type ? 'running' : 'ready');
+    load(templateCircuit(slug, language), slug, Boolean(example?.transient), example?.type && !example.transient ? 'running' : 'ready');
     $('#workbench').scrollIntoView({ block: 'start' });
     announce(t.loaded);
   });

@@ -29,7 +29,7 @@
 .board-shell{position:relative;isolation:isolate;margin:0;background:radial-gradient(circle,#59878465 1px,transparent 1.15px) 1px 1px / 17px 17px,var(--lab-board);}
 #schematic{display:block;width:100%;height:clamp(365px,48vh,620px);min-width:0;touch-action:none;user-select:none;overflow:hidden}
 #schematic[data-tool=pan]{cursor:grab}#schematic[data-tool=pan]:active{cursor:grabbing}
-#schematic:is([data-tool=resistor],[data-tool=battery],[data-tool=switch],[data-tool=ground],[data-tool^=probe]){cursor:crosshair}
+#schematic:is([data-tool=resistor],[data-tool=battery],[data-tool=switch],[data-tool=ground],[data-tool=diode],[data-tool=led],[data-tool=npn],[data-tool=pnp],[data-tool=capacitor],[data-tool=changeover],[data-tool^=probe]){cursor:crosshair}
 #blank-board{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(280px,90%);text-align:center;margin:0;color:#b7d2ce;pointer-events:none}
 .wire,.part,.pin{outline:none;cursor:pointer}.part{cursor:grab}.part:active{cursor:grabbing}.wire-line,.wire-target,.symbol-path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .wire-line{stroke:#6cc6ae;stroke-width:2.5;pointer-events:none}.wire-target{stroke:transparent;stroke-width:17px;vector-effect:non-scaling-stroke;pointer-events:stroke}
@@ -62,6 +62,43 @@
 #schematic{touch-action:pan-y}#schematic[data-tool=pan],.part{touch-action:none}
 
 .compact-label{display:none}@media(max-width:670px){.history-button .wide-label{display:none}.history-button .compact-label{display:inline;font-size:1.12rem}.history-button{min-width:36px}}
+
+.transient-controls {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 14px;
+  background:#e6f3ee; border:1px solid #bfd9ce; border-radius:10px;
+  padding:6px 10px; margin:0 0 12px; color:#244e45; font-size:.9rem;
+}
+.transient-controls label { display:flex; align-items:center; gap:10px; }
+.transient-controls .lab-button { min-height:38px; }
+.transient-clock { font:600 1rem var(--lab-mono); min-width:4.5em; text-align:right; }
+#transient-switch-id { color:var(--lab-muted); font:500 .85rem var(--lab-mono); }
+.transient-panel { padding:11px clamp(9px,2.2vw,17px) 9px; background:#f8fbfa; color:var(--lab-text); border-top:1px solid #c4d8d5; }
+.transient-heading, .transient-panel h4, .transient-axis { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 12px; }
+.transient-heading { padding-bottom:8px; }
+.transient-heading h3, .transient-panel h4, .transient-axis { margin:0; }
+.transient-heading h3 { font-size:1rem; }
+.transient-heading label, .transient-axis { font-size:.82rem; color:var(--lab-muted); }
+.transient-heading select { background:#fff; border:1px solid #aecbc5; border-radius:6px; color:var(--lab-text); min-height:36px; padding:3px 6px; }
+.transient-panel h4 { font-size:.87rem; }
+.transient-panel h4 output { font:600 .94rem var(--lab-mono); font-variant-numeric:tabular-nums; }
+.transient-plot-wrap + .transient-plot-wrap { margin-top:5px; }
+.transient-plot { display:block; width:100%; height:124px; overflow:hidden; }
+.transient-plot text { fill:#496368; font:11px var(--lab-mono); }
+.transient-grid { stroke:#dbe7e4; }
+.transient-zero { stroke:#91aaa7; }
+.transient-marker { stroke:#596a7c; stroke-dasharray:3 4; }
+.transient-series { stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.transient-series.voltage { stroke:#08766c; }
+.transient-point.voltage { fill:#08766c; }
+.transient-series.current { stroke:#a04c14; }
+.transient-point.current { fill:#a04c14; }
+.transient-axis { min-height:1.3em; }
+#transient-event { color:#354964; }
+@media(max-width:670px) {
+  .transient-controls { font-size:.82rem; padding:6px 8px; }
+  .transient-controls .lab-button { min-height:42px; font-size:.8rem; padding:5px 7px; }
+  .tool[data-tool=changeover] span { overflow-wrap:anywhere; }
+}
 
 .meter-dock {
   display: grid;

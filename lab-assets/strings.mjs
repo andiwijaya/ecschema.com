@@ -4,6 +4,7 @@ export const strings = {
     new: 'Build from scratch', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', start: 'Start', stop: 'Stop', reset: 'Reset readings',
     parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
     diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
+    capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -18,12 +19,13 @@ export const strings = {
     short: '{id} is shorted. Open the direct connection across its terminals.', conflict: '{id} conflicts with another ideal voltage source in this circuit.',
     redundant: '{id} shares a voltage constraint. Currents through the affected batteries are indeterminate.', singular: 'The solver could not determine values for part of this circuit.',
     nonconvergent: 'The semiconductor circuit has no stable solution in this model. Check the wiring and drive resistors.', overcurrent: '{id} exceeds the current range of this model. Add a series resistor or increase its value.',
+    'capacitor-conflict': 'The connection would force an instant voltage change at {id}. Open the path or add a resistor in series.',
     simulationError: 'The circuit could not be evaluated. Check the model and connections.', invalidResistance: 'Enter a resistance between 1 Ω and 10 MΩ.',
     pan: 'Pan', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit circuit', showCurrent: 'Show branch current', junction: 'Junction', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–3).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–4).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -35,6 +37,7 @@ export const strings = {
     new: 'Rakit dari nol', open: 'Buka', save: 'Simpan', undo: 'Urungkan', redo: 'Ulangi', start: 'Jalankan', stop: 'Hentikan', reset: 'Reset pembacaan',
     parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
     diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
+    capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -49,12 +52,13 @@ export const strings = {
     short: '{id} korslet. Lepas sambungan langsung di antara terminalnya.', conflict: '{id} bertentangan dengan sumber tegangan ideal lain pada rangkaian ini.',
     redundant: '{id} berbagi batasan tegangan. Arus tiap baterai yang terlibat tak dapat ditentukan.', singular: 'Solver tidak dapat menentukan nilai pada sebagian rangkaian ini.',
     nonconvergent: 'Model semikonduktor belum menemukan solusi yang stabil. Periksa kabel dan resistor penggerak.', overcurrent: 'Arus pada {id} melebihi rentang model. Tambahkan resistor seri atau naikkan nilainya.',
+    'capacitor-conflict': 'Sambungan akan memaksa tegangan {id} berubah seketika. Buka jalurnya atau tambahkan resistor seri.',
     simulationError: 'Rangkaian tidak dapat dihitung. Periksa model dan sambungannya.', invalidResistance: 'Masukkan resistansi antara 1 Ω dan 10 MΩ.',
     pan: 'Geser kanvas', zoomIn: 'Perbesar', zoomOut: 'Perkecil', fit: 'Paskan rangkaian', showCurrent: 'Tampilkan arus cabang', junction: 'Titik sambung', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–3).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–4).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
@@ -85,6 +89,8 @@ export const meterStrings = {
       short: 'Short circuit. Disconnect a probe from the source.', conflict: 'Conflicting ideal voltage sources.',
       powered: 'Disconnect the power supply before measuring.', open: 'Open path.', openContinuity: 'No continuity · open path.',
       openDiode: 'No conduction within the diode test range in this direction.', nonlinear: 'Use Diode test for a junction, or isolate the resistor you want to measure.', overcurrent: 'The semiconductor current is outside the model range.',
+      charged: 'The capacitor still holds voltage. Discharge it first.', reactive: 'Isolate the part from the capacitor for this measurement.',
+      'capacitor-conflict': 'This connection would change capacitor voltage instantly. Open the path or add a resistor in series.',
       connected: 'Continuity detected.', disconnected: 'No continuity.'
     }
   },
@@ -109,7 +115,28 @@ export const meterStrings = {
       short: 'Terjadi korslet. Lepas salah satu probe dari sumber.', conflict: 'Ada konflik antarsumber tegangan ideal.',
       powered: 'Putuskan suplai daya sebelum mengukur.', open: 'Jalur terbuka.', openContinuity: 'Tidak tersambung · jalur terbuka.',
       openDiode: 'Tidak menghantar dalam rentang uji dioda pada arah ini.', nonlinear: 'Pakai Uji Dioda untuk sambungan semikonduktor, atau isolasi resistor yang ingin diukur.', overcurrent: 'Arus semikonduktor di luar rentang model.',
+      charged: 'Kapasitor masih bertegangan. Kosongkan dulu.', reactive: 'Pisahkan komponen dari kapasitor untuk pengukuran ini.',
+      'capacitor-conflict': 'Sambungan akan mengubah tegangan kapasitor seketika. Buka jalurnya atau tambahkan resistor seri.',
       connected: 'Tersambung.', disconnected: 'Tidak tersambung.'
     }
+  }
+};
+
+export const transientStrings = {
+  en: {
+    controls: 'Transient simulation', pause: 'Pause', paused: 'Paused', step: 'Step', reset: 'Reset to 0 V',
+    time: 'Simulation time', charge: 'Charge', discharge: 'Discharge', switchPosition: 'Switch position',
+    heading: 'Capacitor traces', component: 'Capacitor', capacitance: 'Capacitance (µF)',
+    invalidCapacitance: 'Enter a capacitance from 1 to 100,000 µF.',
+    voltage: 'Capacitor voltage (V)', current: 'Capacitor current (mA)', seconds: 'Time (s)',
+    pausedHint: 'Run or step to advance time. You can change the switch while paused.'
+  },
+  id: {
+    controls: 'Simulasi transien', pause: 'Jeda', paused: 'Dijeda', step: 'Langkah', reset: 'Ulang dari 0 V',
+    time: 'Waktu simulasi', charge: 'Isi', discharge: 'Kosongkan', switchPosition: 'Posisi sakelar',
+    heading: 'Grafik kapasitor', component: 'Kapasitor', capacitance: 'Kapasitansi (µF)',
+    invalidCapacitance: 'Masukkan kapasitansi antara 1 dan 100.000 µF.',
+    voltage: 'Tegangan kapasitor (V)', current: 'Arus kapasitor (mA)', seconds: 'Waktu (s)',
+    pausedHint: 'Pilih Jalankan atau Langkah untuk memajukan waktu. Sakelar bisa dipindah saat dijeda.'
   }
 };

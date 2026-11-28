@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengisian dan pengosongan kapasitor | ECSchema</title><meta name="description" content="Ukur rangkaian RC 1 detik dan pindah sakelar di tengah simulasi.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/rc-charge-discharge/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Pengisian dan pengosongan kapasitor"><meta property="og:description" content="Ukur rangkaian RC 1 detik dan pindah sakelar di tengah simulasi."><meta property="og:url" content="https://ecschema.com/id/circuits/rc-charge-discharge/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/027d48a17104/base.css"><link rel="stylesheet" href="/lab-assets/027d48a17104/lab.css">
+<script defer src="/lab-assets/027d48a17104/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/rc-charge-discharge/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Pengisian dan pengosongan kapasitor</h1><p>Ukur rangkaian RC 1 detik dan pindah sakelar di tengah simulasi.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=rc-charge-discharge">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/rc-charge-discharge/" data-title="Pengisian dan pengosongan kapasitor">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>Baterai 12 V mengisi kapasitor 1.000 µF melalui resistor 1 kΩ. Setelah satu konstanta waktu (1 detik), tegangan kapasitor sekitar 7,59 V. Posisi Kosongkan melepaskan baterai dan menutup lintasan melalui resistor yang sama. Tegangan kapasitor tetap kontinu ketika arus berbalik.</p>
+    <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">C1 · 0 s</th><td>0 V</td><td>+12 mA</td><td>0 W</td></tr><tr><th scope="row">C1 · 1 s</th><td>≈ 7,59 V</td><td>≈ +4,41 mA</td><td>≈ +33,5 mW</td></tr><tr><th scope="row">C1 · 5 s, sesudah Kosongkan</th><td>≈ 11,92 V</td><td>≈ −11,92 mA</td><td>≈ −142 mW</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Pilih Isi dan Jalankan. Jeda mendekati 1 detik dan gunakan Langkah untuk maju 0,1 detik. Pilih Kosongkan, bandingkan tegangan dan tanda arus, lalu lanjutkan. Ulang dari 0 V dan coba 2.000 µF untuk menggandakan konstanta waktu.</p>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/027d48a17104/share.mjs"></script>
+</body>
+</html>

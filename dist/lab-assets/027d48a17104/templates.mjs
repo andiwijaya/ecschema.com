@@ -1,4 +1,4 @@
-import { emptyCircuit, part, wire } from './model.mjs';
+import { emptyCircuit, emptyMeter, part, wire } from './model.mjs';
 
 export const templates = [
   {
@@ -60,6 +60,19 @@ export const templates = [
     en: ['PNP high-side switch', 'Drive the base below the emitter to switch a load connected to ground.', 'With the emitter on the positive rail, S1 and R2 pull the base down. The saturated PNP supplies about 11.8 mA to the 1 kΩ load. Opening S1 removes base drive.', 'Measure from emitter to collector, then swap the leads. Open S1 and compare the current through R1.'],
     id: ['Sakelar PNP di sisi suplai', 'Turunkan tegangan basis terhadap emitor untuk mengalihkan beban di sisi ground.', 'Dengan emitor pada suplai positif, S1 dan R2 menurunkan tegangan basis. PNP yang jenuh menyuplai sekitar 11,8 mA ke beban 1 kΩ. Membuka S1 melepas penggerak basis.', 'Ukur dari emitor ke kolektor, lalu tukar probe. Buka S1 dan bandingkan arus pada R1.'],
     readings: [['Q1', '≈ −0.2 V', '≈ −11.8 mA', '≈ 3 mW']]
+  },
+  {
+    slug: 'rc-charge-discharge', type: 'rc', transient: true,
+    en: ['Capacitor charging and discharging', 'Measure a 1-second RC circuit and flip the switch while it runs.', 'The 12 V battery charges a 1,000 µF capacitor through 1 kΩ. After one time constant (1 s), the capacitor reaches about 7.59 V. Moving the switch to Discharge disconnects the battery and closes the path through the same resistor. The capacitor voltage is continuous as current reverses.', 'Choose Charge and Run. Pause near 1 s and use Step for 0.1 s increments. Choose Discharge, compare the voltage and signed current, then resume. Reset to 0 V and try 2,000 µF to double the time constant.'],
+    id: ['Pengisian dan pengosongan kapasitor', 'Ukur rangkaian RC 1 detik dan pindah sakelar di tengah simulasi.', 'Baterai 12 V mengisi kapasitor 1.000 µF melalui resistor 1 kΩ. Setelah satu konstanta waktu (1 detik), tegangan kapasitor sekitar 7,59 V. Posisi Kosongkan melepaskan baterai dan menutup lintasan melalui resistor yang sama. Tegangan kapasitor tetap kontinu ketika arus berbalik.', 'Pilih Isi dan Jalankan. Jeda mendekati 1 detik dan gunakan Langkah untuk maju 0,1 detik. Pilih Kosongkan, bandingkan tegangan dan tanda arus, lalu lanjutkan. Ulang dari 0 V dan coba 2.000 µF untuk menggandakan konstanta waktu.'],
+    readings: [['C1 · 0 s', '0 V', '+12 mA', '0 W'], ['C1 · 1 s', '≈ 7.59 V', '≈ +4.41 mA', '≈ +33.5 mW'], [['C1 · 5 s, sesudah Kosongkan', 'C1 · 5 s, after Discharge'], '≈ 11.92 V', '≈ −11.92 mA', '≈ −142 mW']]
+  },
+  {
+    slug: 'led-capacitor-fade', type: 'rc-led', transient: true,
+    en: ['LED fade with a capacitor', 'Disconnect the battery and watch stored charge keep the LED lit briefly.', 'C1 charges through R1. R3 limits current through the LED and R2 provides a discharge path after LED current falls near zero. After disconnecting the supply, the capacitor powers the LED for a short time as its voltage falls.', 'Run with T1 in Charge, then choose Discharge. Watch LED1 and the C1 traces. Select LED1 to read its falling current. Repeat with a larger capacitor and compare the fade.'],
+    id: ['LED meredup dengan kapasitor', 'Lepas suplai dan lihat muatan kapasitor menjaga LED menyala sesaat.', 'C1 diisi melalui R1. R3 membatasi arus LED dan R2 menyediakan lintasan pengosongan setelah arus LED mendekati nol. Setelah suplai dilepas, kapasitor menyalakan LED sesaat sambil tegangannya turun.', 'Jalankan dengan T1 pada posisi Isi, lalu pilih Kosongkan. Amati LED1 dan grafik C1. Pilih LED1 untuk membaca arusnya yang menurun. Ulangi dengan kapasitor lebih besar dan bandingkan waktu redupnya.'],
+    readings: [[['LED1 · Saat suplai dilepas setelah 5 s', 'LED1 · Supply disconnected after 5 s'], '≈ 2 V', '≈ 7.42 mA', '≈ 14.85 mW'],
+      [['LED1 · 1 s setelah suplai dilepas', 'LED1 · 1 s after disconnection'], '≈ 2 V', '≈ 1.25 mA', '≈ 2.51 mW']]
   }
 ];
 
@@ -83,9 +96,34 @@ export function templateCircuit(slug, language = 'en') {
   const earth = join('earth', 380, 290);
   line(`${b}:p`, upper);
   line(`${b}:n`, lower);
-  if (lesson.type !== 'pnp') line(lower, earth);
+  if (lesson.type !== 'pnp' && lesson.type !== 'rc') line(lower, earth);
   line(earth, `${g}:g`);
-  if (lesson.type === 'npn' || lesson.type === 'pnp') {
+  if (lesson.transient) {
+    const ledDemo = lesson.type === 'rc-led';
+    const selector = add('changeover', 277, 133);
+    const r = add('resistor', 434, 133, 0, ledDemo ? 220 : 1000);
+    const c = add('capacitor', 565, 211, 90);
+    const capTop = join('capacitor-top', 565, 133);
+    const capBottom = join('capacitor-bottom', 565, 290);
+    line(upper, `${selector}:a`);
+    line(`${selector}:c`, `${r}:a`); line(`${r}:b`, capTop, `${c}:a`);
+    line(`${c}:b`, capBottom, earth);
+    if (ledDemo) {
+      const bleed = add('resistor', 663, 211, 90, 2200);
+      const limitingResistor = add('resistor', 775, 149, 90);
+      const led = add('led', 775, 272, 90);
+      const high = join('bleed-top', 663, 100);
+      const low = join('bleed-bottom', 663, 349);
+      line(capTop, join('capacitor-rail', 565, 100), high, join('led-top', 775, 100), `${limitingResistor}:a`);
+      line(high, `${bleed}:a`); line(`${limitingResistor}:b`, `${led}:a`);
+      line(`${bleed}:b`, low); line(`${led}:k`, join('led-bottom', 775, 349), low, join('return-rail', 565, 349), capBottom);
+    } else {
+      const low = join('discharge-return', 202, 290);
+      line(lower, low, earth);
+      line(`${selector}:b`, join('discharge-path', 202, 161), low);
+    }
+    circuit.meter = { ...emptyMeter(), red: `${c}:a`, black: `${c}:b` };
+  } else if (lesson.type === 'npn' || lesson.type === 'pnp') {
     const npn = lesson.type === 'npn';
     const load = add('resistor', 480, npn ? 105 : 290, npn ? 0 : 180);
     const driver = add('resistor', 414, 198, 0, 10000);

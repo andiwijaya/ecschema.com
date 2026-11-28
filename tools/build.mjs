@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { meterStrings, strings } from '../lab-assets/strings.mjs';
+import { meterStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
@@ -61,6 +61,7 @@ const symbolPaths = {
   switch: 'M1 13h6m2-1 8-6m0 7h6', ground: 'M12 3v12m-8 0h16m-12 3h8m-6 3h4',
   diode: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7', led: 'M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3',
   npn: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-7-4 1 4-4-1', pnp: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-10-14-1 2 4 1',
+  capacitor: 'M1 13h8m6 0h8M9 5v16m6-16v16', changeover: 'M1 6h7m-7 12h7m15-6h-6L8 6',
   wire: 'M3 7h9v12h9', voltprobe: 'M7 20V7h10m-5-4v8m4 8h6'
 };
 
@@ -140,6 +141,7 @@ function lab(lang, troubleshooting = false) {
   const c = copy[lang];
   const m = meterStrings[lang];
   const s = missionStrings[lang];
+  const tr = transientStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
@@ -150,18 +152,25 @@ function lab(lang, troubleshooting = false) {
     ${troubleshooting ? missionBrief(s) : ''}
     <div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
       ${troubleshooting ? `<div class="tool-group">${missionButton('power', s.disconnect)}${missionButton('feed', s.breakFeed)}${missionButton('switch', s.openSwitch, 'hidden')}${missionButton('isolate', s.isolate, 'hidden')}</div>` : `<div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>`}
-      <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop], ['reset', t.reset]])}</div>
+      <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop]])}${troubleshooting ? '' : labButton('step', tr.step).replace('type="button"', 'type="button" hidden')}${labButton('reset', t.reset)}</div>
     </div>
+    ${troubleshooting ? '' : `<div class="transient-controls" id="transient-controls" aria-label="${eh(tr.controls)}" hidden>
+      <label>${eh(tr.time)} <output id="transient-clock" class="transient-clock" aria-live="off">0 s</output></label>
+      <div class="tool-group" id="transient-switch-controls" role="group" aria-label="${eh(tr.switchPosition)}" hidden>
+        <span id="transient-switch-id"></span>${controls([['charge', tr.charge], ['discharge', tr.discharge]])}
+      </div>
+    </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
-        ${['battery', 'resistor', 'switch', 'ground', 'diode', 'led', 'npn', 'pnp', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+        ${['battery', 'resistor', 'capacitor', 'switch', 'changeover', 'ground', 'diode', 'led', 'npn', 'pnp', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
       </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
         ${meterPanel(lang, troubleshooting)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
+        ${troubleshooting ? '' : transientPanel(tr)}
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2><div id="component-detail"></div></section>
@@ -197,6 +206,18 @@ ${troubleshooting ? '' : `${shareDialog(lang)}
   ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
   <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
 </dialog>`}` });
+}
+
+function transientPanel(t) {
+  const plot = (id, label) => `<div class="transient-plot-wrap">
+      <h4 id="transient-${id}-label">${eh(label)} <output id="transient-${id}-value" aria-live="off">—</output></h4>
+      <svg class="transient-plot" id="transient-${id}" role="img" aria-labelledby="transient-${id}-label"></svg>
+    </div>`;
+  return `<section class="transient-panel" id="transient-panel" aria-labelledby="transient-heading" hidden>
+    <div class="transient-heading"><h3 id="transient-heading">${eh(t.heading)}</h3><label id="transient-capacitor-control">${eh(t.component)} <select id="transient-capacitor"></select></label></div>
+    ${plot('voltage', t.voltage)}${plot('current', t.current)}
+    <p class="transient-axis">${eh(t.seconds)}<span id="transient-event" role="status"></span></p>
+  </section>`;
 }
 
 const missionButton = (action, title, attributes = '') => `<button class="lab-button" type="button" data-mission-action="${action}" ${attributes}>${eh(title)}</button>`;
@@ -298,7 +319,10 @@ function lessonPage(lang, lesson) {
   <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(`${labPath(lang)}?circuit=${lesson.slug}`, c.try, 'prominent')} ${shareButton(path(lang), t.share, title)}</div></div>
   <article class="lab-panel lesson-content">
     <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>
-    <h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => `<tr><th scope="row">${eh(id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open'))}</th>${numbers.map(item => `<td>${eh(item)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => {
+      const label = Array.isArray(id) ? id[lang === 'id' ? 0 : 1] : id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open');
+      return `<tr><th scope="row">${eh(label)}</th>${numbers.map(item => `<td>${eh(lesson.transient && lang === 'id' ? item.replace('.', ',') : item)}</td>`).join('')}</tr>`;
+    }).join('')}</tbody></table>
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
   </article>
 </main>

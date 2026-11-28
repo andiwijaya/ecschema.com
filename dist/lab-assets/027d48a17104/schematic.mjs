@@ -13,6 +13,8 @@ const pinOffsets = {
   battery: { p: [-48, 0], n: [48, 0] },
   resistor: { a: [-48, 0], b: [48, 0] },
   switch: { a: [-48, 0], b: [48, 0] },
+  capacitor: { a: [-48, 0], b: [48, 0] },
+  changeover: { a: [-48, -28, -1, 0], b: [-48, 28, -1, 0], c: [48, 0] },
   ground: { g: [0, -30] },
   diode: { a: [-48, 0], k: [48, 0] },
   led: { a: [-48, 0], k: [48, 0] },
@@ -151,6 +153,12 @@ function drawSymbol(c) {
     group.append(path('M -48 0 H -8 M 8 0 H 48 M -8 -18 V 18 M 8 -11 V 11'));
   } else if (c.type === 'resistor') {
     group.append(path('M -48 0 H -30 L -24 -9 L -14 9 L -4 -9 L 6 9 L 16 -9 L 26 9 L 32 0 H 48'));
+  } else if (c.type === 'capacitor') {
+    group.append(path('M -48 0 H -6 M 6 0 H 48 M -6 -18 V 18 M 6 -18 V 18'));
+  } else if (c.type === 'changeover') {
+    const y = c.position === 'charge' ? -28 : 28;
+    group.append(path(`M -48 -28 H -20 M -48 28 H -20 M 48 0 H 18 L -20 ${y}`));
+    group.append(...[-28, 28].map(cy => svg('circle', { cx: -20, cy, r: 3, class: 'contact' })), svg('circle', { cx: 18, r: 3, class: 'contact' }));
   } else if (c.type === 'switch') {
     group.append(path(`M -48 0 H -19 M 19 0 H 48 M -17 -1 L 17 ${c.closed ? '0' : '-16'}`));
     group.append(svg('circle', { cx: -19, r: 3, class: 'contact' }), svg('circle', { cx: 19, r: 3, class: 'contact' }));
@@ -178,6 +186,13 @@ export function formatQuantity(value, unit, language) {
 export function formatMeterValue(value, mode, language) {
   if (mode !== 'diode' || !Number.isFinite(value)) return formatQuantity(value, meterUnit(mode), language);
   return `${new Intl.NumberFormat(language, { maximumFractionDigits: 3 }).format(value)} V`;
+}
+
+export function updateLed(group, measurement) {
+  const lit = measurement?.region === 'forward';
+  group.setAttribute('data-led-state', lit ? 'lit' : 'dark');
+  if (lit) group.style.setProperty('--led-brightness', Math.min(1, 0.2 + measurement.current * 55));
+  else group.style.removeProperty('--led-brightness');
 }
 
 export function viewOf(svgBoard, circuit, state, result, t, lang) {
@@ -208,11 +223,7 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const selected = state.selection?.kind === 'component' && state.selection.id === c.id;
     const group = button('g', { transform: `translate(${c.x} ${c.y})`, 'data-component': c.id, class: `part${selected ? ' selected' : ''}` }, `${c.id} · ${t[c.type]}`);
     const measurement = result?.parts.get(c.id);
-    if (c.type === 'led') {
-      const lit = measurement?.region === 'forward';
-      group.setAttribute('data-led-state', lit ? 'lit' : 'dark');
-      if (lit) group.style.setProperty('--led-brightness', Math.min(1, 0.25 + measurement.current * 45));
-    }
+    if (c.type === 'led') updateLed(group, measurement);
     group.append(svg('rect', { x: -43, y: -28, width: 86, height: 56, rx: 10, class: 'part-target', transform: `rotate(${c.rotation})` }), drawSymbol(c));
     if (c.type === 'battery') for (const [position, sign] of [[-26, '+'], [26, '−']]) {
       const [x, y] = offsets(position, -16, c.rotation);
@@ -221,9 +232,10 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const side = c.rotation % 180 !== 0;
     const transistor = c.type === 'npn' || c.type === 'pnp';
     const label = side ? { x: c.type === 'battery' ? -28 : 22, y: -5, 'text-anchor': c.type === 'battery' ? 'end' : 'start' }
-      : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2 : -19, 'text-anchor': transistor ? 'start' : 'middle' };
+      : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2 : c.type === 'changeover' ? -32 : -19, 'text-anchor': transistor ? 'start' : 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
-    const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? '12 V' : c.type === 'ground' ? '0 V' : '';
+    const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? '12 V' : c.type === 'ground' ? '0 V'
+      : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
     const current = measurement?.current;
     if (state.showCurrent && current !== undefined && current !== null) {
@@ -241,14 +253,16 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const black = circuit.meter?.black === key;
     const polarized = owner?.type === 'diode' || owner?.type === 'led';
     const transistor = owner?.type === 'npn' || owner?.type === 'pnp';
-    const pinNames = polarized ? { a: t.anode, k: t.cathode } : { b: t.base, c: t.collector, e: t.emitter };
-    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : polarized || transistor ? pinNames[pin] : t[`pin${pin}`]}`;
+    const changeover = owner?.type === 'changeover';
+    const pinNames = polarized ? { a: t.anode, k: t.cathode } : transistor ? { b: t.base, c: t.collector, e: t.emitter }
+      : changeover ? { a: t.chargeTerminal, b: t.dischargeTerminal, c: t.commonTerminal } : null;
+    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : pinNames?.[pin] ?? t[`pin${pin}`]}`;
     const group = button('g', { transform: `translate(${x} ${y})`, 'data-pin': key, class: `pin${active || selected ? ' selected' : ''}${positive ? ' positive-probe' : ''}${negative ? ' negative-probe' : ''}` }, label);
     group.append(svg('circle', { r: 5, class: 'pin-target' }));
     if (active) group.append(svg('circle', { class: 'pin-pending', r: 13 }));
     const degree = degrees.get(key) ?? 0;
     if (!junction || degree !== 2 || active || selected) group.append(svg('circle', { r: junction ? (degree > 2 ? 5 : 3) : 4.5, class: junction ? 'junction-dot' : 'terminal', 'data-degree': degree }));
-    if (polarized || transistor) group.append(svg('text', { x: -11, y: -8, class: 'pin-letter', 'aria-hidden': 'true' }, pin.toUpperCase()));
+    if (polarized || transistor || changeover || owner?.type === 'capacitor') group.append(svg('text', { x: -11, y: -8, class: 'pin-letter', 'aria-hidden': 'true' }, pin.toUpperCase()));
     if (positive || negative) {
       group.append(svg('circle', { r: 10, class: 'probe-ring' }));
       group.append(svg('text', { x: 9, y: -9, class: 'probe-mark' }, positive && negative ? '+/−' : positive ? '+' : '−'));

@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 32);
+  assert.equal(pages.length, 36);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +25,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 28);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 32);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -67,6 +67,19 @@ test('both languages link to the mission catalog with a separate workbench', () 
     assert.ok(!html.includes('id="save-dialog"'));
     assert.ok(!html.includes('id="current-toggle"'));
     assert.ok(read('sitemap.xml').includes(`<loc>${site}${path}</loc>`));
+  }
+});
+
+test('the free lab exposes capacitor tools and transient controls in each language', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    assert.match(html, /data-tool="capacitor"/);
+    assert.match(html, /data-tool="changeover"/);
+    for (const action of ['step', 'charge', 'discharge']) assert.ok(html.includes(`data-action="${action}"`));
+    for (const slug of ['rc-charge-discharge', 'led-capacitor-fade']) assert.ok(html.includes(`data-example="${slug}"`));
+    assert.match(html, /<svg[^>]*id="transient-voltage"/);
+    assert.match(html, /<svg[^>]*id="transient-current"/);
+    assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="transient-panel"'));
   }
 });
 

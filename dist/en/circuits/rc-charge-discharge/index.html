@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacitor charging and discharging | ECSchema</title><meta name="description" content="Measure a 1-second RC circuit and flip the switch while it runs.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/rc-charge-discharge/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/rc-charge-discharge/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Capacitor charging and discharging"><meta property="og:description" content="Measure a 1-second RC circuit and flip the switch while it runs."><meta property="og:url" content="https://ecschema.com/en/circuits/rc-charge-discharge/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/027d48a17104/base.css"><link rel="stylesheet" href="/lab-assets/027d48a17104/lab.css">
+<script defer src="/lab-assets/027d48a17104/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/rc-charge-discharge/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Capacitor charging and discharging</h1><p>Measure a 1-second RC circuit and flip the switch while it runs.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=rc-charge-discharge">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/rc-charge-discharge/" data-title="Capacitor charging and discharging">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>The 12 V battery charges a 1,000 µF capacitor through 1 kΩ. After one time constant (1 s), the capacitor reaches about 7.59 V. Moving the switch to Discharge disconnects the battery and closes the path through the same resistor. The capacitor voltage is continuous as current reverses.</p>
+    <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">C1 · 0 s</th><td>0 V</td><td>+12 mA</td><td>0 W</td></tr><tr><th scope="row">C1 · 1 s</th><td>≈ 7.59 V</td><td>≈ +4.41 mA</td><td>≈ +33.5 mW</td></tr><tr><th scope="row">C1 · 5 s, after Discharge</th><td>≈ 11.92 V</td><td>≈ −11.92 mA</td><td>≈ −142 mW</td></tr></tbody></table>
+    <h2>Try it in the lab</h2><p>Choose Charge and Run. Pause near 1 s and use Step for 0.1 s increments. Choose Discharge, compare the voltage and signed current, then resume. Reset to 0 V and try 2,000 µF to double the time constant.</p>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/027d48a17104/share.mjs"></script>
+</body>
+</html>
