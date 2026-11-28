@@ -231,6 +231,8 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}
 </urlset>
 `;
+const notFound = shell({ lang: 'en', path: () => '/404.html', title: 'Page not found', description: 'Return to the ECSchema lab or circuit articles.', noindex: true, content: `
+<main class="lesson-main" id="main-content"><div class="lesson-hero"><h1>Page not found</h1><p>This address may have changed.</p><div class="detail-actions">${callToAction(labPath('id'), 'Buka lab dalam Bahasa Indonesia', 'prominent')} ${callToAction(labPath('en'), 'Open the lab in English')}</div></div></main>` });
 
 // The Pages project serves the checked-in static output directly.
 await mkdir(output, { recursive: true });
@@ -247,6 +249,7 @@ for (const [name, bytes] of assets) {
 }
 for (const file of ['favicon.svg', 'robots.txt']) await copyFile(join(root, file), join(output, file));
 await writeFile(join(output, 'sitemap.xml'), sitemap);
+await writeFile(join(output, '404.html'), notFound);
 await writeFile(join(output, '_redirects'), '/lab /en/lab/ 302\n/lab/ /en/lab/ 302\n');
 await writeFile(join(output, '_headers'), '/lab-assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');
-console.log(`Built ${pages.size} pages and ${assets.length} fingerprinted lab assets (${version}).`);
+console.log(`Built ${pages.size + 1} pages and ${assets.length} fingerprinted lab assets (${version}).`);

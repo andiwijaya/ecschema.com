@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
 import test from 'node:test';
 import { layout, route, closestPoint } from '../lab-assets/schematic.mjs';
 import { templateCircuit, templates } from '../lab-assets/templates.mjs';
@@ -11,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 21);
+  assert.equal(pages.length, 22);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
