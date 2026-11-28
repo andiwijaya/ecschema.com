@@ -1,4 +1,5 @@
 import { emptyCircuit, emptyMeter, part, wire } from './model.mjs';
+import { emptyScope } from './scope.mjs';
 
 export const templates = [
   {
@@ -73,6 +74,24 @@ export const templates = [
     id: ['LED meredup dengan kapasitor', 'Lepas suplai dan lihat muatan kapasitor menjaga LED menyala sesaat.', 'C1 diisi melalui R1. R3 membatasi arus LED dan R2 menyediakan lintasan pengosongan setelah arus LED mendekati nol. Setelah suplai dilepas, kapasitor menyalakan LED sesaat sambil tegangannya turun.', 'Jalankan dengan T1 pada posisi Isi, lalu pilih Kosongkan. Amati LED1 dan grafik C1. Pilih LED1 untuk membaca arusnya yang menurun. Ulangi dengan kapasitor lebih besar dan bandingkan waktu redupnya.'],
     readings: [[['LED1 · Saat suplai dilepas setelah 5 s', 'LED1 · Supply disconnected after 5 s'], '≈ 2 V', '≈ 7.42 mA', '≈ 14.85 mW'],
       [['LED1 · 1 s setelah suplai dilepas', 'LED1 · 1 s after disconnection'], '≈ 2 V', '≈ 1.25 mA', '≈ 2.51 mW']]
+  },
+  {
+    slug: 'signal-waveforms', type: 'generator', transient: true, instrument: true,
+    en: ['Signal generator waveforms', 'View a sine wave on CH1, then try square and triangle waves.', 'The generator starts at 10 Hz and 4 Vpp, with a +1 V offset. The waveform ranges from −1 V to +3 V. The period is 100 ms. The scope reads the output relative to the generator return.', 'Run the circuit. Select FG1 to experiment with waveform and offset. In the scope, change the trigger edge and adjust the level around the waveform midpoint.'],
+    id: ['Bentuk gelombang generator', 'Lihat sinus di CH1, lalu coba gelombang kotak dan segitiga.', 'Generator mulai pada 10 Hz dan 4 Vpp, dengan offset +1 V. Gelombang bergerak dari −1 V sampai +3 V. Periodenya 100 ms. Osiloskop mengukur keluaran terhadap terminal referensi generator.', 'Jalankan rangkaian. Pilih FG1 dan ubah bentuk gelombang atau offset. Di osiloskop, ubah tepi trigger dan atur level di sekitar titik tengah gelombang.'],
+    readings: [['FG1 · 0.025 s', '3 V', '−3 mA', '−9 mW']]
+  },
+  {
+    slug: 'rc-square-response', type: 'generator', transient: true, instrument: true,
+    en: ['Square-wave response of an RC circuit', 'Compare an ideal input edge with capacitor charging and discharging.', 'The input alternates between 0 V and 4 V. A 1 kΩ resistor and a 100 µF capacitor give a time constant of 0.10 s. At the first falling edge, after 0.5 s, the capacitor is near 3.973 V. At 0.6 s it has dropped to about 1.462 V.', 'Run and compare CH1 with CH2. Select FG1 and change the square wave duty cycle from 50% to 25%. Compare the time available to charge and discharge.'],
+    id: ['Respons RC terhadap pulsa kotak', 'Bandingkan tepi sinyal masukan dengan pengisian dan pengosongan kapasitor.', 'Masukan berganti antara 0 V dan 4 V. Resistor 1 kΩ dan kapasitor 100 µF memberi konstanta waktu 0,10 s. Pada tepi turun pertama setelah 0,5 s, tegangan kapasitor mendekati 3,973 V. Pada 0,6 s, tegangannya turun ke sekitar 1,462 V.', 'Jalankan dan bandingkan CH1 dengan CH2. Pilih FG1 dan ubah duty cycle dari 50% ke 25%. Amati perbedaan waktu pengisian dan pengosongan.'],
+    readings: [['C1 · 0.6 s', '≈ 1.462 V', '≈ −1.462 mA', '≈ −2.137 mW']]
+  },
+  {
+    slug: 'rc-low-pass', type: 'generator', transient: true, instrument: true,
+    en: ['RC low-pass filter', 'Use CH1 and CH2 to compare the input and capacitor voltage.', 'The 1 kΩ and 100 µF filter has a cutoff near 1.59 Hz. With a 4 Vpp input, the stable output is about 2.83 Vpp and lags by about 45° or 78.6 ms at cutoff. At 10 Hz, the output drops to about 0.629 Vpp.', 'Run until the readings settle. Keep both channels at the same Volt/div to compare amplitude. Use the time cursors on matching peaks to read the lag. Raise the frequency to 10 Hz and choose 20 ms/div to view the faster wave.'],
+    id: ['Filter RC lolos rendah', 'Bandingkan masukan dan tegangan kapasitor lewat CH1 dan CH2.', 'Filter 1 kΩ dan 100 µF memiliki frekuensi potong sekitar 1,59 Hz. Dengan masukan 4 Vpp, keluaran stabil sekitar 2,83 Vpp dan tertinggal sekitar 45° atau 78,6 ms pada frekuensi potong. Pada 10 Hz, keluaran turun ke sekitar 0,629 Vpp.', 'Jalankan sampai pembacaan stabil. Samakan Volt/div kedua kanal untuk membandingkan amplitudo. Pakai kursor waktu pada puncak yang sepadan untuk membaca selisihnya. Naikkan frekuensi ke 10 Hz dan pilih 20 ms/div untuk melihat gelombang yang lebih cepat.'],
+    readings: [['CH1', '4 Vpp', '—', '—'], ['CH2 · 1.59 Hz', '≈ 2.830 Vpp', '—', '—'], ['CH2 · 10 Hz', '≈ 0.629 Vpp', '—', '—']]
   }
 ];
 
@@ -89,7 +108,7 @@ export function templateCircuit(slug, language = 'en') {
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
   const parallel = ['parallel', 'series-parallel'].includes(lesson.slug);
-  const b = add('battery', 140, 198, 90);
+  const b = add(lesson.instrument ? 'generator' : 'battery', 140, 198, 90);
   const g = add('ground', 380, 321);
   const upper = join('top-left', 140, 105);
   const lower = join('bottom-left', 140, 290);
@@ -98,7 +117,24 @@ export function templateCircuit(slug, language = 'en') {
   line(`${b}:n`, lower);
   if (lesson.type !== 'pnp' && lesson.type !== 'rc') line(lower, earth);
   line(earth, `${g}:g`);
-  if (lesson.transient) {
+  if (lesson.instrument) {
+    const generator = circuit.components.find(item => item.id === b);
+    const rc = lesson.slug !== 'signal-waveforms';
+    const square = lesson.slug === 'rc-square-response';
+    if (!rc) generator.signal.offset = 1;
+    if (rc) Object.assign(generator.signal, square ? { waveform: 'square', offset: 2, frequency: 1 } : { frequency: 1.59 });
+    const r = add('resistor', 353, 105);
+    const right = join('output', 560, 105);
+    const bottom = join('return', 560, 290);
+    line(upper, `${r}:a`); line(`${r}:b`, right);
+    if (rc) {
+      const c = add('capacitor', 560, 198, 90);
+      circuit.components.find(item => item.id === c).microfarads = 100;
+      line(right, `${c}:a`); line(`${c}:b`, bottom, earth);
+    } else line(right, bottom, earth);
+    circuit.scope = { ...emptyScope(), ch1: upper, ch2: rc ? right : null, reference: earth,
+      level: generator.signal.offset, timeDiv: rc ? .2 : .02 };
+  } else if (lesson.transient) {
     const ledDemo = lesson.type === 'rc-led';
     const selector = add('changeover', 277, 133);
     const r = add('resistor', 434, 133, 0, ledDemo ? 220 : 1000);

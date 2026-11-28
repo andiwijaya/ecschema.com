@@ -2,9 +2,12 @@ import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit,
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, layout, route, updateLed, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { meterStrings, strings, transientStrings } from './strings.mjs';
+import { meterStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
 import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
 import { transientChart } from './transient-chart.mjs';
+import { scopeView } from './scope-view.mjs';
+import { emptyScope, scopeLeads } from './scope.mjs';
+import { signalLimits, validSignal, waveforms } from './signals.mjs';
 import { meterLessonCircuit, meterLessons } from './meter-lessons.mjs';
 import { ContinuityBuzzer } from './meter-audio.mjs';
 import { initializeMissions } from './mission-ui.mjs';
@@ -20,6 +23,7 @@ const t = strings[language];
 const m = meterStrings[language];
 const s = missionStrings[language];
 const tr = transientStrings[language];
+const sc = scopeStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -27,14 +31,21 @@ const state = {
   circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
   simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
-  meterOpen: Boolean(defaultLesson.transient), soundEnabled: false, soundUnavailable: false
+  meterOpen: Boolean(defaultLesson.transient && !defaultLesson.instrument), scopeOpen: Boolean(defaultLesson.instrument && !troubleshooting),
+  soundEnabled: false, soundUnavailable: false
 };
 let transient = new TransientRun();
 let transientTimer = null;
 const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
-const isTransient = () => !troubleshooting && hasCapacitor(state.circuit);
+const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
+const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit));
+const isTransient = () => !troubleshooting && usesTime(state.circuit);
 const clockFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
 const renderChart = troubleshooting ? null : transientChart($('#transient-panel'), language);
+const renderScope = troubleshooting ? null : scopeView($('#scope-panel'), $('.scope-tools'), language, (key, value, live) => {
+  if (live) { state.circuit.scope[key] = value; renderInstruments(); }
+  else change(() => { state.circuit.scope[key] = value; }, { recalc: false });
+});
 const buzzer = new ContinuityBuzzer(window.AudioContext ?? window.webkitAudioContext);
 if (!troubleshooting) {
   try {
@@ -43,8 +54,9 @@ if (!troubleshooting) {
     if (handoff?.locale === language) {
       state.circuit = importCircuit(handoff.circuit);
       state.lesson = handoff.lesson;
-      state.simulation = hasCapacitor(state.circuit) ? 'ready' : handoff.simulation;
+      state.simulation = usesTime(state.circuit) ? 'ready' : handoff.simulation;
       state.meterOpen = handoff.meterOpen ?? Boolean(state.circuit.meter);
+      state.scopeOpen = handoff.scopeOpen ?? Boolean(state.circuit.scope);
     }
   } catch { /* A damaged or unavailable session draft does not block the lab. */ }
 }
@@ -65,8 +77,9 @@ function button(label, action) {
 
 function announce(message) { $('#action-status').textContent = message; }
 const quantity = (value, unit) => formatQuantity(value, unit, language);
-const record = () => ({ circuit: copy(state.circuit), lesson: state.lesson, voltages: new Map(transient.voltages) });
+const record = () => ({ circuit: copy(state.circuit), lesson: state.lesson, scopeOpen: state.scopeOpen, voltages: new Map(transient.voltages) });
 const activeMeterLead = () => state.tool === 'meter-red' ? 'red' : state.tool === 'meter-black' ? 'black' : null;
+const activeScopeLead = () => state.tool?.startsWith('scope-') ? state.tool.slice(6) : null;
 const selectedItem = () => {
   if (!state.selection) return null;
   const list = { component: 'components', wire: 'wires', junction: 'junctions' }[state.selection.kind];
@@ -115,7 +128,7 @@ function advanceTime(milliseconds) {
   renderProbe();
   renderMeter();
   renderStatus();
-  renderChart(state.circuit, transient, state.result);
+  renderInstruments();
   syncTimer();
 }
 
@@ -137,7 +150,7 @@ function updateTimeControls() {
   start.disabled = running;
   pause.disabled = !running;
   pause.textContent = active ? tr.pause : t.stop;
-  $('[data-action=reset]').textContent = active ? tr.reset : t.reset;
+  $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
   const step = $('[data-action=step]');
   step.hidden = !active;
@@ -168,7 +181,7 @@ function render() {
   }
   for (const card of document.querySelectorAll('[data-example-card]')) card.classList.toggle('current', card.dataset.exampleCard === state.lesson);
   for (const control of document.querySelectorAll('[data-example]')) control.setAttribute('aria-pressed', String(control.dataset.example === state.lesson));
-  const note = state.pending ? t.pending : activeMeterLead() || ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
+  const note = state.pending ? t.pending : activeScopeLead() ? sc.picking : activeMeterLead() || ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
     : state.tool && state.tool !== 'pan' ? t.place : troubleshooting ? s.boardHelp : t.zoomNote;
   $('#canvas-instruction').textContent = note;
   $('#blank-board').hidden = Boolean(state.circuit.components.length || state.circuit.junctions.length);
@@ -178,8 +191,15 @@ function render() {
   if (!troubleshooting) renderProbe();
   renderMeter();
   renderStatus();
-  renderChart?.(state.circuit, transient, state.result);
+  renderInstruments();
   mission?.render();
+}
+
+function renderInstruments() {
+  if (troubleshooting) return;
+  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen);
+  if (state.scopeOpen && hasGenerator(state.circuit)) $('#transient-panel').hidden = true;
+  else renderChart(state.circuit, transient, state.result);
 }
 
 function draw() { viewOf(board, state.circuit, state, state.result, t, language); }
@@ -207,6 +227,42 @@ function measurements(item, kind) {
 function setPosition(item, position) {
   if (!item || item.position === position) return;
   change(() => { item.position = position; }, { marker: `${item.id} · ${tr[position]}` });
+}
+
+function generatorEditor(item) {
+  const form = element('form', undefined, { className: 'generator-form' });
+  const waveform = element('select');
+  const wrapped = (label, control) => {
+    const field = element('label', label);
+    field.append(control);
+    form.append(field);
+    return field;
+  };
+  waveform.id = 'generator-waveform';
+  waveform.append(...waveforms.map(value => new Option(sc[value], value, false, item.signal.waveform === value)));
+  wrapped(sc.waveform, waveform);
+  const controls = {};
+  let dutyField;
+  for (const [key, [min, max]] of Object.entries(signalLimits)) {
+    const input = element('input', undefined, { id: `generator-${key}`, type: 'number', min, max, step: 'any', value: item.signal[key], required: true });
+    const field = wrapped(key === 'frequency' ? `${sc.frequency} (Hz)` : sc[key], input);
+    if (key === 'duty') dutyField = field;
+    controls[key] = input;
+  }
+  const updateDuty = () => { dutyField.hidden = controls.duty.disabled = waveform.value !== 'square'; };
+  updateDuty();
+  waveform.addEventListener('change', updateDuty);
+  const submit = element('button', t.applied, { type: 'submit', className: 'lab-button', id: 'generator-apply' });
+  form.append(submit);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const signal = { waveform: waveform.value, ...Object.fromEntries(Object.entries(controls).map(([key, field]) => [key, field.valueAsNumber])) };
+    if (signal.waveform !== 'square') signal.duty = item.signal.duty;
+    if (!validSignal(signal)) return;
+    change(() => { item.signal = signal; });
+    $('#generator-apply')?.focus({ preventScroll: true });
+  });
+  return form;
 }
 
 function renderInspector() {
@@ -288,6 +344,7 @@ function renderInspector() {
     }
     pane.append(positions);
   }
+  if (kind === 'component' && item.type === 'generator') pane.append(generatorEditor(item));
   if (kind === 'wire') pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
   if (state.result) {
     const readings = element('dl', undefined, { className: 'readings' });
@@ -427,7 +484,7 @@ function restore(from, to) {
   if (state.circuit.id !== previous.circuit.id) {
     state.camera = circuitBounds(previous.circuit);
     transient = new TransientRun();
-    if (hasCapacitor(previous.circuit)) state.simulation = 'ready';
+    if (usesTime(previous.circuit)) state.simulation = 'ready';
   }
   Object.assign(state, previous, { selection: null, pending: null, tool: null });
   update(true, null, voltages);
@@ -442,7 +499,7 @@ function chooseTool(tool) {
 function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready') {
   change(() => {
     transient = new TransientRun();
-    Object.assign(state, { circuit, lesson, meterOpen, selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation });
+    Object.assign(state, { circuit, lesson, meterOpen, scopeOpen: Boolean(circuit.scope), selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation });
   });
 }
 
@@ -456,6 +513,8 @@ function removeSelection() {
 function choosePin(key) {
   const lead = activeMeterLead();
   if (lead) { setMeter(lead, key); return; }
+  const scope = activeScopeLead();
+  if (scope) { setScopeProbe(scope, key); return; }
   if (troubleshooting) return;
   if (state.tool === 'probe-p' || state.tool === 'probe-n') {
     const sign = state.tool === 'probe-p' ? 'p' : 'n';
@@ -484,11 +543,16 @@ function choosePin(key) {
   }
 }
 
+function setScopeProbe(lead, key) {
+  if (state.circuit.scope[lead] === key) { state.tool = null; render(); return; }
+  change(() => { state.circuit.scope[lead] = key; state.tool = null; });
+}
+
 function selectWire(id, point) {
   if (troubleshooting) return;
   if (state.tool === 'pan') return;
   if (state.pending) { splitWire(id, point); return; }
-  if (activeMeterLead() || state.tool?.startsWith('probe')) return;
+  if (activeMeterLead() || activeScopeLead() || state.tool?.startsWith('probe')) return;
   state.selection = { kind: 'wire', id };
   render();
 }
@@ -551,7 +615,7 @@ board.addEventListener('pointerdown', event => {
   const moving = event.target.closest('[data-component]');
   const panning = event.button === 1 || state.tool === 'pan';
   if (troubleshooting && !panning) return;
-  if (!panning && (!moving || state.pending || activeMeterLead() || state.tool?.startsWith('probe'))) return;
+  if (!panning && (!moving || state.pending || activeMeterLead() || activeScopeLead() || state.tool?.startsWith('probe'))) return;
   const component = panning ? null : state.circuit.components.find(c => c.id === moving.dataset.component);
   const transform = board.getScreenCTM();
   gesture = { component, x: event.clientX, y: event.clientY, camera: { ...state.camera }, scale: transform.a, active: false, id: event.pointerId };
@@ -626,9 +690,14 @@ board.addEventListener('keydown', event => {
   const selector = ['pin', 'component', 'wire'].find(key => event.target.dataset[key]);
   const key = event.target.dataset[selector];
   const lead = activeMeterLead();
+  const scope = activeScopeLead();
   activateBoard(event.target, null);
   if (lead && selector === 'pin') {
     $(`[data-tool=meter-${lead === 'red' ? 'black' : 'red'}]`).focus({ preventScroll: true });
+    return;
+  }
+  if (scope && selector === 'pin') {
+    $(`[data-tool=scope-${scope}]`).focus({ preventScroll: true });
     return;
   }
   if (key) board.querySelector(`[data-${selector}="${CSS.escape(key)}"]`)?.focus();
@@ -733,6 +802,17 @@ const actions = {
   'meter-remove-red': () => setMeter('red', null),
   'meter-remove-black': () => setMeter('black', null),
   'meter-sound': toggleBuzzer,
+  'scope-toggle': () => {
+    if (state.scopeOpen) {
+      state.scopeOpen = false;
+      if (activeScopeLead()) state.tool = null;
+      render();
+    } else change(() => {
+      state.circuit.scope ??= emptyScope();
+      state.scopeOpen = true;
+    });
+  },
+  ...Object.fromEntries(scopeLeads.map(lead => [`scope-remove-${lead}`, () => setScopeProbe(lead, null)])),
   'delete-selected': removeSelection,
   import: () => { $('#import-error').textContent = ''; $('#import-text').value = ''; $('#import-file').value = ''; importDialog.showModal(); },
   export: () => { $('#export-text').value = exportCircuit(state.circuit); exportDialog.showModal(); $('#export-text').select(); },
@@ -741,7 +821,7 @@ const actions = {
 for (const control of document.querySelectorAll('[data-action]')) control.addEventListener('click', () => actions[control.dataset.action]());
 for (const control of document.querySelectorAll('[data-tool]')) control.addEventListener('click', event => {
   chooseTool(control.dataset.tool);
-  if (activeMeterLead() && event.detail === 0) board.querySelector('[data-pin]')?.focus();
+  if ((activeMeterLead() || activeScopeLead()) && event.detail === 0) board.querySelector('[data-pin]')?.focus();
 });
 $('#meter-mode').addEventListener('change', event => setMeter('mode', event.target.value));
 $('#meter-port').addEventListener('change', event => setMeter('port', event.target.value));
@@ -760,7 +840,8 @@ for (const control of document.querySelectorAll('[data-example]')) {
   control.addEventListener('click', () => {
     const slug = control.dataset.example;
     const example = templates.find(item => item.slug === slug);
-    load(templateCircuit(slug, language), slug, Boolean(example?.transient), example?.type && !example.transient ? 'running' : 'ready');
+    const circuit = templateCircuit(slug, language);
+    load(circuit, slug, Boolean(circuit.meter), example?.type && !example.transient ? 'running' : 'ready');
     $('#workbench').scrollIntoView({ block: 'start' });
     announce(t.loaded);
   });
@@ -775,7 +856,7 @@ $('#language-link').addEventListener('click', event => {
     const draft = copy(state.circuit);
     if (lesson && draft.name === lesson[language][0]) draft.name = lesson[locale][0];
     if (practice && draft.name === practice[language].title) draft.name = practice[locale].title;
-    sessionStorage.setItem(handoffKey, JSON.stringify({ locale, circuit: exportCircuit(draft), lesson: state.lesson, simulation: state.simulation, meterOpen: state.meterOpen }));
+    sessionStorage.setItem(handoffKey, JSON.stringify({ locale, circuit: exportCircuit(draft), lesson: state.lesson, simulation: state.simulation, meterOpen: state.meterOpen, scopeOpen: state.scopeOpen }));
   } catch { /* The destination can still open its default example. */ }
 });
 $('#current-toggle')?.addEventListener('change', event => { state.showCurrent = event.target.checked; draw(); });

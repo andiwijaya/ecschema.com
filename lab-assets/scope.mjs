@@ -1,0 +1,81 @@
+export const scopeLeads = ['ch1', 'ch2', 'reference'];
+export const scopeChannels = ['ch1', 'ch2'];
+export const timeDivisions = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2];
+export const voltDivisions = [.1, .2, .5, 1, 2, 5, 10];
+export const triggerEdges = ['rising', 'falling'];
+export const scopeColumns = 10;
+const triggerPosition = .2;
+const epsilon = 1e-9;
+
+export const emptyScope = () => ({ ch1: null, ch2: null, reference: null, timeDiv: .02, ch1Div: 1, ch2Div: 1,
+  trigger: 'ch1', level: 0, edge: 'rising', cursorA: .2, cursorB: .7 });
+
+export function normalizeScope(scope, endpoints) {
+  if (scope == null) return null;
+  if (!scopeLeads.every(key => scope[key] === null || endpoints.has(scope[key]))) throw new Error('terminal');
+  if (!timeDivisions.includes(scope.timeDiv) || !scopeChannels.every(key => voltDivisions.includes(scope[`${key}Div`]))
+    || !scopeChannels.includes(scope.trigger) || !triggerEdges.includes(scope.edge) || !Number.isFinite(scope.level) || Math.abs(scope.level) > 36
+    || ![scope.cursorA, scope.cursorB].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) throw new Error('scope');
+  return Object.fromEntries(Object.keys(emptyScope()).map(key => [key, scope[key]]));
+}
+
+function crossing(a, b, channel, level, rising) {
+  const low = a[channel], high = b[channel];
+  if (!Number.isFinite(low) || !Number.isFinite(high)) return null;
+  const crosses = rising ? low < level && high >= level : low > level && high <= level;
+  return crosses ? a.time + (b.time - a.time) * (level - low) / (high - low) : null;
+}
+
+export function scopeWindow(samples, settings) {
+  const recent = samples.at(-1)?.time ?? 0;
+  const duration = settings.timeDiv * scopeColumns;
+  const earliest = samples[0]?.time ?? recent;
+  const latestTrigger = recent - duration * (1 - triggerPosition);
+  const firstTrigger = Math.max(earliest + duration * triggerPosition, latestTrigger - duration);
+  let trigger = null;
+  if (settings.reference && settings[settings.trigger] && latestTrigger >= firstTrigger - epsilon) for (let i = samples.length - 1; i > 0; i--) {
+    if (samples[i].time < firstTrigger - epsilon) break;
+    if (samples[i - 1].time > latestTrigger + epsilon) continue;
+    const found = crossing(samples[i - 1], samples[i], settings.trigger, settings.level, settings.edge === 'rising');
+    if (found !== null && found >= firstTrigger - epsilon && found <= latestTrigger + epsilon) { trigger = found; break; }
+  }
+  const start = trigger === null ? Math.max(0, recent - duration) : trigger - duration * triggerPosition;
+  const end = start + duration;
+  const points = [];
+  for (let i = samples.length - 1; i >= 0; i--) {
+    const point = samples[i];
+    if (point.time > end + epsilon) continue;
+    if (point.time < start - epsilon) break;
+    points.push(point);
+  }
+  return { start, end, trigger, points: points.reverse() };
+}
+
+export function scopeMeasurements(points, channel) {
+  let min = Infinity, max = -Infinity;
+  for (const point of points) {
+    const value = point[channel];
+    if (!Number.isFinite(value)) continue;
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  if (max - min < 1e-8) return { vpp: min === Infinity ? null : 0, period: null, frequency: null };
+  const level = (min + max) / 2;
+  let last = null, start = null, end = null, first = 0;
+  for (let i = 1; i < points.length; i++) {
+    if (points[i][channel] === null || points[i - 1][channel] === null) { last = null; continue; }
+    const event = crossing(points[i - 1], points[i], channel, level, true);
+    if (event === null) continue;
+    if (last !== null && i - first >= 16 && event - last > epsilon) { start = last; end = event; }
+    last = event;
+    first = i;
+  }
+  if (end === null) return { vpp: null, period: null, frequency: null };
+  let cycleMin = level, cycleMax = level;
+  for (const point of points) if (point.time >= start - epsilon && point.time <= end + epsilon && Number.isFinite(point[channel])) {
+    cycleMin = Math.min(cycleMin, point[channel]);
+    cycleMax = Math.max(cycleMax, point[channel]);
+  }
+  const period = end - start;
+  return { vpp: cycleMax - cycleMin, period, frequency: 1 / period };
+}

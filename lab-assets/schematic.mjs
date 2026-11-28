@@ -1,5 +1,6 @@
 import { endpoint, junctionKey, meterUnit } from './model.mjs';
 import { meterStrings } from './strings.mjs';
+import { scopeLeads } from './scope.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 export const svg = (tag, attributes = {}, content) => {
@@ -11,6 +12,7 @@ export const svg = (tag, attributes = {}, content) => {
 
 const pinOffsets = {
   battery: { p: [-48, 0], n: [48, 0] },
+  generator: { p: [-48, 0], n: [48, 0] },
   resistor: { a: [-48, 0], b: [48, 0] },
   switch: { a: [-48, 0], b: [48, 0] },
   capacitor: { a: [-48, 0], b: [48, 0] },
@@ -151,6 +153,10 @@ function drawSymbol(c) {
   const group = svg('g', { transform: `rotate(${c.rotation})` });
   if (c.type === 'battery') {
     group.append(path('M -48 0 H -8 M 8 0 H 48 M -8 -18 V 18 M 8 -11 V 11'));
+  } else if (c.type === 'generator') {
+    group.append(path('M -48 0 H -21 M 21 0 H 48 M -21 0 A 21 21 0 1 0 21 0 A 21 21 0 1 0 -21 0'));
+    const icon = { sine: 'M -14 0 C -7 -19 7 19 14 0', square: 'M -14 8 H -7 V -8 H 7 V 8 H 14', triangle: 'M -14 7 L -7 -7 L 7 7 L 14 -7' };
+    group.append(path(icon[c.signal.waveform], 'symbol-path generator-wave'));
   } else if (c.type === 'resistor') {
     group.append(path('M -48 0 H -30 L -24 -9 L -14 9 L -4 -9 L 6 9 L 16 -9 L 26 9 L 32 0 H 48'));
   } else if (c.type === 'capacitor') {
@@ -231,11 +237,12 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     }
     const side = c.rotation % 180 !== 0;
     const transistor = c.type === 'npn' || c.type === 'pnp';
-    const label = side ? { x: c.type === 'battery' ? -28 : 22, y: -5, 'text-anchor': c.type === 'battery' ? 'end' : 'start' }
-      : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2 : c.type === 'changeover' ? -32 : -19, 'text-anchor': transistor ? 'start' : 'middle' };
+    const source = ['battery', 'generator'].includes(c.type);
+    const label = side ? { x: source ? -28 : 22, y: -5, 'text-anchor': source ? 'end' : 'start' }
+      : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2 : c.type === 'changeover' || c.type === 'generator' ? -32 : -19, 'text-anchor': transistor ? 'start' : 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
     const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? '12 V' : c.type === 'ground' ? '0 V'
-      : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : '';
+      : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang) : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
     const current = measurement?.current;
     if (state.showCurrent && current !== undefined && current !== null) {
@@ -273,6 +280,14 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
       const text = black ? red ? `${redLabel}/COM` : 'COM' : redLabel;
       group.append(svg('circle', { r: 13, class: `meter-pin-ring ${color}` }));
       group.append(svg('text', { x: 10, y: 20, class: `meter-pin-label ${color}`, 'aria-hidden': 'true' }, text));
+    }
+    const scope = state.scopeOpen && circuit.scope;
+    const leads = scope ? scopeLeads.filter(lead => scope[lead] === key) : [];
+    if (leads.length) {
+      const color = `scope-probe-${leads[0]}`;
+      const tag = leads.map(lead => lead === 'reference' ? 'REF' : lead.toUpperCase()).join('/');
+      group.append(svg('circle', { r: 10, class: `scope-pin-ring ${color}` }),
+        svg('text', { x: 8, y: -11, class: `scope-pin-label ${color}`, 'aria-hidden': 'true' }, tag));
     }
     pins.append(group);
   }

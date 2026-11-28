@@ -1,5 +1,6 @@
 import { endpoint, endpoints, meterPort, resistanceValid, validateCircuit } from './model.mjs';
 import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semiconductorTypes } from './semiconductors.mjs';
+import { signalVoltage } from './signals.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -154,7 +155,7 @@ function solveJunctions(matrix, index, junctions) {
 function passiveReading(mode, a, b, first, second, parts) {
   const capacitors = first === second ? first.capacitors : [...first.capacitors, ...second.capacitors];
   if (capacitors.some(item => Math.abs(parts.get(item.id)?.voltage ?? item.voltage) > 1e-6)) return meterReading('charged');
-  // Any battery in either island has a terminal reachable along a passive path.
+  // Sources in either island have a terminal reachable along a passive path.
   if (first.sources.length || second.sources.length) return meterReading('powered');
   if (capacitors.length) return meterReading('reactive');
   if (first !== second) return meterReading('open');
@@ -217,8 +218,16 @@ function bridgeCurrents(graph, injection, allowed) {
   return currents;
 }
 
-export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {}) {
+export function solve(input, defect = null, timing) {
+  return solveCircuit(validateCircuit(input), defect, timing);
+}
+
+export function createCircuitSolver(input) {
   const circuit = validateCircuit(input);
+  return timing => solveCircuit(circuit, null, timing);
+}
+
+function solveCircuit(circuit, defect, { voltages = new Map(), dt = 0, time = 0, beforeEdge = false } = {}) {
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
     const valid = broken?.type === 'resistor'
@@ -260,13 +269,14 @@ export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {
   const pinNodes = new Map(keys.map(key => [key, net.find(key)]));
   const islands = new NodeSets([...new Set(pinNodes.values())]);
   const groups = new Map();
-  const electrical = circuit.components.filter(c => c.type === 'battery' || (c.type === 'resistor' && c.id !== openResistor && c.id !== shortResistor)).map(c => {
-    const pa = endpoint(c.id, c.type === 'battery' ? 'p' : 'a');
-    const pb = endpoint(c.id, c.type === 'battery' ? 'n' : 'b');
+  const electrical = circuit.components.filter(c => ['battery', 'generator'].includes(c.type) || (c.type === 'resistor' && c.id !== openResistor && c.id !== shortResistor)).map(c => {
+    const source = c.type !== 'resistor';
+    const pa = endpoint(c.id, source ? 'p' : 'a');
+    const pb = endpoint(c.id, source ? 'n' : 'b');
     const a = pinNodes.get(pa), b = pinNodes.get(pb);
     islands.join(a, b);
     const ohms = defect?.kind === 'resistor-drift' && c.id === broken.id ? defect.ohms : c.ohms;
-    return { ...c, ohms, a, b, pa, pb, voltage: sourceVoltage };
+    return { ...c, ohms, a, b, pa, pb, voltage: c.type === 'generator' ? signalVoltage(c.signal, time, beforeEdge) : sourceVoltage };
   });
   const nodesFor = edge => ({ ...edge, a: pinNodes.get(edge.pa), b: pinNodes.get(edge.pb) });
   const capacitors = circuit.components.filter(c => c.type === 'capacitor').map(c => {
@@ -284,7 +294,7 @@ export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {
     if (!groups.has(group)) groups.set(group, { nodes: new Set(), resistors: [], sources: [], junctions: [], devices: [], capacitors: [] });
     groups.get(group).nodes.add(node);
   }
-  for (const item of electrical) groups.get(islands.find(item.a))[item.type === 'battery' ? 'sources' : 'resistors'].push(item);
+  for (const item of electrical) groups.get(islands.find(item.a))[item.type === 'resistor' ? 'resistors' : 'sources'].push(item);
   for (const item of capacitors) groups.get(islands.find(item.a)).capacitors.push(item);
   for (const device of devices) {
     const group = groups.get(islands.find(device.junctions[0].a));
@@ -304,11 +314,10 @@ export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {
   for (const [group, { nodes: entries, resistors, sources, junctions, devices: localDevices, capacitors: localCaps }] of groups) {
     const nodes = [...entries];
     if (!entries.has(ref) && !(nodes.length === 1 && idleContacts.has(nodes[0]) && !ideal.get(nodes[0]).length)) floating += nodes.length;
-    const clamped = sourceConstraints([...sources, ...localCaps], nodes);
-    warnings.push(...clamped.warnings);
-    const fault = clamped.warnings.find(w => ['short', 'conflict', 'capacitor-conflict'].includes(w.code));
+    const constraints = sourceConstraints(dt > 0 ? sources : [...sources, ...localCaps], nodes);
+    warnings.push(...constraints.warnings);
+    const fault = constraints.warnings.find(w => ['short', 'conflict', 'capacitor-conflict'].includes(w.code));
     if (fault) { faults.set(group, fault.code); continue; }
-    const constraints = dt > 0 && localCaps.length ? sourceConstraints(sources, nodes) : clamped;
     const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0], junctions, null, localCaps, dt);
     if (!computed) { warnings.push({ code: junctions.length ? 'nonconvergent' : 'singular' }); continue; }
     const measurements = localDevices.map(({ component, junctions: deviceJunctions }) => ({ component, ...deviceReadings(deviceJunctions, computed.volts) }));
@@ -342,7 +351,7 @@ export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {
   const passiveInjection = isAmmeter ? new Map() : null;
   for (const { id, type, pa, pb, ohms } of electrical) {
     const voltage = difference(pa, pb);
-    const current = type === 'battery' ? amps.get(id) ?? null : voltage === null ? null : voltage / ohms;
+    const current = type !== 'resistor' ? amps.get(id) ?? null : voltage === null ? null : voltage / ohms;
     parts.set(id, { voltage, current, power: voltage === null || current === null ? null : voltage * current });
     if (current === null) continue;
     injectBranch(injection, pa, pb, current);
@@ -417,5 +426,5 @@ export function solve(input, defect = null, { voltages = new Map(), dt = 0 } = {
     return current === undefined ? meterReading('indeterminate') : meterReading('ok', current);
   }
 
-  return { parts, nodeVolts, wireCurrents, probe, meter: readMeter(), warnings };
+  return { parts, nodeVolts, wireCurrents, probe, meter: readMeter(), warnings, voltageBetween: difference };
 }

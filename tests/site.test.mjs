@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 36);
+  assert.equal(pages.length, 42);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +25,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 32);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 38);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -80,6 +80,23 @@ test('the free lab exposes capacitor tools and transient controls in each langua
     assert.match(html, /<svg[^>]*id="transient-voltage"/);
     assert.match(html, /<svg[^>]*id="transient-current"/);
     assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="transient-panel"'));
+  }
+});
+
+test('the free lab offers all three generator examples and keyboard-operable scope controls', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    for (const slug of ['signal-waveforms', 'rc-square-response', 'rc-low-pass']) {
+      assert.ok(html.includes(`data-example="${slug}"`));
+    }
+    for (const tool of ['generator', 'scope-ch1', 'scope-ch2', 'scope-reference']) {
+      assert.ok(html.includes(`data-tool="${tool}"`));
+    }
+    for (const key of ['timeDiv', 'ch1Div', 'ch2Div', 'trigger', 'level', 'edge', 'cursorA', 'cursorB']) {
+      assert.ok(html.includes(`data-scope-field="${key}"`));
+    }
+    assert.match(html, /aria-expanded="false" aria-controls="scope-panel scope-probes"/);
+    assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="scope-panel"'));
   }
 });
 

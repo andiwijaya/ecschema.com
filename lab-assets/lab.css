@@ -100,6 +100,69 @@
   .tool[data-tool=changeover] span { overflow-wrap:anywhere; }
 }
 
+.scope-tools { background:#173538; border-bottom:1px solid #315555; padding:7px 11px; }
+.scope-probes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
+.scope-lead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; padding:6px; background:#213d42; border-radius:8px; min-width:0; }
+.scope-lead strong,.scope-lead span { grid-column:1/-1; font-size:.78rem; }
+.scope-lead span { overflow-wrap:anywhere; min-height:1.2em; }
+.scope-lead.ch1 strong,.scope-probe-ch1 { color:#ffcf76; }
+.scope-lead.ch2 strong,.scope-probe-ch2 { color:#8fddfd; }
+.scope-lead.reference strong,.scope-probe-reference { color:#b5f1ce; }
+.scope-lead .lab-button { min-height:38px; padding:4px 5px; font-size:.78rem; }
+.scope-lead .scope-detach { min-width:32px; }
+.scope-pin-ring { fill:none; stroke:currentColor; stroke-width:2.2; pointer-events:none; }
+.scope-pin-label { fill:currentColor; stroke:var(--lab-board); stroke-width:3px; paint-order:stroke; font:700 13px var(--lab-mono); pointer-events:none; }
+.scope-panel { background:#142e33; color:#f1faf8; padding:11px clamp(7px,2vw,15px); }
+.scope-heading { display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; }
+.scope-heading h3,.scope-channel h4 { margin:0; font-size:.97rem; }
+#scope-status,.scope-axis { font-size:.77rem; color:#cce3e4; }
+#scope-status[data-status=locked] { color:#a8efc3; }
+#scope-plot { display:block; width:100%; height:199px; background:#0c2025; border-radius:8px; margin-top:7px; }
+#scope-plot text { fill:#b8d5d9; font:11px var(--lab-mono); }
+.scope-grid { stroke:#2b484e; }
+.scope-zero { stroke:#608187; }
+.scope-trigger-line { stroke:#b9eccc; stroke-width:1.25; stroke-dasharray:3 4; }
+.scope-cursor { stroke:#e8eff3; stroke-dasharray:4 4; }
+.scope-cursor.cursor-B { stroke:#d3afd3; }
+.scope-trace { stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.scope-trace.ch1 { stroke:#ffcf76; }
+.scope-trace.ch2 { stroke:#8fddfd; }
+.scope-axis { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 10px; margin:3px 0 8px; }
+#scope-clipping { color:#ffcf76; }
+.scope-measurements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.scope-channel { min-width:0; padding:6px 8px; border-radius:7px; background:#203d42; }
+.scope-channel.ch1 h4 { color:#ffcf76; }
+.scope-channel.ch2 h4 { color:#8fddfd; }
+.scope-channel dl { display:flex; flex-wrap:wrap; gap:4px 14px; margin:4px 0 0; }
+.scope-channel dt,.scope-channel p { color:#bfdbdd; font-size:.73rem; }
+.scope-channel dd { margin:0; font:600 .82rem var(--lab-mono); }
+.scope-channel p { margin:4px 0 0; }
+.scope-channel p:empty { display:none; }
+.scope-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:10px 0 7px; }
+.scope-settings label,.generator-form label { display:grid; gap:3px; min-width:0; font-size:.78rem; }
+.scope-settings :is(input,select),.generator-form :is(input,select) { min-width:0; width:100%; padding:5px 7px; border-radius:6px; min-height:36px; }
+.scope-settings :is(input,select) { border:1px solid #567479; background:#213f44; color:#f3fcfa; }
+.scope-cursors { margin:5px 0 0; padding:0; border:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:6px 12px; font-size:.78rem; }
+.scope-cursors label { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px; align-items:center; }
+.scope-cursors input { width:100%; accent-color:#b8eed3; }
+.scope-cursors output { font:600 .84rem var(--lab-mono); white-space:nowrap; }
+.generator-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:6px 0; }
+.generator-form label:first-child { grid-column:1/-1; }
+.generator-form :is(input,select) { border:1px solid #a1bbb7; background:white; color:#112b2b; }
+.generator-form button { align-self:end; }
+.generator-wave { stroke:#ffcf76; }
+@media(max-width:670px) {
+  .scope-tools { padding:6px 7px; }
+  .scope-lead .lab-button { min-height:34px; }
+  .scope-lead .scope-detach { min-width:23px; }
+  .scope-settings :is(input,select) { font-size:1rem; }
+  .tool[data-tool=generator] span { overflow-wrap:anywhere; }
+}
+@media(max-width:360px) {
+  .scope-settings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .scope-cursors { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
 .meter-dock {
   display: grid;
   grid-template-columns: auto minmax(0,1fr);

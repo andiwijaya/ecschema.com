@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { meterStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
+import { meterStrings, scopeStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
+import { scopeChannels, scopeLeads, timeDivisions, triggerEdges, voltDivisions } from '../lab-assets/scope.mjs';
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
@@ -62,6 +63,7 @@ const symbolPaths = {
   diode: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7', led: 'M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3',
   npn: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-7-4 1 4-4-1', pnp: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-10-14-1 2 4 1',
   capacitor: 'M1 13h8m6 0h8M9 5v16m6-16v16', changeover: 'M1 6h7m-7 12h7m15-6h-6L8 6',
+  generator: 'M1 12h4m14 0h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0m3 0c2-6 5 6 8 0',
   wire: 'M3 7h9v12h9', voltprobe: 'M7 20V7h10m-5-4v8m4 8h6'
 };
 
@@ -163,14 +165,15 @@ function lab(lang, troubleshooting = false) {
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
-        ${['battery', 'resistor', 'capacitor', 'switch', 'changeover', 'ground', 'diode', 'led', 'npn', 'pnp', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+        ${['battery', 'generator', 'resistor', 'capacitor', 'switch', 'changeover', 'ground', 'diode', 'led', 'npn', 'pnp', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
       </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
         ${meterPanel(lang, troubleshooting)}
+        ${troubleshooting ? '' : scopeTools(lang)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
-        ${troubleshooting ? '' : transientPanel(tr)}
+        ${troubleshooting ? '' : scopePanel(lang) + transientPanel(tr)}
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2><div id="component-detail"></div></section>
@@ -217,6 +220,41 @@ function transientPanel(t) {
     <div class="transient-heading"><h3 id="transient-heading">${eh(t.heading)}</h3><label id="transient-capacitor-control">${eh(t.component)} <select id="transient-capacitor"></select></label></div>
     ${plot('voltage', t.voltage)}${plot('current', t.current)}
     <p class="transient-axis">${eh(t.seconds)}<span id="transient-event" role="status"></span></p>
+  </section>`;
+}
+
+function scopeTools(lang) {
+  const t = scopeStrings[lang];
+  return `<div class="scope-tools"><button class="lab-button" type="button" data-action="scope-toggle" aria-expanded="false" aria-controls="scope-panel scope-probes">${eh(t.title)}</button>
+    <div id="scope-probes" class="scope-probes" hidden>${scopeLeads.map(key => {
+      const label = key === 'reference' ? t.reference : key.toUpperCase();
+      return `<div class="scope-lead ${key}"><strong>${eh(label)}</strong><span id="scope-pin-${key}"></span>
+        ${toolButton(`scope-${key}`, `${t.attach} ${label}`)}
+        <button class="lab-button scope-detach" data-action="scope-remove-${key}" type="button" aria-label="${eh(`${t.detach} ${label}`)}">×</button></div>`;
+    }).join('')}</div></div>`;
+}
+
+function scopePanel(lang) {
+  const t = scopeStrings[lang];
+  const number = new Intl.NumberFormat(lang);
+  const field = (key, label, options) => `<label>${eh(label)}<select data-scope-field="${key}" id="scope-${key}">${options.map(([value, name]) => `<option value="${eh(value)}">${eh(name)}</option>`).join('')}</select></label>`;
+  return `<section class="scope-panel" id="scope-panel" aria-labelledby="scope-heading" hidden>
+    <header class="scope-heading"><h3 id="scope-heading">${eh(t.title)}</h3><span id="scope-status" role="status"></span></header>
+    <svg id="scope-plot" role="img" aria-labelledby="scope-heading" aria-describedby="scope-axis"></svg>
+    <p class="scope-axis"><span id="scope-axis"></span><span id="scope-clipping" hidden>${eh(t.clipping)}</span></p>
+    <div class="scope-measurements">${scopeChannels.map(key => `<div class="scope-channel ${key}"><h4>${key.toUpperCase()}</h4>
+      <dl><div><dt>Vpp</dt><dd id="scope-vpp-${key}">—</dd></div><div><dt>${eh(t.period)}</dt><dd id="scope-period-${key}">—</dd></div>
+      <div><dt>${eh(t.frequency)}</dt><dd id="scope-frequency-${key}">—</dd></div></dl><p id="scope-note-${key}"></p></div>`).join('')}</div>
+    <div class="scope-settings" role="group" aria-label="${eh(t.timing)}">
+      ${field('timeDiv', 'Time/div', timeDivisions.map(value => [value, value < 1 ? `${number.format(value * 1000)} ms` : `${number.format(value)} s`]))}
+      ${scopeChannels.map(key => field(`${key}Div`, `${key.toUpperCase()} Volt/div`, voltDivisions.map(value => [value, `${number.format(value)} V`]))).join('')}
+      ${field('trigger', t.trigger, scopeChannels.map(key => [key, key.toUpperCase()]))}
+      <label>${eh(t.level)}<input type="number" required min="-36" max="36" step="any" id="scope-level" data-scope-field="level"></label>
+      ${field('edge', t.edge, triggerEdges.map(key => [key, t[key]]))}
+    </div>
+    <fieldset class="scope-cursors"><legend>${eh(t.cursors)}</legend>
+      ${['A', 'B'].map(key => `<label>${key}<input type="range" min="0" max="1" step="0.001" id="scope-cursor${key}" data-scope-field="cursor${key}"></label>`).join('')}
+      <output id="scope-delta" aria-live="polite"></output></fieldset>
   </section>`;
 }
 

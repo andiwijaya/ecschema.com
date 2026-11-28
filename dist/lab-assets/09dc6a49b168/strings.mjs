@@ -5,6 +5,7 @@ export const strings = {
     parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
     diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
+    generator: 'Signal generator',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -25,7 +26,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–4).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–5).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -38,6 +39,7 @@ export const strings = {
     parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
     diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
+    generator: 'Generator sinyal',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -58,7 +60,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–4).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–5).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
@@ -138,5 +140,28 @@ export const transientStrings = {
     invalidCapacitance: 'Masukkan kapasitansi antara 1 dan 100.000 µF.',
     voltage: 'Tegangan kapasitor (V)', current: 'Arus kapasitor (mA)', seconds: 'Waktu (s)',
     pausedHint: 'Pilih Jalankan atau Langkah untuk memajukan waktu. Sakelar bisa dipindah saat dijeda.'
+  }
+};
+
+export const scopeStrings = {
+  id: {
+    title: 'Osiloskop', reference: 'Referensi', waveform: 'Bentuk gelombang', sine: 'Sinus', square: 'Kotak', triangle: 'Segitiga',
+    frequency: 'Frekuensi', amplitude: 'Amplitudo (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
+    trigger: 'Sumber trigger', level: 'Level (V)', edge: 'Tepi trigger', rising: 'Naik', falling: 'Turun',
+    period: 'Periode', cursors: 'Kursor waktu', timing: 'Pengaturan osiloskop', reset: 'Ulang dari waktu 0',
+    attach: 'Pasang', detach: 'Lepas', picking: 'Ketuk terminal atau titik sambung untuk probe osiloskop.',
+    locked: 'Trigger terkunci', waiting: 'Menunggu trigger · tampilan berjalan', held: 'Menunggu trigger · rekaman terakhir',
+    probeMissing: 'Pasang probe kanal dan referensi.', undefined: 'Tegangan terhadap referensi tak tentu.', insufficient: 'Data siklus belum cukup.',
+    timeOrigin: 'Waktu terhadap trigger', timeLabels: 'Waktu simulasi', clipping: 'Kurva melewati skala. Besarkan Volt/div.'
+  },
+  en: {
+    title: 'Oscilloscope', reference: 'Reference', waveform: 'Waveform', sine: 'Sine', square: 'Square', triangle: 'Triangle',
+    frequency: 'Frequency', amplitude: 'Amplitude (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
+    trigger: 'Trigger source', level: 'Level (V)', edge: 'Trigger edge', rising: 'Rising', falling: 'Falling',
+    period: 'Period', cursors: 'Time cursors', timing: 'Oscilloscope settings', reset: 'Reset to time 0',
+    attach: 'Place', detach: 'Disconnect', picking: 'Tap a terminal or junction for the scope probe.',
+    locked: 'Trigger locked', waiting: 'Waiting for trigger · live trace', held: 'Waiting for trigger · last capture',
+    probeMissing: 'Connect a channel and reference probe.', undefined: 'Voltage relative to reference is undefined.', insufficient: 'Not enough cycle data.',
+    timeOrigin: 'Time relative to trigger', timeLabels: 'Simulation time', clipping: 'Trace exceeds scale. Increase Volt/div.'
   }
 };
