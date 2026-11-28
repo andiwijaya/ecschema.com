@@ -455,7 +455,22 @@ window.addEventListener('pointercancel', event => endGesture(event, true));
 
 function activateBoard(target, point) {
   const pin = target.closest('[data-pin]');
-  if (pin) { choosePin(pin.dataset.pin); return; }
+  if (pin) {
+    let key = pin.dataset.pin;
+    if (point) {
+      // On a narrow view the generous SVG hit areas can overlap. Resolve the
+      // tap by distance to the visible terminal or junction center.
+      const points = layout(state.circuit);
+      const hit = points.get(key);
+      let distance = Math.hypot(point.x - hit.x, point.y - hit.y);
+      for (const [candidate, position] of points) {
+        const next = Math.hypot(point.x - position.x, point.y - position.y);
+        if (next < distance) { key = candidate; distance = next; }
+      }
+    }
+    choosePin(key);
+    return;
+  }
   const component = target.closest('[data-component]');
   if (component && state.tool !== 'pan') {
     state.selection = { kind: 'component', id: component.dataset.component };
