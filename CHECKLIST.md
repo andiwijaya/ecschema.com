@@ -46,22 +46,24 @@ Tandai butir setelah implementasi dan verifikasi yang relevan. Lihat bukti dan k
 - [x] Ganti hero dan halaman landing lama dengan beranda bilingual yang memuat preview lab, CTA dan tautan contoh. Pertahankan ketiga URL beranda.
 - [x] Metadata, canonical, hreflang, Open Graph, sitemap, robots, dan QA tautan internal.
 - [x] Buat properti GA4 dan web stream untuk `https://ecschema.com` dengan ID `G-KVN9J2VWMX`.
-- [ ] Pasang tag produksi dan verifikasi pemberian izin serta penerimaan page view.
+- [x] Pasang tag produksi dan verifikasi pemberian izin serta penerimaan page view.
 - [ ] Verifikasi status Search Console dan sitemap bila akses tersedia.
 
 ## 6. Rilis dan verifikasi
 
 - [x] Tes otomatis unit, numerik, kasus negatif, integrasi, regresi, statis, dan build.
 - [x] QA browser internal desktop dan viewport mobile, termasuk pemeriksaan console.
-- [ ] Deploy lewat alur GitHub/Cloudflare yang sudah ada dan periksa commit aktif serta domain produksi.
-- [ ] Laporkan hasil numerik, performa, verifikasi rilis, dan keterbatasan.
+- [x] Deploy lewat alur GitHub/Cloudflare yang sudah ada dan periksa commit aktif serta domain produksi.
+- [x] Laporkan hasil numerik, performa, verifikasi rilis, dan keterbatasan.
 
 ## Bukti
 
 - Audit awal pada 28 November 2026 WIB. Situs lama aktif di commit `757ce1e`. Konfigurasi Pages awal menerbitkan root repo. Direktori output diperbarui ke `dist/` setelah preview pertama mengonfirmasi masalah rute.
-- `node tools/build.mjs` dan `node --test` berhasil. Tes solver mengukur sekitar 1,7 ms untuk 62 komponen di Node, termasuk resistor 1 Ω dan 10 MΩ.
+- Build menghasilkan 22 halaman. `node --test` lulus 18 dari 18 tes, dan pemeriksaan sintaks JavaScript berhasil. Fixture performa menggunakan 62 komponen, termasuk resistor 1 Ω dan 10 MΩ.
 - Pengukuran 62 komponen di browser desktop pada tiga kali kalkulasi adalah 1,9 ms, 0,9 ms dan 0,8 ms. Hasil ini mengukur kalkulasi solver dan validasi model.
 - QA browser memakai preview Cloudflare serta viewport sekitar 1265 px dan 375 px. Alur sentuh divalidasi dengan interaksi pointer di viewport HP. Perangkat fisik dan dialog pemilih file serta unduhan OS belum diuji. Putaran JSON melalui teks diverifikasi.
+- Versi aplikasi produksi `8500a8a` aktif di Cloudflare Pages dan diuji di `https://ecschema.com/id/lab/`. Beranda Indonesia dan Inggris, tautan Bagikan contoh dan artikel, sitemap 18 URL, serta robots.txt diverifikasi di domain utama.
+- GA4 Realtime mencatat dua `page_view` setelah izin Analytics diberikan di browser QA. Pemeriksaan awal dan sesi esensial mengonfirmasi skrip Google tidak dimuat sebelum izin.
 - Properti Google Search Console belum tersedia. Pemeriksaan persetujuan otomatis menahan pembuatan properti sampai ada izin khusus pengguna.
 
 ### Verifikasi numerik
