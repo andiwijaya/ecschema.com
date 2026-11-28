@@ -93,7 +93,7 @@ export function scopeView(panel, strip, language, onSettings) {
 
   function render() {
     if (!state || panel.hidden) return;
-    const { settings, samples, result } = state;
+    const { settings, samples, result, pulse } = state;
     if (buffer !== samples) { held = null; buffer = samples; }
     let capture = scopeWindow(samples, settings);
     let mode = 'waiting';
@@ -106,12 +106,17 @@ export function scopeView(panel, strip, language, onSettings) {
     setText($('#scope-axis'), `${capture.trigger === null ? t.timeLabels : t.timeOrigin} (${capture.end - capture.start < 1 ? 'ms' : 's'})`);
     $('#scope-clipping').hidden = !scopeChannels.some(key => capture.points.some(point => Math.abs(point[key]) > settings[`${key}Div`] * 4));
     for (const key of scopeChannels) {
-      const measurements = scopeMeasurements(capture.points, key);
+      const measurements = scopeMeasurements(capture.points, key, pulse);
       setText($(`#scope-vpp-${key}`), formatted(measurements.vpp, volts));
       setText($(`#scope-period-${key}`), formatted(measurements.period, time));
       setText($(`#scope-frequency-${key}`), formatted(measurements.frequency, value => `${number.format(value)} Hz`));
+      if (pulse) {
+        setText($(`#scope-high-${key}`), formatted(measurements.high, time));
+        setText($(`#scope-duty-${key}`), formatted(measurements.duty, value => `${number.format(value)}%`));
+      }
       const note = !settings.reference || !settings[key] ? t.probeMissing
-        : result?.voltageBetween(settings[key], settings.reference) == null ? t.undefined : measurements.period === null ? t.insufficient : '';
+        : result?.voltageBetween(settings[key], settings.reference) == null ? t.undefined
+          : measurements.period === null ? pulse && measurements.high !== null ? t.singlePulse : t.insufficient : '';
       setText($(`#scope-note-${key}`), note);
     }
     const duration = capture.end - capture.start;
@@ -133,7 +138,7 @@ export function scopeView(panel, strip, language, onSettings) {
     });
   }
   new ResizeObserver(render).observe(board);
-  return (settings, samples, result, visible) => {
+  return (settings, samples, result, visible, pulse = false) => {
     panel.hidden = probes.hidden = !visible;
     toggle.setAttribute('aria-expanded', String(visible));
     if (!visible || !settings) { state = null; return; }
@@ -145,7 +150,8 @@ export function scopeView(panel, strip, language, onSettings) {
       const value = String(settings[field.dataset.scopeField]);
       if (field.value !== value && (field.tagName === 'SELECT' || field !== document.activeElement)) field.value = value;
     }
-    state = { settings, samples, result };
+    for (const metric of panel.querySelectorAll('[data-pulse-metric]')) metric.hidden = !pulse;
+    state = { settings, samples, result, pulse };
     render();
   };
 }

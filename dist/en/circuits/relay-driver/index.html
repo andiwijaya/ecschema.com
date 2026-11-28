@@ -11,8 +11,8 @@
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="MOSFET relay driver with flyback diode"><meta property="og:description" content="Use a MOSFET and relay to switch an LED on an isolated load circuit."><meta property="og:url" content="https://ecschema.com/en/circuits/relay-driver/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/b9c7b5b6ead2/base.css"><link rel="stylesheet" href="/lab-assets/b9c7b5b6ead2/lab.css">
-<script defer src="/lab-assets/b9c7b5b6ead2/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/bf6dae8a1726/base.css"><link rel="stylesheet" href="/lab-assets/bf6dae8a1726/lab.css">
+<script defer src="/lab-assets/bf6dae8a1726/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -23,6 +23,7 @@
   <article class="lab-panel lesson-content">
     <h2>How the circuit works</h2><p>Closing S1 drives M1 and raises the current in the 120 Ω, 10 H coil. At 60 mA the relay switches COM to NO and lights the LED on a separate supply. Opening S1 lets the coil current circulate through D1 until the current falls to 25 mA and the relay returns to NC. The pull-down resistor keeps the gate at 0 V with S1 open. CH1 and CH2 share the control ground. Measure the load differentially with the multimeter across two points on the load side.</p>
     <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">K1 · pickup (76.4 ms)</th><td>—</td><td>60 mA</td><td>—</td></tr><tr><th scope="row">Turn-off · 400 ms (CH2 and K1)</th><td>≈ 12.705 V</td><td>≈ 99.10 mA</td><td>—</td></tr><tr><th scope="row">K1 · release (502 ms)</th><td>—</td><td>25 mA</td><td>—</td></tr></tbody></table>
+    
     <h2>Try it in the lab</h2><p>Enable the gate at 0 s and use Step to reach 0.400 s. Disable the gate and resume. Watch the release time and the drain voltage. On the scope, trigger on the CH1 falling edge at 6 V and use 50 ms/div. The relay should pick up at about 76.4 ms and release at about 502 ms on the simulation clock.</p>
   </article>
 </main>
@@ -33,6 +34,6 @@
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/b9c7b5b6ead2/share.mjs"></script>
+<script type="module" src="/lab-assets/bf6dae8a1726/share.mjs"></script>
 </body>
 </html>

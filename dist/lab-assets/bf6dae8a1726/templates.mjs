@@ -1,5 +1,6 @@
 import { emptyCircuit, emptyMeter, part, wire } from './model.mjs';
 import { emptyScope } from './scope.mjs';
+import { buildICExample, icTemplates } from './ic-templates.mjs';
 
 export const templates = [
   {
@@ -113,7 +114,8 @@ export const templates = [
     readings: [[['K1 · tarik (76,4 ms)', 'K1 · pickup (76.4 ms)'], '—', '60 mA', '—'],
       [['Tepi OFF · 400 ms (CH2 dan K1)', 'Turn-off · 400 ms (CH2 and K1)'], '≈ 12.705 V', '≈ 99.10 mA', '—'],
       [['K1 · lepas (502 ms)', 'K1 · release (502 ms)'], '—', '25 mA', '—']]
-  }
+  },
+  ...icTemplates
 ];
 
 export function templateCircuit(slug, language = 'en') {
@@ -128,6 +130,10 @@ export function templateCircuit(slug, language = 'en') {
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (icTemplates.includes(lesson)) {
+    buildICExample(circuit, lesson, { add, join, line });
+    return circuit;
+  }
   if (lesson.type === 'mosfet' || lesson.type === 'relay') {
     const battery = add('battery', 100, 225, 90);
     const high = join('control-high', 100, 85), low = join('control-low', 100, 419);

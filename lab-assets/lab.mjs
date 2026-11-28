@@ -1,9 +1,10 @@
 import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire } from './model.mjs';
-import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, layout, route, updateLed, updateRelay, viewOf } from './schematic.mjs';
+import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { magneticStrings, meterStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
+import { icStrings, magneticStrings, meterStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
+import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
 import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
 import { transientChart } from './transient-chart.mjs';
 import { scopeView } from './scope-view.mjs';
@@ -26,6 +27,7 @@ const s = missionStrings[language];
 const tr = transientStrings[language];
 const sc = scopeStrings[language];
 const mg = magneticStrings[language];
+const ic = icStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -41,7 +43,8 @@ let transientTimer = null;
 const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
 const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
 const hasMagnetic = circuit => circuit.components.some(item => magneticTypes.includes(item.type));
-const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit));
+const hasTimer = circuit => circuit.components.some(item => item.type === 'timer555');
+const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit));
 const isTransient = () => !troubleshooting && usesTime(state.circuit);
 const clockFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
 const eventFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
@@ -83,7 +86,8 @@ function announce(message) { $('#action-status').textContent = message; }
 const quantity = (value, unit) => formatQuantity(value, unit, language);
 const record = () => ({
   circuit: copy(state.circuit), lesson: state.lesson, scopeOpen: state.scopeOpen,
-  storedState: { voltages: new Map(transient.voltages), currents: new Map(transient.currents), relayPositions: new Map(transient.relayPositions) }
+  storedState: { voltages: new Map(transient.voltages), currents: new Map(transient.currents),
+    relayPositions: new Map(transient.relayPositions), timerStates: new Map(transient.timerStates) }
 });
 const activeMeterLead = () => state.tool === 'meter-red' ? 'red' : state.tool === 'meter-black' ? 'black' : null;
 const activeScopeLead = () => state.tool?.startsWith('scope-') ? state.tool.slice(6) : null;
@@ -126,6 +130,7 @@ function advanceTime(milliseconds) {
   else {
     for (const led of board.querySelectorAll('[data-led-state]')) updateLed(led, state.result?.parts.get(led.dataset.component));
     for (const relay of board.querySelectorAll('[data-relay-state]')) updateRelay(relay, state.result?.parts.get(relay.dataset.component));
+    for (const chip of board.querySelectorAll('[data-ic-state]')) updateIC(chip, state.result?.parts.get(chip.dataset.component));
   }
   const part = selectedItem();
   if (part) {
@@ -159,6 +164,30 @@ function activeGateSwitch() {
   return state.circuit.components.find(item => item.id === 'S1' && item.type === 'switch');
 }
 
+function icActions() {
+  const part = id => state.circuit.components.find(item => item.id === id && item.type === 'switch');
+  const one = part('S1'), two = part('S2');
+  if (!one) return null;
+  if (state.lesson === '555-enabled-blink') return { label: ic.enable, rows: [[ic.permit, one, true], [ic.inhibit, one, false]] };
+  if (state.lesson === '555-single-pulse') return { label: ic.trigger, rows: [[ic.fire, one, true], [ic.release, one, false]] };
+  if (state.lesson === 'logic-truth-table' && two) return { label: ic.controls,
+    rows: [[ic.inputA, one, !one.closed], [ic.inputB, two, !two.closed]] };
+  return null;
+}
+
+function renderICControls() {
+  const controls = icActions();
+  $('#ic-controls').hidden = !controls;
+  if (!controls) return;
+  meterText('ic-control-label', controls.label);
+  for (const [i, name] of ['ic-first', 'ic-second'].entries()) {
+    const button = $(`[data-action=${name}]`);
+    const [label, item, next] = controls.rows[i];
+    if (button.textContent !== label) button.textContent = label;
+    button.setAttribute('aria-pressed', String(state.lesson === 'logic-truth-table' ? item.closed : item.closed === next));
+  }
+}
+
 function updateTimeControls() {
   const active = isTransient();
   const running = state.simulation === 'running';
@@ -168,6 +197,7 @@ function updateTimeControls() {
   pause.textContent = active ? tr.pause : t.stop;
   $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
+  renderICControls();
   const gate = activeGateSwitch();
   $('#gate-controls').hidden = !gate;
   if (gate) for (const [action, closed] of [['gate-on', true], ['gate-off', false]]) {
@@ -220,9 +250,35 @@ function render() {
 function renderInstruments() {
   if (troubleshooting) return;
   renderRelayMonitor();
-  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen);
+  renderICMonitor();
+  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen, hasTimer(state.circuit));
   if (state.scopeOpen && hasGenerator(state.circuit)) $('#transient-panel').hidden = true;
   else renderChart(state.circuit, transient, state.result);
+}
+
+const bit = value => value === true ? 'HIGH' : value === false ? 'LOW' : '—';
+const icState = result => ic.states[result?.region] ?? '—';
+
+function renderICMonitor() {
+  const chips = state.circuit.components.filter(item => integratedTypes.includes(item.type));
+  const timer = chips.find(item => item.type === 'timer555');
+  const primary = timer ?? chips.find(item => item.id === state.selection?.id) ?? chips[0];
+  $('#ic-monitor').hidden = !primary;
+  if (!primary) return;
+  const logic = logicTypes.includes(primary.type);
+  const paired = timer && chips.find(item => logicTypes.includes(item.type));
+  const reading = state.result?.parts.get(primary.id);
+  meterText('ic-title', `${primary.id} · ${t[primary.type]}`);
+  meterText('ic-output-label', `${ic.output} · ${primary.id}`);
+  for (const [key, visible, value] of [
+    ['input-a', logic, bit(reading?.inputA)], ['input-b', logic && primary.type !== 'not', bit(reading?.inputB)],
+    ['timing', Boolean(timer), quantity(reading?.threshold, 'V')], ['output', true, icState(reading)],
+    ['secondary', Boolean(paired), icState(state.result?.parts.get(paired?.id))]
+  ]) {
+    $(`#ic-${key}-row`).hidden = !visible;
+    if (visible) meterText(`ic-${key}`, value);
+  }
+  if (paired) meterText('ic-secondary-label', `${ic.output} · ${paired.id} (${t[paired.type]})`);
 }
 
 function renderRelayMonitor() {
@@ -252,6 +308,19 @@ function measurements(item, kind) {
     return [[t.voltage, quantity(result?.nodeVolts.get(key), 'V')]];
   }
   const values = result?.parts.get(item.id);
+  if (integratedTypes.includes(item.type)) {
+    const refs = icPinNames[item.type] ?? icPinNames.logic;
+    const rows = [[t.operatingRegion, icState(values)], [ic.supply, quantity(values?.supply, 'V')], [ic.current, quantity(values?.current, 'A')]];
+    for (const [pin, label] of Object.entries(refs)) if (types[item.type].includes(pin)) {
+      const volts = result?.voltageBetween(`${item.id}:${pin}`, `${item.id}:low`);
+      rows.push([label, quantity(volts, 'V')]);
+    }
+    if (logicTypes.includes(item.type)) {
+      rows.push([ic.inputA, bit(values?.inputA)]);
+      if (item.type !== 'not') rows.push([ic.inputB, bit(values?.inputB)]);
+    }
+    return rows;
+  }
   const transistor = item.type === 'npn' || item.type === 'pnp';
   const fet = item.type === 'mosfet';
   const relay = item.type === 'relay';
@@ -449,6 +518,10 @@ function renderInspector() {
   if (kind === 'component' && magneticTypes.includes(item.type)) pane.append(magneticEditor(item));
   if (kind === 'component' && item.type === 'mosfet') {
     pane.append(element('p', mg.model.replace('{threshold}', quantity(mosfet.threshold, 'V')).replace('{resistance}', `${eventFormat.format(mosfet.onResistance)} Ω`), { className: 'dim' }));
+  }
+  if (kind === 'component' && integratedTypes.includes(item.type)) {
+    const [low, high] = supplyRanges[item.type] ?? supplyRanges.logic;
+    pane.append(element('p', `${ic.supply} ${eventFormat.format(low)}–${eventFormat.format(high)} V`, { className: 'dim' }));
   }
   if (kind === 'wire') pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
   if (state.result) {
@@ -902,6 +975,8 @@ const actions = {
   discharge: () => setPosition(activeChangeover(), 'discharge'),
   'gate-on': () => setSwitch(activeGateSwitch(), true),
   'gate-off': () => setSwitch(activeGateSwitch(), false),
+  'ic-first': () => { const action = icActions()?.rows[0]; if (action) setSwitch(action[1], action[2]); },
+  'ic-second': () => { const action = icActions()?.rows[1]; if (action) setSwitch(action[1], action[2]); },
   enlarge: () => zoom(0.78),
   shrink: () => zoom(1.28),
   fit: () => { state.camera = circuitBounds(state.circuit); draw(); },

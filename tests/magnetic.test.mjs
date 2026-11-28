@@ -188,13 +188,13 @@ test('opening an energized coil path reports the branch and preserves time and s
   assert.ok(run.synchronize(circuit).warnings.some(item => item.code === 'short'));
 });
 
-test('v6 relay settings persist, validate and reopen fresh while version 5 scope data migrates', () => {
+test('relay settings persist, validate and reopen fresh while version 5 scope data migrates', () => {
   const { circuit, gate, run } = startRelay();
   gate.closed = true;
   run.synchronize(circuit);
   advance(circuit, run, 100);
   const loaded = importCircuit(exportCircuit(circuit));
-  assert.equal(loaded.version, 6);
+  assert.equal(loaded.version, 7);
   assert.deepEqual(loaded, circuit);
   assert.equal(coil(new TransientRun().synchronize(loaded)).position, 'nc');
   const previous = { ...templateCircuit('rc-low-pass'), version: 5 };

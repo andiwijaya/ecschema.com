@@ -110,6 +110,13 @@
 .relay-monitor dd { margin:0; font:600 .85rem var(--lab-mono); }
 .featured-example { border-color:#589587; background:#f1faf5; }
 #gate-controls { margin-top:5px; }
+#ic-controls { margin-top:5px; }
+.ic-shape { fill:#173538; }
+.part[data-ic-state=output-high] .ic-shape { stroke:#a6edc9; }
+.part[data-ic-state=undefined-input] .ic-shape { stroke:#f6c48f; }
+.ic-mark { fill:#e1f4eb; font:600 15px var(--lab-mono); pointer-events:none; }
+.pin-letter.ic-pin { font-size:11px; }
+.tool:is([data-tool=opamp],[data-tool=timer555]) > span { overflow-wrap:anywhere; }
 .scope-probes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
 .scope-lead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; padding:6px; background:#213d42; border-radius:8px; min-width:0; }
 .scope-lead strong,.scope-lead span { grid-column:1/-1; font-size:.78rem; }

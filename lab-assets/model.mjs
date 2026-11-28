@@ -2,14 +2,19 @@ import { defaultSignal, validSignal } from './signals.mjs';
 import { normalizeScope, scopeLeads } from './scope.mjs';
 import { coilValid, defaultCoil, inductanceValid } from './magnetic.mjs';
 
-export const version = 6;
+export const version = 7;
 export const types = {
   battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'],
   diode: ['a', 'k'], led: ['a', 'k'], npn: ['b', 'c', 'e'], pnp: ['b', 'c', 'e'],
   capacitor: ['a', 'b'], changeover: ['c', 'a', 'b'], generator: ['p', 'n'],
-  inductor: ['a', 'b'], mosfet: ['g', 'd', 's'], relay: ['a', 'b', 'com', 'no', 'nc']
+  inductor: ['a', 'b'], mosfet: ['g', 'd', 's'], relay: ['a', 'b', 'com', 'no', 'nc'],
+  opamp: ['plus', 'minus', 'out', 'high', 'low'],
+  timer555: ['low', 'trig', 'out', 'reset', 'ctrl', 'thr', 'dis', 'high'],
+  not: ['a', 'out', 'high', 'low'], and: ['a', 'b', 'out', 'high', 'low'], or: ['a', 'b', 'out', 'high', 'low'],
+  nand: ['a', 'b', 'out', 'high', 'low'], nor: ['a', 'b', 'out', 'high', 'low'], xor: ['a', 'b', 'out', 'high', 'low']
 };
-export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', led: 'LED', npn: 'Q', pnp: 'Q', capacitor: 'C', changeover: 'T', generator: 'FG', inductor: 'L', mosfet: 'M', relay: 'K' };
+export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', led: 'LED', npn: 'Q', pnp: 'Q', capacitor: 'C', changeover: 'T', generator: 'FG', inductor: 'L', mosfet: 'M', relay: 'K',
+  opamp: 'U', timer555: 'U', not: 'U', and: 'U', or: 'U', nand: 'U', nor: 'U', xor: 'U' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
 export const capacitanceValid = value => Number.isFinite(value) && value >= 1 && value <= 100000;
 export const changeoverPositions = ['charge', 'discharge'];
@@ -75,7 +80,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const collection = (value, max) => Array.isArray(value) && value.length <= max && value.every(object);
 
 export function validateCircuit(data) {
-  if (!object(data) || ![1, 2, 3, 4, 5, version].includes(data.version)) throw new Error('schema');
+  if (!object(data) || ![1, 2, 3, 4, 5, 6, version].includes(data.version)) throw new Error('schema');
   if (!validID(data.id) || !validName(data.name) || !collection(data.components, 200) || !collection(data.junctions, 300) || !collection(data.wires, 1000)) throw new Error('format');
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
@@ -126,8 +131,8 @@ export function importCircuit(text) {
 
 export const exportCircuit = circuit => JSON.stringify(validateCircuit(circuit), null, 2);
 
-const storageKey = 'ecschema.circuits.v6';
-const previousStorageKeys = ['ecschema.circuits.v5', 'ecschema.circuits.v4', 'ecschema.circuits.v3', 'ecschema.circuits.v2', 'ecschema.circuits.v1'];
+const storageKey = 'ecschema.circuits.v7';
+const previousStorageKeys = ['ecschema.circuits.v6', 'ecschema.circuits.v5', 'ecschema.circuits.v4', 'ecschema.circuits.v3', 'ecschema.circuits.v2', 'ecschema.circuits.v1'];
 export function readSaved(storage) {
   const saved = [storageKey, ...previousStorageKeys].map(key => storage.getItem(key)).find(value => value != null);
   const data = JSON.parse(saved ?? '[]');

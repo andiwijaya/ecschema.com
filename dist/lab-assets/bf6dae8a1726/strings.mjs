@@ -6,6 +6,7 @@ export const strings = {
     diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
     generator: 'Signal generator', inductor: 'Inductor', mosfet: 'N-channel MOSFET', relay: 'Relay',
+    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -23,12 +24,18 @@ export const strings = {
     'capacitor-conflict': 'The connection would force an instant voltage change at {id}. Open the path or add a resistor in series.',
     'inductor-open': '{id} still carries current. Restore a return path for the coil, such as a flyback diode across it.',
     'gate-floating': 'Connect the gate of {id} to a defined voltage relative to its source.',
+    'ic-supply': 'Connect both supply pins of {id} within the model’s voltage range.',
+    'ic-input': 'The input or reference at {id} is undefined.',
+    'ic-unstable': 'The feedback or connected circuit at {id} has no stable state in this model.',
+    'ic-output-conflict': 'The output at {id} exceeds 100 mA. Check for a conflicting output or increase the load resistance.',
+    'timer-unstable': 'The 555 latch at {id} has no stable state with these connections.',
+    'timer-rate': 'The 555 at {id} switches too fast for this simulation window. Increase the timing resistor or capacitor.',
     simulationError: 'The circuit could not be evaluated. Check the model and connections.', invalidResistance: 'Enter a resistance between 1 Ω and 10 MΩ.',
     pan: 'Pan', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit circuit', showCurrent: 'Show branch current', junction: 'Junction', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–6).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–7).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -42,6 +49,7 @@ export const strings = {
     diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
     generator: 'Generator sinyal', inductor: 'Induktor', mosfet: 'MOSFET kanal-N', relay: 'Relai',
+    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -59,12 +67,18 @@ export const strings = {
     'capacitor-conflict': 'Sambungan akan memaksa tegangan {id} berubah seketika. Buka jalurnya atau tambahkan resistor seri.',
     'inductor-open': 'Arus masih mengalir pada {id}. Pulihkan lintasan arus kumparan, misalnya dengan memasang dioda flyback.',
     'gate-floating': 'Hubungkan gate {id} ke tegangan yang terdefinisi terhadap Source.',
+    'ic-supply': 'Hubungkan kedua pin suplai {id} dalam rentang tegangan model.',
+    'ic-input': 'Masukan atau referensi pada {id} belum terdefinisi.',
+    'ic-unstable': 'Umpan balik atau rangkaian pada {id} belum mencapai keadaan stabil dalam model ini.',
+    'ic-output-conflict': 'Arus keluaran {id} melebihi 100 mA. Periksa konflik keluaran atau naikkan resistansi beban.',
+    'timer-unstable': 'Latch 555 pada {id} belum mencapai keadaan stabil dengan sambungan ini.',
+    'timer-rate': '555 pada {id} berpindah terlalu cepat untuk jendela simulasi. Naikkan nilai resistor atau kapasitor pewaktu.',
     simulationError: 'Rangkaian tidak dapat dihitung. Periksa model dan sambungannya.', invalidResistance: 'Masukkan resistansi antara 1 Ω dan 10 MΩ.',
     pan: 'Geser kanvas', zoomIn: 'Perbesar', zoomOut: 'Perkecil', fit: 'Paskan rangkaian', showCurrent: 'Tampilkan arus cabang', junction: 'Titik sambung', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–6).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–7).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
@@ -98,6 +112,7 @@ export const meterStrings = {
       charged: 'The capacitor still holds voltage. Discharge it first.', reactive: 'Isolate the part from capacitors and inductors for this measurement.',
       'inductor-open': 'Restore a return path for the coil current.', 'energized-inductor': 'Wait for the coil current to fall to zero.',
       singular: 'Reading cannot be determined.', nonconvergent: 'The circuit model has no stable solution.',
+      'ic-unstable': 'The integrated circuit has no stable state.', 'ic-output-conflict': 'The output exceeds the model current range.',
       'capacitor-conflict': 'This connection would change capacitor voltage instantly. Open the path or add a resistor in series.',
       connected: 'Continuity detected.', disconnected: 'No continuity.'
     }
@@ -126,6 +141,7 @@ export const meterStrings = {
       charged: 'Kapasitor masih bertegangan. Kosongkan dulu.', reactive: 'Pisahkan komponen dari kapasitor dan induktor untuk pengukuran ini.',
       'inductor-open': 'Pulihkan lintasan arus untuk kumparan.', 'energized-inductor': 'Tunggu hingga arus kumparan turun ke nol.',
       singular: 'Pembacaan tak dapat ditentukan.', nonconvergent: 'Model rangkaian belum menemukan solusi stabil.',
+      'ic-unstable': 'Rangkaian terpadu belum mencapai keadaan stabil.', 'ic-output-conflict': 'Arus keluaran di luar rentang model.',
       'capacitor-conflict': 'Sambungan akan mengubah tegangan kapasitor seketika. Buka jalurnya atau tambahkan resistor seri.',
       connected: 'Tersambung.', disconnected: 'Tidak tersambung.'
     }
@@ -180,6 +196,7 @@ export const magneticStrings = {
 
 export const scopeStrings = {
   id: {
+    highWidth: 'Lebar HIGH', dutyCycle: 'Duty cycle', singlePulse: 'Satu pulsa terukur.',
     title: 'Osiloskop', reference: 'Referensi', waveform: 'Bentuk gelombang', sine: 'Sinus', square: 'Kotak', triangle: 'Segitiga',
     frequency: 'Frekuensi', amplitude: 'Amplitudo (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
     trigger: 'Sumber trigger', level: 'Level (V)', edge: 'Tepi trigger', rising: 'Naik', falling: 'Turun',
@@ -190,6 +207,7 @@ export const scopeStrings = {
     timeOrigin: 'Waktu terhadap trigger', timeLabels: 'Waktu simulasi', clipping: 'Kurva melewati skala. Besarkan Volt/div.'
   },
   en: {
+    highWidth: 'HIGH width', dutyCycle: 'Duty cycle', singlePulse: 'One pulse measured.',
     title: 'Oscilloscope', reference: 'Reference', waveform: 'Waveform', sine: 'Sine', square: 'Square', triangle: 'Triangle',
     frequency: 'Frequency', amplitude: 'Amplitude (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
     trigger: 'Trigger source', level: 'Level (V)', edge: 'Trigger edge', rising: 'Rising', falling: 'Falling',
@@ -198,5 +216,26 @@ export const scopeStrings = {
     locked: 'Trigger locked', waiting: 'Waiting for trigger · live trace', held: 'Waiting for trigger · last capture',
     probeMissing: 'Connect a channel and reference probe.', undefined: 'Voltage relative to reference is undefined.', insufficient: 'Not enough cycle data.',
     timeOrigin: 'Time relative to trigger', timeLabels: 'Simulation time', clipping: 'Trace exceeds scale. Increase Volt/div.'
+  }
+};
+
+export const icStrings = {
+  id: {
+    controls: 'Kontrol latihan IC', enable: 'Sakelar izin', permit: 'Aktifkan izin', inhibit: 'Matikan izin',
+    trigger: 'Pemicu', fire: 'Picu', release: 'Lepas pemicu', inputA: 'Masukan A', inputB: 'Masukan B',
+    voltage: 'Tegangan keluaran', current: 'Arus keluaran', supply: 'Tegangan suplai', output: 'Keluaran',
+    positive: 'Masukan non-inverting (+)', negative: 'Masukan inverting (−)',
+    threshold: 'Tegangan pewaktu', control: 'Referensi CTRL', reset: 'Tegangan RESET',
+    timing: 'Waktu pulsa', value: 'Nilai',
+    states: { 'output-high': 'HIGH', 'output-low': 'LOW', 'reset-low': 'LOW (reset)', linear: 'Linear', unpowered: 'Periksa suplai', 'undefined-input': 'Tak terdefinisi' }
+  },
+  en: {
+    controls: 'IC exercise controls', enable: 'Enable switch', permit: 'Enable LED', inhibit: 'Disable LED',
+    trigger: 'Trigger input', fire: 'Trigger', release: 'Release trigger', inputA: 'Input A', inputB: 'Input B',
+    voltage: 'Output voltage', current: 'Output current', supply: 'Supply voltage', output: 'Output',
+    positive: 'Non-inverting input (+)', negative: 'Inverting input (−)',
+    threshold: 'Timing voltage', control: 'CTRL reference', reset: 'RESET voltage',
+    timing: 'Pulse timing', value: 'Value',
+    states: { 'output-high': 'HIGH', 'output-low': 'LOW', 'reset-low': 'LOW (reset)', linear: 'Linear', unpowered: 'Check supply', 'undefined-input': 'Undefined' }
   }
 };
