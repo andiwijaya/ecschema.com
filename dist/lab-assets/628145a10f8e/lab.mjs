@@ -1,5 +1,5 @@
-import { copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, uid, wire } from './model.mjs';
-import { circuitBounds, closestPoint, formatQuantity, layout, route, viewOf } from './schematic.mjs';
+import { copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire } from './model.mjs';
+import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, layout, route, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
 import { meterStrings, strings } from './strings.mjs';
@@ -23,7 +23,7 @@ const handoffKey = 'ecschema.lab.language';
 const state = {
   circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
-  simulation: 'ready', result: null, solveError: false, past: [], future: [],
+  simulation: defaultLesson.type && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
   meterOpen: false, soundEnabled: false, soundUnavailable: false
 };
 const buzzer = new ContinuityBuzzer(window.AudioContext ?? window.webkitAudioContext);
@@ -168,7 +168,15 @@ function renderInspector() {
       readings.append(element('dt', t.voltage), element('dd', quantity(state.result.nodeVolts.get(key), 'V')));
     } else {
       const values = state.result.parts.get(item.id);
-      for (const [key, unit] of [['voltage', 'V'], ['current', 'A'], ['power', 'W']]) readings.append(element('dt', t[key]), element('dd', quantity(values?.[key], unit)));
+      const transistor = item.type === 'npn' || item.type === 'pnp';
+      const labels = transistor ? { voltage: t.collectorVoltage, current: t.collectorCurrent } : {};
+      const metrics = [['voltage', 'V'], ['current', 'A'], ['power', 'W']];
+      if (transistor) metrics.push(['baseVoltage', 'V'], ['baseCurrent', 'A'], ['emitterCurrent', 'A']);
+      for (const [key, unit] of metrics) readings.append(element('dt', labels[key] ?? t[key]), element('dd', quantity(values?.[key], unit)));
+      if (values?.region) {
+        const region = item.type === 'led' ? values.region === 'forward' ? t.ledLit : t.ledDark : t.regions[values.region];
+        readings.append(element('dt', t.operatingRegion), element('dd', region));
+      }
     }
     pane.append(readings);
   } else pane.append(element('p', t.noValues, { className: 'dim' }));
@@ -195,9 +203,9 @@ function renderMeter() {
   const status = port !== meterPort(mode) ? 'wrong-port'
     : reading?.status ?? (state.solveError ? 'indeterminate' : state.result ? 'missing-probes' : 'paused');
   const requiredPort = meterPort(mode) === 'amp' ? 'A/mA' : 'V/Ω';
-  const statusMessage = mode === 'continuity' && status === 'open'
-    ? m.status.openContinuity : (m.status[status] ?? '').replace('{port}', requiredPort);
-  const unit = mode === 'current' ? 'A' : mode === 'voltage' ? 'V' : 'Ω';
+  const openStatus = { continuity: 'openContinuity', diode: 'openDiode' };
+  const message = status === 'open' ? openStatus[mode] ?? status : status;
+  const statusMessage = (m.status[message] ?? '').replace('{port}', requiredPort);
   const summary = $('#meter-summary');
   summary.hidden = !state.meterOpen && !attached;
   summary.dataset.status = status;
@@ -205,7 +213,7 @@ function renderMeter() {
   summary.dataset.sounding = String(buzzer.update(playing));
   const connectedAsBranch = mode === 'current' && port === 'amp' && attached === 2;
   meterText('meter-connection', connectedAsBranch ? m.branch : m.attachment(attached, m.modes[mode]));
-  meterText('meter-value', status === 'open' ? 'OL' : quantity(reading?.value, unit));
+  meterText('meter-value', status === 'open' ? 'OL' : formatMeterValue(reading?.value, mode, language));
   meterText('meter-status', statusMessage);
   $('#meter-panel').hidden = !state.meterOpen;
   $('[data-action=meter-toggle]').setAttribute('aria-expanded', String(state.meterOpen));
@@ -305,9 +313,9 @@ function chooseTool(tool) {
   render();
 }
 
-function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter)) {
+function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready') {
   change(() => {
-    Object.assign(state, { circuit, lesson, meterOpen, selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation: 'ready' });
+    Object.assign(state, { circuit, lesson, meterOpen, selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation });
   });
 }
 
@@ -479,7 +487,7 @@ function activateBoard(target, point) {
   }
   const connection = target.closest('[data-wire]');
   if (connection) { selectWire(connection.dataset.wire, point); return; }
-  if (point && ['battery', 'resistor', 'switch', 'ground'].includes(state.tool)) place(point);
+  if (point && Object.hasOwn(types, state.tool)) place(point);
   else if (state.tool !== 'pan') { state.selection = null; state.pending = null; render(); }
 }
 board.addEventListener('click', event => {
@@ -621,7 +629,8 @@ for (const control of document.querySelectorAll('[data-meter-lesson]')) {
 for (const control of document.querySelectorAll('[data-example]')) {
   control.addEventListener('click', () => {
     const slug = control.dataset.example;
-    load(templateCircuit(slug, language), slug);
+    const example = templates.find(item => item.slug === slug);
+    load(templateCircuit(slug, language), slug, false, example?.type ? 'running' : 'ready');
     $('#workbench').scrollIntoView({ block: 'start' });
     announce(t.loaded);
   });

@@ -32,7 +32,7 @@ function breakFeed(circuit) {
 }
 
 const v1StorageKey = 'ecschema.circuits.v1';
-const v2StorageKey = 'ecschema.circuits.v2';
+const currentStorageKey = 'ecschema.circuits.v3';
 function legacyFixture() {
   const { meter: ignored, ...fixture } = templateCircuit('voltage-divider');
   return { ...fixture, version: 1 };
@@ -156,7 +156,7 @@ test('continuity uses the unrounded inclusive 50 ohm boundary and follows the sw
 test('routes, detach operations and versioned import preserve only valid meter references', () => {
   const legacy = legacyFixture();
   const upgraded = importCircuit(JSON.stringify(legacy));
-  assert.equal(upgraded.version, 2);
+  assert.equal(upgraded.version, 3);
   assert.equal(upgraded.meter, null);
   assert.deepEqual(upgraded.probe, legacy.probe);
   meter(upgraded, 'voltage', '@midpoint', 'G1:g');
@@ -172,7 +172,7 @@ test('routes, detach operations and versioned import preserve only valid meter r
   assert.equal(upgraded.meter.black, null);
 });
 
-test('V1 storage remains recoverable when first saving V2 fails, and deletions stay deleted after migration', () => {
+test('V1 storage remains recoverable when first saving the new schema fails, and deletions stay deleted after migration', () => {
   const legacy = legacyFixture();
   const snapshot = JSON.stringify([legacy]);
   const values = new Map([[v1StorageKey, snapshot]]);
@@ -184,7 +184,7 @@ test('V1 storage remains recoverable when first saving V2 fails, and deletions s
   const fresh = templateCircuit('ohms-law');
   assert.deepEqual(readSaved(storage), [validateCircuit(legacy)]);
   assert.throws(() => saveCircuit(storage, fresh), /quota/);
-  assert.equal(values.has(v2StorageKey), false);
+  assert.equal(values.has(currentStorageKey), false);
   assert.deepEqual(readSaved(storage), [validateCircuit(legacy)]);
   writable = true;
   saveCircuit(storage, fresh);
@@ -198,7 +198,7 @@ for (const language of ['id', 'en']) {
   test(`multimeter exercises load usable circuits with the expected solution in ${language}`, () => {
     const points = {
       voltage: ['B1:p', 'B1:n', 12, 'ok'], current: ['@top-left', 'R1:a', .012, 'ok'],
-      resistance: ['R1:a', 'R1:b', 500, 'ok'], continuity: ['S1:a', 'S1:b', 0, 'connected']
+      resistance: ['R1:a', 'R1:b', 500, 'ok'], continuity: ['S1:a', 'S1:b', 0, 'connected'], diode: ['D1:a', 'D1:k', .70005, 'ok']
     };
     for (const lesson of meterLessons) {
       const circuit = meterLessonCircuit(lesson, language);

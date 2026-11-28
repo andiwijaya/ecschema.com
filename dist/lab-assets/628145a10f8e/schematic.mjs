@@ -1,4 +1,4 @@
-import { endpoint, junctionKey } from './model.mjs';
+import { endpoint, junctionKey, meterUnit } from './model.mjs';
 import { meterStrings } from './strings.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -13,7 +13,11 @@ const pinOffsets = {
   battery: { p: [-48, 0], n: [48, 0] },
   resistor: { a: [-48, 0], b: [48, 0] },
   switch: { a: [-48, 0], b: [48, 0] },
-  ground: { g: [0, -30] }
+  ground: { g: [0, -30] },
+  diode: { a: [-48, 0], k: [48, 0] },
+  led: { a: [-48, 0], k: [48, 0] },
+  npn: { b: [-48, 0], c: [28, -55, 0, -1], e: [28, 55, 0, 1] },
+  pnp: { b: [-48, 0], c: [28, 55, 0, 1], e: [28, -55, 0, -1] }
 };
 
 function offsets(x, y, rotation) {
@@ -28,9 +32,10 @@ function offsets(x, y, rotation) {
 export function layout(circuit) {
   const points = new Map();
   for (const c of circuit.components) {
-    for (const [pin, [x, y]] of Object.entries(pinOffsets[c.type])) {
+    for (const [pin, [x, y, outwardX = Math.sign(x), outwardY = Math.sign(y)]] of Object.entries(pinOffsets[c.type])) {
       const [dx, dy] = offsets(x, y, c.rotation);
-      const direction = { x: Math.sign(dx), y: Math.sign(dy) };
+      const [ox, oy] = offsets(outwardX, outwardY, c.rotation);
+      const direction = { x: ox, y: oy };
       points.set(endpoint(c.id, pin), { x: c.x + dx, y: c.y + dy, direction, owner: c, pin });
     }
   }
@@ -149,6 +154,12 @@ function drawSymbol(c) {
   } else if (c.type === 'switch') {
     group.append(path(`M -48 0 H -19 M 19 0 H 48 M -17 -1 L 17 ${c.closed ? '0' : '-16'}`));
     group.append(svg('circle', { cx: -19, r: 3, class: 'contact' }), svg('circle', { cx: 19, r: 3, class: 'contact' }));
+  } else if (c.type === 'led' || c.type === 'diode') {
+    group.append(path('M -48 0 H -13 M -13 -13 L 10 0 L -13 13 Z M 10 -13 V 13 M 10 0 H 48'));
+    if (c.type === 'led') group.append(path('M 4 -17 L 15 -29 M 9 -28 L 15 -29 L 15 -23 M 16 -17 L 27 -29 M 21 -28 L 27 -29 L 27 -23', 'symbol-path led-rays'));
+  } else if (c.type === 'npn' || c.type === 'pnp') {
+    group.append(path('M -48 0 H -9 M -9 -20 V 20 M -9 -10 L 28 -36 V -55 M -9 10 L 28 36 V 55'));
+    group.append(path(c.type === 'npn' ? 'M 8 29 L 21 31 L 13 20 Z' : 'M 4 -19 L 17 -21 L 12 -30 Z', 'contact'));
   } else group.append(path('M 0 -30 V -5 M -18 -5 H 18 M -12 1 H 12 M -6 7 H 6'));
   return group;
 }
@@ -162,6 +173,11 @@ export function formatQuantity(value, unit, language) {
   const scale = threshold || (unit === 'Ω' ? 1 : 1e-12);
   if (!formats.has(language)) formats.set(language, new Intl.NumberFormat(language, { maximumSignificantDigits: 5 }));
   return `${formats.get(language).format(value / scale)} ${prefix}${unit}`;
+}
+
+export function formatMeterValue(value, mode, language) {
+  if (mode !== 'diode' || !Number.isFinite(value)) return formatQuantity(value, meterUnit(mode), language);
+  return `${new Intl.NumberFormat(language, { maximumFractionDigits: 3 }).format(value)} V`;
 }
 
 export function viewOf(svgBoard, circuit, state, result, t, lang) {
@@ -191,17 +207,25 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
   for (const c of circuit.components) {
     const selected = state.selection?.kind === 'component' && state.selection.id === c.id;
     const group = button('g', { transform: `translate(${c.x} ${c.y})`, 'data-component': c.id, class: `part${selected ? ' selected' : ''}` }, `${c.id} · ${t[c.type]}`);
+    const measurement = result?.parts.get(c.id);
+    if (c.type === 'led') {
+      const lit = measurement?.region === 'forward';
+      group.setAttribute('data-led-state', lit ? 'lit' : 'dark');
+      if (lit) group.style.setProperty('--led-brightness', Math.min(1, 0.25 + measurement.current * 45));
+    }
     group.append(svg('rect', { x: -43, y: -28, width: 86, height: 56, rx: 10, class: 'part-target', transform: `rotate(${c.rotation})` }), drawSymbol(c));
     if (c.type === 'battery') for (const [position, sign] of [[-26, '+'], [26, '−']]) {
       const [x, y] = offsets(position, -16, c.rotation);
       group.append(svg('text', { x, y, class: 'polarity-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, sign));
     }
     const side = c.rotation % 180 !== 0;
-    const label = side ? { x: c.type === 'battery' ? -28 : 22, y: -5, 'text-anchor': c.type === 'battery' ? 'end' : 'start' } : { x: 0, y: c.type === 'ground' ? 27 : -19, 'text-anchor': 'middle' };
+    const transistor = c.type === 'npn' || c.type === 'pnp';
+    const label = side ? { x: c.type === 'battery' ? -28 : 22, y: -5, 'text-anchor': c.type === 'battery' ? 'end' : 'start' }
+      : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2 : -19, 'text-anchor': transistor ? 'start' : 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
     const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? '12 V' : c.type === 'ground' ? '0 V' : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
-    const current = result?.parts.get(c.id)?.current;
+    const current = measurement?.current;
     if (state.showCurrent && current !== undefined && current !== null) {
       group.append(svg('text', { ...label, y: label.y + (side ? 32 : 60), class: 'part-current' }, formatQuantity(Math.abs(current), 'A', lang)));
     }
@@ -215,12 +239,16 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const negative = circuit.probe.n === key;
     const red = circuit.meter?.red === key;
     const black = circuit.meter?.black === key;
-    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : t[`pin${pin}`]}`;
+    const polarized = owner?.type === 'diode' || owner?.type === 'led';
+    const transistor = owner?.type === 'npn' || owner?.type === 'pnp';
+    const pinNames = polarized ? { a: t.anode, k: t.cathode } : { b: t.base, c: t.collector, e: t.emitter };
+    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : polarized || transistor ? pinNames[pin] : t[`pin${pin}`]}`;
     const group = button('g', { transform: `translate(${x} ${y})`, 'data-pin': key, class: `pin${active || selected ? ' selected' : ''}${positive ? ' positive-probe' : ''}${negative ? ' negative-probe' : ''}` }, label);
     group.append(svg('circle', { r: 5, class: 'pin-target' }));
     if (active) group.append(svg('circle', { class: 'pin-pending', r: 13 }));
     const degree = degrees.get(key) ?? 0;
     if (!junction || degree !== 2 || active || selected) group.append(svg('circle', { r: junction ? (degree > 2 ? 5 : 3) : 4.5, class: junction ? 'junction-dot' : 'terminal', 'data-degree': degree }));
+    if (polarized || transistor) group.append(svg('text', { x: -11, y: -8, class: 'pin-letter', 'aria-hidden': 'true' }, pin.toUpperCase()));
     if (positive || negative) {
       group.append(svg('circle', { r: 10, class: 'probe-ring' }));
       group.append(svg('text', { x: 9, y: -9, class: 'probe-mark' }, positive && negative ? '+/−' : positive ? '+' : '−'));

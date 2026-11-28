@@ -1,6 +1,7 @@
 import { copy, endpoints, meterModes, meterPort, uid, validateCircuit } from './model.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit } from './templates.mjs';
+import { forwardDrop } from './semiconductors.mjs';
 
 const feed = ['@top-left', 'R1:a'];
 const validStatus = ['ok', 'open', 'connected', 'disconnected'];
@@ -9,6 +10,11 @@ const across = (mode, part, value, conditions) => ({ mode, pins: [`${part}:a`, `
 const volts = (part, value) => across('voltage', part, value, { power: true });
 const ohms = (part, value) => across('resistance', part, value, { power: false });
 const amps = value => ({ mode: 'current', pins: feed, value, power: true, feedOpen: true, switchClosed: true });
+const ledPolarity = value => ({ mode: 'voltage', pins: ['LED1:a', 'LED1:k'], value, power: true, isolated: false, feedOpen: false });
+const ledTest = (pins, value) => ({ mode: 'diode', pins, value, power: false, isolated: true, direction: true, tolerance: .05 });
+const forwardLed = ['LED1:a', 'LED1:k'];
+const reverseLed = [...forwardLed].reverse();
+const reverseLedTest = ledTest(reverseLed, 'open');
 
 export const missions = [
   {
@@ -40,16 +46,30 @@ export const missions = [
     ],
     idText: ['Keluaran pembagi tegangan 0 V', 'Titik tengah terbaca 0 V. Dugaan awal mencakup gangguan pada sisi suplai atau sisi ground.', 'Titik tengah 6 V dan arus total 6 mA.', 'Pengukuran titik tengah mengonfirmasi gejala. Cari apakah arus total masih mengalir.', 'Ukur arus total melalui jalur arus yang dibuka, atau lepas suplai lalu ukur resistansi R2.'],
     en: ['Voltage divider output at 0 V', 'The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.', '6 V at the midpoint and 6 mA total current.', 'The midpoint reading confirms the symptom. Find out whether the circuit still draws current.', 'Measure total current through the opened current path, or disconnect the supply and measure R2.']
+  },
+  {
+    id: 'led', version: 1, template: 'led-current', checks: { ledVoltage: 2, ledCurrent: .01 },
+    tolerances: { ledVoltage: .05, ledCurrent: .0002 },
+    variants: [
+      { component: 'LED1', kind: 'led-reversed', evidence: [[ledPolarity(-12), ledTest(forwardLed, forwardDrop.led), reverseLedTest]] },
+      { component: 'LED1', kind: 'led-open', evidence: [[ledPolarity(12), ledTest(forwardLed, 'open'), reverseLedTest]] }
+    ],
+    idText: ['LED tidak menyala', 'LED padam ketika suplai tersambung. Periksa pemasangan dan kondisi LED.', 'LED menyala, dengan sekitar 2 V dari anoda ke katoda dan arus maju 10 mA.', 'Ukur tegangan LED dari anoda ke katoda ketika rangkaian tersambung. Perhatikan tandanya.', 'Putuskan suplai, lepas satu kaki LED, dan catat hasil Uji Dioda pada kedua arah. Bandingkan dengan tanda tegangan saat suplai tersambung.'],
+    en: ['LED stays dark', 'The LED stays dark with power connected. Check its connections and condition.', 'The LED lights with about 2 V from anode to cathode and 10 mA of forward current.', 'Measure from anode to cathode with the supply connected and note the sign.', 'Disconnect the supply, lift one LED leg, and record diode test readings in both directions. Compare them with the voltage sign you measured with power on.']
   }
 ];
 
 export const missionText = (mission, lang) => mission[lang === 'id' ? 'idText' : 'en'];
 const definitionOf = session => missions.find(item => item.id === session.id);
-export const missionDefect = session => session.replaced ? null : definitionOf(session).variants[session.variant];
+const defectOf = session => session.replaced ? null : definitionOf(session).variants[session.variant];
+export const missionDefect = session => {
+  const defect = defectOf(session);
+  return defect?.kind === 'led-reversed' ? null : defect;
+};
 
 export function newMission(mission, variant = Math.floor(Math.random() * mission.variants.length)) {
   return { id: mission.id, version: mission.version, variant, power: true, feedOpen: false, switchClosed: true,
-    meter: null, hints: 0, evidence: [], diagnosis: null, replaced: false, complete: false };
+    isolated: false, meter: null, hints: 0, evidence: [], diagnosis: null, replaced: false, complete: false };
 }
 
 const hasPair = (wire, [a, b]) => (wire.a === a && wire.b === b) || (wire.a === b && wire.b === a);
@@ -62,6 +82,14 @@ export function missionCircuit(session, lang) {
   circuit.probe = { p: null, n: null };
   circuit.meter = copy(session.meter);
   circuit.wires = circuit.wires.filter(w => (session.power || !batteryLink(w)) && (!session.feedOpen || !hasPair(w, feed)));
+  if (mission.id === 'led') {
+    if (defectOf(session)?.kind === 'led-reversed') {
+      circuit.components.find(c => c.id === 'LED1').rotation = 180;
+      const flip = key => key === 'LED1:a' ? 'LED1:k' : key === 'LED1:k' ? 'LED1:a' : key;
+      circuit.wires = circuit.wires.map(w => ({ ...w, a: flip(w.a), b: flip(w.b) }));
+    }
+    if (session.isolated) circuit.wires = circuit.wires.filter(w => w.a !== 'LED1:k' && w.b !== 'LED1:k');
+  }
   for (const component of circuit.components) if (component.type === 'switch') component.closed = session.switchClosed;
   return circuit;
 }
@@ -71,8 +99,8 @@ const near = (actual, target) => Number.isFinite(actual) && Math.abs(actual - ta
 export function captureEvidence(session, reading) {
   const meter = session.meter;
   if (session.diagnosis || !meter?.red || !meter.black || !validStatus.includes(reading?.status) || meter.port !== meterPort(meter.mode)) return null;
-  const { power, feedOpen, switchClosed } = session;
-  const observation = { ...meter, status: reading.status, value: reading.value, power, feedOpen, switchClosed };
+  const { power, feedOpen, switchClosed, isolated } = session;
+  const observation = { ...meter, status: reading.status, value: reading.value, power, feedOpen, switchClosed, isolated };
   const existing = session.evidence.findIndex(item => Object.entries(observation).every(([key, value]) => item[key] === value));
   if (existing >= 0) return existing;
   session.evidence.push({ ...observation, id: uid() });
@@ -83,18 +111,21 @@ function matches(reading, rule) {
   if (reading.mode !== rule.mode || reading.port !== meterPort(rule.mode) || reading.power !== rule.power) return false;
   if (rule.feedOpen !== undefined && reading.feedOpen !== rule.feedOpen) return false;
   if (rule.switchClosed !== undefined && reading.switchClosed !== rule.switchClosed) return false;
+  if (rule.isolated !== undefined && reading.isolated !== rule.isolated) return false;
   const [a, b] = rule.pins;
   const forward = reading.red === a && reading.black === b;
-  if (!forward && !(reading.red === b && reading.black === a)) return false;
+  if (!forward && (rule.direction || !(reading.red === b && reading.black === a))) return false;
   if (rule.value === 'open') return reading.status === 'open';
   const reversed = !forward && (rule.mode === 'voltage' || rule.mode === 'current');
-  return reading.status === 'ok' && near(reading.value, reversed ? -rule.value : rule.value);
+  const expected = reversed ? -rule.value : rule.value;
+  return reading.status === 'ok' && (rule.tolerance
+    ? Number.isFinite(reading.value) && Math.abs(reading.value - expected) <= rule.tolerance : near(reading.value, expected));
 }
 
 export function assessDiagnosis(session, { component, kind, evidence }) {
   if (session.diagnosis) return 'diagnosed';
   if (!component || !kind) return 'pickDiagnosis';
-  const defect = missionDefect(session);
+  const defect = defectOf(session);
   const selected = session.evidence.filter(item => evidence.includes(item.id));
   if (!defect.evidence.some(route => route.every(rule => selected.some(item => matches(item, rule))))) return 'moreEvidence';
   if (component !== defect.component || kind !== defect.kind) return 'wrongDiagnosis';
@@ -102,11 +133,13 @@ export function assessDiagnosis(session, { component, kind, evidence }) {
   return 'diagnosed';
 }
 
-export function replaceComponent(session, component) {
+export function replaceComponent(session, component, action = 'replace') {
   if (!session.diagnosis || session.replaced) return 'repairFirst';
-  if (component !== missionDefect(session).component) return 'wrongRepair';
+  const fault = defectOf(session);
+  const expected = fault.kind === 'led-reversed' ? 'reorient' : 'replace';
+  if (component !== fault.component || action !== expected) return 'wrongRepair';
   session.replaced = true;
-  return 'replaced';
+  return action === 'reorient' ? 'reoriented' : 'replaced';
 }
 
 function signature(circuit) {
@@ -120,7 +153,7 @@ function metrics(mission, circuit, defect) {
   const result = solve(normal, defect);
   const batteryCurrent = result.parts.get('B1').current;
   const values = { total: batteryCurrent === null ? null : Math.abs(batteryCurrent), r1: result.parts.get('R1')?.voltage, r2: result.parts.get('R2')?.voltage,
-    midpoint: result.nodeVolts.get('@midpoint') };
+    midpoint: result.nodeVolts.get('@midpoint'), ledVoltage: result.parts.get('LED1')?.voltage, ledCurrent: result.parts.get('LED1')?.current };
   if ('openCurrent' in mission.checks) {
     const opened = { ...normal, components: normal.components.map(c => c.type === 'switch' ? { ...c, closed: false } : c) };
     const current = solve(opened, defect).parts.get('B1').current;
@@ -136,20 +169,21 @@ function metrics(mission, circuit, defect) {
 export function verifyRepair(session, circuit) {
   if (!session.replaced) return 'repairFirst';
   const branching = circuit.meter?.mode === 'current' && circuit.meter.port === 'amp' && circuit.meter.red && circuit.meter.black;
-  if (!session.power || session.feedOpen || branching) return 'restoreSetup';
+  if (!session.power || session.feedOpen || session.isolated || branching) return 'restoreSetup';
   const mission = definitionOf(session);
   if (signature(circuit) !== signature(missionCircuit(session, 'en'))) return 'restoreSetup';
   const found = metrics(mission, circuit, null);
-  if (!Object.entries(mission.checks).every(([key, value]) => near(found[key], value))) return 'verificationFailed';
+  if (!Object.entries(mission.checks).every(([key, value]) => mission.tolerances
+    ? Number.isFinite(found[key]) && Math.abs(found[key] - value) <= mission.tolerances[key] : near(found[key], value))) return 'verificationFailed';
   session.complete = true;
   return 'complete';
 }
 
 export function missionReview(session, lang) {
   const mission = definitionOf(session);
-  const nominal = missionCircuit({ ...session, power: true, feedOpen: false }, lang);
-  const defect = mission.variants[session.variant];
-  return { before: metrics(mission, nominal, defect), after: metrics(mission, nominal, null) };
+  const before = { ...session, power: true, feedOpen: false, isolated: false, replaced: false };
+  const after = { ...before, replaced: true };
+  return { before: metrics(mission, missionCircuit(before, lang), missionDefect(before)), after: metrics(mission, missionCircuit(after, lang), null) };
 }
 
 function readProgress(storage) {
@@ -164,6 +198,7 @@ export function openMission(storage, mission) {
   if (!session || session.id !== mission.id || session.version !== mission.version || !Number.isInteger(session.variant) || !mission.variants[session.variant]) return { session: null, completed: completed === true };
   try {
     if (![session.power, session.feedOpen, session.switchClosed].every(value => typeof value === 'boolean') || !Array.isArray(session.evidence)) throw new Error('mission');
+    session.isolated = mission.id === 'led' && session.isolated === true;
     const circuit = validateCircuit(missionCircuit(session, 'en'));
     const keys = new Set(endpoints(circuit));
     session.meter = circuit.meter;

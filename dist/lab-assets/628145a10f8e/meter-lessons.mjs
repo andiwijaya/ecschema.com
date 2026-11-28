@@ -21,13 +21,19 @@ export const meterLessons = [
     mode: 'continuity', template: 'switch',
     en: { title: 'Test switch continuity', step: 'Choose Continuity and use V/Ω. Attach the probes to S1 terminals A and B. Toggle S1 and compare 0 Ω when closed with OL when open.' },
     id: { title: 'Uji kontinuitas sakelar', step: 'Pilih Kontinuitas dan gunakan V/Ω. Pasang probe di terminal A dan B pada S1. Ubah posisi S1 dan bandingkan 0 Ω saat tertutup dengan OL saat terbuka.' }
+  },
+  {
+    mode: 'diode', template: 'diode-bias',
+    en: { title: 'Test a silicon diode in both directions', step: 'The supply and the cathode wire are removed. Choose Diode test and V/Ω. Put the red lead on D1 anode and COM on cathode. Swap the leads to compare about 0.7 V with OL.' },
+    id: { title: 'Uji dioda silikon dalam dua arah', step: 'Suplai dan kabel katoda sudah dilepas. Pilih Uji Dioda dan V/Ω. Pasang probe merah pada anoda D1 dan COM pada katoda. Tukar probe untuk membandingkan sekitar 0,7 V dengan OL.' }
   }
 ];
 
 export function meterLessonCircuit(lesson, language) {
   const circuit = templateCircuit(lesson.template, language);
   circuit.name = lesson[language].title;
-  if (lesson.mode === 'resistance' || lesson.mode === 'continuity') erase(circuit, 'component', 'B1');
+  if (['resistance', 'continuity', 'diode'].includes(lesson.mode)) erase(circuit, 'component', 'B1');
+  if (lesson.mode === 'diode') circuit.wires = circuit.wires.filter(w => w.a !== 'D1:k' && w.b !== 'D1:k');
   if (lesson.mode === 'resistance') {
     circuit.components.find(item => item.id === 'R2').ohms = 1000;
     circuit.probe = { p: null, n: null };

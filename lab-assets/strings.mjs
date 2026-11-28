@@ -3,6 +3,9 @@ export const strings = {
     app: 'Electronic Virtual Lab', circuits: 'Circuit examples', heading: 'Build and measure DC circuits', article: 'Read the article', share: 'Share',
     new: 'Build from scratch', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', start: 'Start', stop: 'Stop', reset: 'Reset readings',
     parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
+    diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
+    operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
+    regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
     chooseProbe: 'Tap a terminal or junction for the selected probe.', placed: 'Component placed.', linked: 'Wire connected.', removed: 'Selection removed.',
     duplicateWire: 'These points already have a direct wire, or the circuit has reached its wire limit.', limit: 'The circuit has reached its component or junction limit.',
@@ -14,22 +17,26 @@ export const strings = {
     groundWarning: 'Add a ground symbol to measure absolute node voltages.', floating: '{count} floating node(s) have no defined voltage relative to ground.',
     short: '{id} is shorted. Open the direct connection across its terminals.', conflict: '{id} conflicts with another ideal voltage source in this circuit.',
     redundant: '{id} shares a voltage constraint. Currents through the affected batteries are indeterminate.', singular: 'The solver could not determine values for part of this circuit.',
+    nonconvergent: 'The semiconductor circuit has no stable solution in this model. Check the wiring and drive resistors.', overcurrent: '{id} exceeds the current range of this model. Add a series resistor or increase its value.',
     simulationError: 'The circuit could not be evaluated. Check the model and connections.', invalidResistance: 'Enter a resistance between 1 Ω and 10 MΩ.',
     pan: 'Pan', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit circuit', showCurrent: 'Show branch current', junction: 'Junction', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This file is not a valid ECSchema circuit (V1 or V2).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–3).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
-    signHelp: 'Voltage is measured from A to B or + to −. Negative battery power means it supplies power.',
+    signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
     zoomNote: 'Tap two terminals to wire them. Tap a wire to select it.', noValues: 'Readings appear after you start.',
-    choiceSave: 'Save changes', titleExamples: 'Learn with six circuits', pick: 'Load example', lab: 'Virtual Lab', home: 'Home'
+    choiceSave: 'Save changes', titleExamples: 'Practice with circuit examples', pick: 'Load example', lab: 'Virtual Lab', home: 'Home'
   },
   id: {
     app: 'Lab Virtual Elektronika', circuits: 'Contoh rangkaian', heading: 'Rakit dan ukur rangkaian DC', article: 'Baca artikel', share: 'Bagikan',
     new: 'Rakit dari nol', open: 'Buka', save: 'Simpan', undo: 'Urungkan', redo: 'Ulangi', start: 'Jalankan', stop: 'Hentikan', reset: 'Reset pembacaan',
     parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
+    diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
+    operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
+    regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
     chooseProbe: 'Ketuk terminal atau titik sambung untuk probe aktif.', placed: 'Komponen ditambahkan.', linked: 'Kabel tersambung.', removed: 'Pilihan dihapus.',
     duplicateWire: 'Kedua titik sudah terhubung langsung, atau jumlah kabel sudah mencapai batas.', limit: 'Jumlah komponen atau titik sambung sudah mencapai batas.',
@@ -41,24 +48,25 @@ export const strings = {
     groundWarning: 'Tambahkan simbol ground untuk mengukur tegangan absolut simpul.', floating: '{count} simpul mengambang belum memiliki tegangan terhadap ground.',
     short: '{id} korslet. Lepas sambungan langsung di antara terminalnya.', conflict: '{id} bertentangan dengan sumber tegangan ideal lain pada rangkaian ini.',
     redundant: '{id} berbagi batasan tegangan. Arus tiap baterai yang terlibat tak dapat ditentukan.', singular: 'Solver tidak dapat menentukan nilai pada sebagian rangkaian ini.',
+    nonconvergent: 'Model semikonduktor belum menemukan solusi yang stabil. Periksa kabel dan resistor penggerak.', overcurrent: 'Arus pada {id} melebihi rentang model. Tambahkan resistor seri atau naikkan nilainya.',
     simulationError: 'Rangkaian tidak dapat dihitung. Periksa model dan sambungannya.', invalidResistance: 'Masukkan resistansi antara 1 Ω dan 10 MΩ.',
     pan: 'Geser kanvas', zoomIn: 'Perbesar', zoomOut: 'Perkecil', fit: 'Paskan rangkaian', showCurrent: 'Tampilkan arus cabang', junction: 'Titik sambung', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (V1 atau V2).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–3).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
-    signHelp: 'Tegangan diukur dari A ke B atau + ke −. Daya baterai negatif berarti baterai memasok daya.',
+    signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
     zoomNote: 'Ketuk dua terminal untuk menyambungkan. Ketuk kabel untuk memilih.', noValues: 'Pembacaan muncul saat simulasi berjalan.',
-    choiceSave: 'Simpan perubahan', titleExamples: 'Belajar lewat enam rangkaian', pick: 'Muat contoh', lab: 'Lab Virtual', home: 'Beranda'
+    choiceSave: 'Simpan perubahan', titleExamples: 'Berlatih dengan contoh rangkaian', pick: 'Muat contoh', lab: 'Lab Virtual', home: 'Beranda'
   }
 };
 
 export const meterStrings = {
   en: {
     title: 'Multimeter', mode: 'Measurement mode', redPort: 'Red probe port', com: 'Black probe in COM',
-    modes: { voltage: 'DC voltage', current: 'DC current', resistance: 'Resistance', continuity: 'Continuity' },
+    modes: { voltage: 'DC voltage', current: 'DC current', resistance: 'Resistance', continuity: 'Continuity', diode: 'Diode test' },
     red: 'Red probe', black: 'Black probe', placeRed: 'Place red probe', placeBlack: 'Place black probe',
     removeRed: 'Disconnect red probe', removeBlack: 'Disconnect black probe', redMark: 'R',
     picking: lead => `Tap a terminal or junction for the ${lead} probe.`,
@@ -68,19 +76,21 @@ export const meterStrings = {
     practiceLink: 'View exercises', load: 'Load exercise', practiceIntro: 'Load a circuit, start the simulation, and place the probes as described.',
     help: {
       voltage: 'Measure across two points in parallel.', current: 'Break the path and insert the meter in series.',
-      resistance: 'Disconnect the supply before placing the probes.', continuity: 'Disconnect the supply. A path of 50 Ω or less has continuity.'
+      resistance: 'Disconnect the supply before placing the probes.', continuity: 'Disconnect the supply. A path of 50 Ω or less has continuity.',
+      diode: 'Disconnect power and lift one leg to test a single diode. Use V/Ω and measure in both directions. This meter applies 1 mA up to 3 V.'
     },
     status: {
       paused: 'Start the simulation to read the meter.', 'missing-probes': 'Connect both probes.',
       'wrong-port': 'Move the red probe to {port}.', indeterminate: 'Reading cannot be determined.',
       short: 'Short circuit. Disconnect a probe from the source.', conflict: 'Conflicting ideal voltage sources.',
       powered: 'Disconnect the power supply before measuring.', open: 'Open path.', openContinuity: 'No continuity · open path.',
+      openDiode: 'No conduction within the diode test range in this direction.', nonlinear: 'Use Diode test for a junction, or isolate the resistor you want to measure.', overcurrent: 'The semiconductor current is outside the model range.',
       connected: 'Continuity detected.', disconnected: 'No continuity.'
     }
   },
   id: {
     title: 'Multimeter', mode: 'Mode pengukuran', redPort: 'Port probe merah', com: 'Probe hitam di COM',
-    modes: { voltage: 'Tegangan DC', current: 'Arus DC', resistance: 'Resistansi', continuity: 'Kontinuitas' },
+    modes: { voltage: 'Tegangan DC', current: 'Arus DC', resistance: 'Resistansi', continuity: 'Kontinuitas', diode: 'Uji Dioda' },
     red: 'Probe merah', black: 'Probe hitam', placeRed: 'Pasang probe merah', placeBlack: 'Pasang probe hitam',
     removeRed: 'Lepas probe merah', removeBlack: 'Lepas probe hitam', redMark: 'M',
     picking: lead => `Ketuk terminal atau titik sambung untuk probe ${lead === 'red' ? 'merah' : 'hitam'}.`,
@@ -90,13 +100,15 @@ export const meterStrings = {
     practiceLink: 'Lihat latihan', load: 'Muat latihan', practiceIntro: 'Muat rangkaian, jalankan simulasi, lalu pasang probe sesuai langkah latihan.',
     help: {
       voltage: 'Ukur di antara dua titik secara paralel.', current: 'Putus jalur dan pasang multimeter secara seri.',
-      resistance: 'Putuskan suplai sebelum memasang probe.', continuity: 'Putuskan suplai. Kontinuitas terdeteksi pada jalur dengan resistansi hingga 50 Ω.'
+      resistance: 'Putuskan suplai sebelum memasang probe.', continuity: 'Putuskan suplai. Kontinuitas terdeteksi pada jalur dengan resistansi hingga 50 Ω.',
+      diode: 'Putuskan suplai dan lepas satu kaki untuk menguji satu dioda. Gunakan V/Ω dan ukur kedua arah. Multimeter memberi arus uji 1 mA hingga batas 3 V.'
     },
     status: {
       paused: 'Jalankan simulasi untuk melihat pembacaan.', 'missing-probes': 'Pasang kedua probe.',
       'wrong-port': 'Pindahkan probe merah ke {port}.', indeterminate: 'Pembacaan tak dapat ditentukan.',
       short: 'Terjadi korslet. Lepas salah satu probe dari sumber.', conflict: 'Ada konflik antarsumber tegangan ideal.',
       powered: 'Putuskan suplai daya sebelum mengukur.', open: 'Jalur terbuka.', openContinuity: 'Tidak tersambung · jalur terbuka.',
+      openDiode: 'Tidak menghantar dalam rentang uji dioda pada arah ini.', nonlinear: 'Pakai Uji Dioda untuk sambungan semikonduktor, atau isolasi resistor yang ingin diukur.', overcurrent: 'Arus semikonduktor di luar rentang model.',
       connected: 'Tersambung.', disconnected: 'Tidak tersambung.'
     }
   }

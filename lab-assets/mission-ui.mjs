@@ -1,11 +1,11 @@
 import { missionStrings } from './mission-strings.mjs';
 import { meterStrings } from './strings.mjs';
+import { formatMeterValue } from './schematic.mjs';
 import { assessDiagnosis, captureEvidence, missionCircuit, missionDefect, missionReview, missionText, missions, newMission, openMission, replaceComponent, saveMission, verifyRepair } from './missions.mjs';
 
 const $ = selector => document.querySelector(selector);
 const command = key => $(`[data-mission-action="${key}"]`);
-const units = { total: 'A', r1: 'V', r2: 'V', midpoint: 'V', openCurrent: 'A', r1Ohms: 'Ω' };
-const valueUnit = mode => mode === 'voltage' ? 'V' : mode === 'current' ? 'A' : 'Ω';
+const units = { total: 'A', r1: 'V', r2: 'V', midpoint: 'V', openCurrent: 'A', r1Ohms: 'Ω', ledVoltage: 'V', ledCurrent: 'A' };
 
 function make(tag, text) {
   const node = document.createElement(tag);
@@ -28,6 +28,7 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
   try { storage = window.localStorage; } catch { /* Measuring remains available in this session. */ }
 
   const benchHasSwitch = () => mission?.template === 'switch';
+  const isLedMission = () => mission?.id === 'led';
   const stage = () => session.complete ? 2 : session.diagnosis ? 1 : 0;
   const notify = key => { feedback.textContent = t.notices[key] ?? ''; };
   const read = definition => openMission(storage, definition);
@@ -60,12 +61,17 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
     }
   }
 
+  function describeSetup({ power, feedOpen, switchClosed, isolated }) {
+    const setup = [power ? t.powerOn : t.powerOff, feedOpen ? t.feedOpen : t.feedClosed];
+    if (benchHasSwitch()) setup.push(switchClosed ? t.switchClosed : t.switchOpen);
+    if (isLedMission()) setup.push(isolated ? t.isolated : t.attached);
+    return setup.join(' · ');
+  }
+
   function describe(item, index) {
-    const amount = item.status === 'open' ? 'OL' : quantity(item.value, valueUnit(item.mode));
-    const setup = [item.power ? t.powerOn : t.powerOff, item.feedOpen ? t.feedOpen : t.feedClosed];
-    if (benchHasSwitch()) setup.push(item.switchClosed ? t.switchClosed : t.switchOpen);
+    const amount = item.status === 'open' ? 'OL' : formatMeterValue(item.value, item.mode, language);
     const ports = item.port === 'amp' ? 'A/mA' : 'V/Ω';
-    return [`${index + 1}. ${meter.modes[item.mode]} · ${amount}`, `${meter.red} ${item.red} · COM ${item.black} · ${ports}`, setup.join(' · ')];
+    return [`${index + 1}. ${meter.modes[item.mode]} · ${amount}`, `${meter.red} ${item.red} · COM ${item.black} · ${ports}`, describeSetup(item)];
   }
 
   function renderEvidence() {
@@ -116,9 +122,10 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
     command('feed').textContent = session.feedOpen ? t.closeFeed : t.breakFeed;
     command('switch').hidden = !benchHasSwitch();
     command('switch').textContent = session.switchClosed ? t.openSwitch : t.closeSwitch;
-    const setup = [session.power ? t.powerOn : t.powerOff, session.feedOpen ? t.feedOpen : t.feedClosed];
-    if (benchHasSwitch()) setup.push(session.switchClosed ? t.switchClosed : t.switchOpen);
-    $('#mission-setup-status').textContent = setup.join(' · ');
+    command('isolate').hidden = !isLedMission();
+    command('isolate').disabled = session.power;
+    command('isolate').textContent = session.isolated ? t.connectLed : t.isolate;
+    $('#mission-setup-status').textContent = describeSetup(session);
     const reading = state.result?.meter;
     command('record').hidden = index !== 0;
     command('record').disabled = !reading || !['ok', 'open', 'connected', 'disconnected'].includes(reading.status);
@@ -141,11 +148,20 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
     $('#mission-record-note').textContent = '';
     notify('');
     const circuit = missionCircuit(session, language);
+    const led = isLedMission();
+    $('#mission-setup-help').textContent = led ? t.ledHint : t.feedHint;
+    $('#mission-repair-help').textContent = led ? t.restoreLed : t.repairReady;
+    $('#mission-replacement-label').textContent = led ? t.component : t.replacement;
+    $('#mission-repair-choice').hidden = !led;
+    $('#mission-repair-action').required = led;
+    $('#mission-repair-action').value = '';
+    $('#mission-repair-submit').textContent = led ? t.applyRepair : t.replace;
     for (const input of [$('#mission-part'), $('#mission-replacement')]) {
-      const parts = circuit.components.filter(part => ['resistor', 'switch'].includes(part.type));
+      const parts = circuit.components.filter(part => ['resistor', 'switch', 'led'].includes(part.type));
       input.replaceChildren(new Option(t.select, ''), ...parts.map(part => new Option(part.id, part.id)));
     }
-    $('#mission-fault').value = '';
+    const kinds = Object.entries(t.kinds).filter(([kind]) => kind.startsWith('led-') === led);
+    $('#mission-fault').replaceChildren(new Option(t.select, ''), ...kinds.map(([kind, label]) => new Option(label, kind)));
     evidenceList.replaceChildren();
     renderEvidence();
     if (session.complete) renderReview();
@@ -181,7 +197,7 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
   command('restart').addEventListener('click', () => activate(mission, newMission(mission, session.variant)));
   command('new').addEventListener('click', () => activate(mission, newMission(mission, (session.variant + 1) % mission.variants.length)));
   command('hint').addEventListener('click', () => { session.hints += 1; render(); save(); });
-  for (const [action, key] of [['power', 'power'], ['feed', 'feedOpen'], ['switch', 'switchClosed']]) command(action).addEventListener('click', () => updateSetup(key));
+  for (const [action, key] of [['power', 'power'], ['feed', 'feedOpen'], ['switch', 'switchClosed'], ['isolate', 'isolated']]) command(action).addEventListener('click', () => updateSetup(key));
   command('record').addEventListener('click', () => {
     const index = captureEvidence(session, state.result?.meter);
     if (index === null) return;
@@ -195,7 +211,7 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
       component: $('#mission-part').value, kind: $('#mission-fault').value,
       evidence: [...evidenceList.querySelectorAll('input:checked')].map(input => input.value)
     });
-    notify(status);
+    notify(status === 'diagnosed' && isLedMission() ? 'ledDiagnosed' : status);
     if (status === 'diagnosed') {
       renderEvidence(); render(); save();
       $('#mission-replacement').focus();
@@ -203,9 +219,9 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
   });
   repairForm.addEventListener('submit', event => {
     event.preventDefault();
-    const status = replaceComponent(session, $('#mission-replacement').value);
-    notify(status);
-    if (status === 'replaced') {
+    const status = replaceComponent(session, $('#mission-replacement').value, isLedMission() ? $('#mission-repair-action').value : 'replace');
+    notify(status === 'wrongRepair' && isLedMission() ? 'ledWrongRepair' : status);
+    if (status === 'replaced' || status === 'reoriented') {
       applyCircuit(missionCircuit(session, language), false);
       save();
       command('verify').focus();
@@ -213,7 +229,7 @@ export function initializeMissions({ language, state, applyCircuit, quantity }) 
   });
   command('verify').addEventListener('click', () => {
     const status = verifyRepair(session, state.circuit);
-    notify(status);
+    notify(status === 'restoreSetup' && isLedMission() ? 'restoreLed' : status);
     if (status === 'complete') {
       renderReview(); render(); save();
       review.querySelector('h2').focus();

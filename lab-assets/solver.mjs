@@ -1,4 +1,5 @@
 import { endpoint, endpoints, meterPort, resistanceValid, validateCircuit } from './model.mjs';
+import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semiconductorTypes } from './semiconductors.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -82,7 +83,7 @@ function sourceConstraints(sources, nodes) {
   return { independent, ambiguous, warnings };
 }
 
-function solveIsland(nodes, resistors, sources, reference, injection = null) {
+function solveIsland(nodes, resistors, sources, reference, junctions = [], injection = null) {
   const index = new Map(nodes.filter(node => node !== reference).map((node, i) => [node, i]));
   const size = index.size + sources.length;
   const matrix = Array.from({ length: size }, () => new Float64Array(size + 1));
@@ -96,8 +97,8 @@ function solveIsland(nodes, resistors, sources, reference, injection = null) {
     add(a, s, 1); add(b, s, -1); add(s, a, 1); add(s, b, -1);
     matrix[s][size] = sourceVoltage;
   }
-  if (injection !== null) matrix[index.get(injection)][size] += 1;
-  const solution = solveLinearSystem(matrix);
+  if (injection !== null) matrix[index.get(injection.node)][size] += injection.amps;
+  const solution = junctions.length ? solveJunctions(matrix, index, junctions) : solveLinearSystem(matrix);
   if (!solution) return null;
   return {
     volts: new Map(nodes.map(node => [node, node === reference ? 0 : solution[index.get(node)]])),
@@ -105,11 +106,52 @@ function solveIsland(nodes, resistors, sources, reference, injection = null) {
   };
 }
 
+function solveJunctions(matrix, index, junctions) {
+  const rhs = matrix.length;
+  const seen = new Set();
+  let active = junctions.map(() => false);
+  for (let step = 0; step < 40; step++) {
+    const signature = active.map(Number).join('');
+    if (seen.has(signature)) return null;
+    seen.add(signature);
+    const system = matrix.map(row => row.slice());
+    const add = (row, col, value) => { if (row !== undefined && col !== undefined) system[row][col] += value; };
+    for (const [i, junction] of junctions.entries()) {
+      const { slope, offset } = junctionLine(junction, active[i]);
+      const a = index.get(junction.a), b = index.get(junction.b);
+      for (const path of junction.branches) {
+        const from = index.get(path.a), to = index.get(path.b);
+        const gain = slope * path.fraction;
+        add(from, a, gain); add(from, b, -gain);
+        add(to, a, -gain); add(to, b, gain);
+        add(from, rhs, -offset * path.fraction); add(to, rhs, offset * path.fraction);
+      }
+    }
+    const solution = solveLinearSystem(system);
+    if (!solution) return null;
+    const volts = node => solution[index.get(node)] ?? 0;
+    const next = junctions.map((j, i) => {
+      const overKnee = volts(j.a) - volts(j.b) - j.knee;
+      return Math.abs(overKnee) <= 1e-12 ? active[i] : overKnee > 0;
+    });
+    if (next.every((on, i) => on === active[i])) return solution;
+    active = next;
+  }
+  return null;
+}
+
 function passiveReading(mode, a, b, first, second) {
   // Any battery in either island has a terminal reachable along a passive path.
   if (first.sources.length || second.sources.length) return meterReading('powered');
   if (first !== second) return meterReading('open');
-  const ohms = a === b ? 0 : solveIsland([...first.nodes], first.resistors, [], b, a)?.volts.get(a);
+  if (mode === 'diode') {
+    if (a === b) return meterReading('ok', 0);
+    const volts = solveIsland([...first.nodes], first.resistors, [], b, first.junctions, { node: a, amps: diodeTest.amps })?.volts.get(a);
+    if (!Number.isFinite(volts) || volts < -1e-9) return meterReading('indeterminate');
+    return volts > diodeTest.maxVolts ? meterReading('open') : meterReading('ok', Math.max(0, volts));
+  }
+  if (a !== b && first.junctions.length) return meterReading('nonlinear');
+  const ohms = a === b ? 0 : solveIsland([...first.nodes], first.resistors, [], b, [], { node: a, amps: 1 })?.volts.get(a);
   if (!Number.isFinite(ohms) || ohms < 0) return meterReading('indeterminate');
   if (mode === 'resistance') return meterReading('ok', ohms);
   return meterReading(ohms <= continuityLimit + 1e-9 ? 'connected' : 'disconnected', ohms);
@@ -123,6 +165,17 @@ function addEdge(graph, edge) {
 function injectBranch(injection, a, b, current) {
   injection.set(a, (injection.get(a) ?? 0) - current);
   injection.set(b, (injection.get(b) ?? 0) + current);
+}
+
+function deviceReadings(junctions, volts) {
+  const injections = new Map();
+  const junctionAmps = junctions.map(j => {
+    const current = junctionCurrent(j, volts.get(j.a) - volts.get(j.b));
+    for (const path of j.branches) injectBranch(injections, path.pa, path.pb, path.fraction * current);
+    return current;
+  });
+  const incoming = [...injections].map(([key, amps]) => [key, Math.abs(amps) < 1e-10 ? 0 : -amps]);
+  return { incoming, junctionAmps };
 }
 
 // An ideal connection carries uniquely determined current only when it is a bridge.
@@ -156,11 +209,12 @@ export function solve(input, defect = null) {
   if (defect) {
     const valid = broken?.type === 'resistor'
       ? ['resistor-open', 'resistor-short'].includes(defect.kind) || (defect.kind === 'resistor-drift' && resistanceValid(defect.ohms))
-      : broken?.type === 'switch' && defect.kind === 'switch-open';
+      : (broken?.type === 'switch' && defect.kind === 'switch-open') || (broken?.type === 'led' && defect.kind === 'led-open');
     if (!valid) throw new Error('fault');
   }
   const openResistor = defect?.kind === 'resistor-open' ? broken.id : null;
   const shortResistor = defect?.kind === 'resistor-short' ? broken.id : null;
+  const openLed = defect?.kind === 'led-open' ? broken.id : null;
   const switches = circuit.components.filter(c => c.type === 'switch').map(c => ({
     ...c, closed: c.closed && !(defect?.kind === 'switch-open' && c.id === broken.id)
   }));
@@ -194,12 +248,23 @@ export function solve(input, defect = null) {
     const ohms = defect?.kind === 'resistor-drift' && c.id === broken.id ? defect.ohms : c.ohms;
     return { ...c, ohms, a, b, pa, pb };
   });
+  const nodesFor = edge => ({ ...edge, a: pinNodes.get(edge.pa), b: pinNodes.get(edge.pb) });
+  const devices = circuit.components.filter(c => semiconductorTypes.includes(c.type) && c.id !== openLed).map(component => {
+    const junctions = junctionModel(component).map(j => ({ ...nodesFor(j), branches: j.branches.map(nodesFor) }));
+    for (const j of junctions) islands.join(j.a, j.b);
+    return { component, junctions };
+  });
   for (const node of pinNodes.values()) {
     const group = islands.find(node);
-    if (!groups.has(group)) groups.set(group, { nodes: new Set(), resistors: [], sources: [] });
+    if (!groups.has(group)) groups.set(group, { nodes: new Set(), resistors: [], sources: [], junctions: [], devices: [] });
     groups.get(group).nodes.add(node);
   }
   for (const item of electrical) groups.get(islands.find(item.a))[item.type === 'battery' ? 'sources' : 'resistors'].push(item);
+  for (const device of devices) {
+    const group = groups.get(islands.find(device.junctions[0].a));
+    group.junctions.push(...device.junctions);
+    group.devices.push(device);
+  }
   const warnings = [];
   if (!grounds.length) warnings.push({ code: 'ground' });
   const absolute = new Map();
@@ -207,16 +272,25 @@ export function solve(input, defect = null) {
   const amps = new Map();
   const badNets = new Set();
   const faults = new Map();
+  const readings = new Map();
   let floating = 0;
-  for (const [group, { nodes: entries, resistors, sources }] of groups) {
+  for (const [group, { nodes: entries, resistors, sources, junctions, devices: localDevices }] of groups) {
     const nodes = [...entries];
     if (!entries.has(ref)) floating += nodes.length;
     const constraints = sourceConstraints(sources, nodes);
     warnings.push(...constraints.warnings);
     const fault = constraints.warnings.find(w => w.code === 'short' || w.code === 'conflict');
     if (fault) { faults.set(group, fault.code); continue; }
-    const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0]);
-    if (!computed) { warnings.push({ code: 'singular' }); continue; }
+    const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0], junctions);
+    if (!computed) { warnings.push({ code: junctions.length ? 'nonconvergent' : 'singular' }); continue; }
+    const measurements = localDevices.map(({ component, junctions: deviceJunctions }) => ({ component, ...deviceReadings(deviceJunctions, computed.volts) }));
+    const invalid = measurements.filter(({ component, incoming }) => incoming.some(([, current]) => Math.abs(current) > limits[component.type]));
+    if (invalid.length) {
+      warnings.push(...invalid.map(({ component }) => ({ code: 'overcurrent', id: component.id })));
+      faults.set(group, 'overcurrent');
+      continue;
+    }
+    for (const measurement of measurements) readings.set(measurement.component.id, measurement);
     for (const [node, volts] of computed.volts) {
       relative.set(node, volts);
       if (entries.has(ref)) absolute.set(node, volts);
@@ -236,18 +310,39 @@ export function solve(input, defect = null) {
   };
   const parts = new Map();
   const injection = new Map();
-  const resistorInjection = isAmmeter ? new Map() : null;
+  const passiveInjection = isAmmeter ? new Map() : null;
   for (const { id, type, pa, pb, ohms } of electrical) {
     const voltage = difference(pa, pb);
     const current = type === 'battery' ? amps.get(id) ?? null : voltage === null ? null : voltage / ohms;
     parts.set(id, { voltage, current, power: voltage === null || current === null ? null : voltage * current });
     if (current === null) continue;
     injectBranch(injection, pa, pb, current);
-    if (type === 'resistor' && resistorInjection) injectBranch(resistorInjection, pa, pb, current);
+    if (type === 'resistor' && passiveInjection) injectBranch(passiveInjection, pa, pb, current);
+  }
+  for (const { component: { id, type } } of devices) {
+    const state = readings.get(id);
+    if (!state) { parts.set(id, { voltage: null, current: null, power: null }); continue; }
+    const prefix = pin => endpoint(id, pin);
+    const currentAt = new Map(state.incoming);
+    const bjt = type === 'npn' || type === 'pnp';
+    const voltage = difference(prefix(bjt ? 'c' : 'a'), prefix(bjt ? 'e' : 'k'));
+    const current = currentAt.get(prefix(bjt ? 'c' : 'a'));
+    const baseVoltage = bjt ? difference(prefix('b'), prefix('e')) : null;
+    const baseCurrent = bjt ? currentAt.get(prefix('b')) : 0;
+    const [forward, reverse] = state.junctionAmps.map(amps => amps > 1e-10);
+    const region = bjt ? forward ? reverse ? 'saturation' : 'active' : reverse ? 'reverse-active' : 'cutoff' : forward ? 'forward' : 'blocked';
+    parts.set(id, { voltage, current, power: voltage * current + baseVoltage * baseCurrent, region,
+      ...(bjt ? { baseVoltage, baseCurrent, emitterCurrent: currentAt.get(prefix('e')) } : {}) });
+    for (const [key, current] of state.incoming) {
+      const incoming = -current;
+      injection.set(key, (injection.get(key) ?? 0) + incoming);
+      if (passiveInjection) passiveInjection.set(key, (passiveInjection.get(key) ?? 0) + incoming);
+    }
   }
   const calculated = bridgeCurrents(ideal, injection, key => relative.has(net.find(key)) && !badNets.has(net.find(key)));
   if (openResistor) parts.set(openResistor, { voltage: difference(endpoint(openResistor, 'a'), endpoint(openResistor, 'b')), current: 0, power: 0 });
   if (shortResistor) parts.set(shortResistor, { voltage: difference(endpoint(shortResistor, 'a'), endpoint(shortResistor, 'b')), current: calculated.get(`f:${shortResistor}`) ?? null, power: 0 });
+  if (openLed) parts.set(openLed, { voltage: difference(endpoint(openLed, 'a'), endpoint(openLed, 'k')), current: 0, power: 0, region: 'blocked' });
   for (const c of switches) {
     parts.set(c.id, {
       voltage: difference(endpoint(c.id, 'a'), endpoint(c.id, 'b')),
@@ -265,7 +360,7 @@ export function solve(input, defect = null) {
     if (!complete) return meterReading('missing-probes');
     const a = pinNodes.get(meter.red), b = pinNodes.get(meter.black);
     const first = islands.find(a), second = islands.find(b);
-    if (meter.mode === 'resistance' || meter.mode === 'continuity') return passiveReading(meter.mode, a, b, groups.get(first), groups.get(second));
+    if (['resistance', 'continuity', 'diode'].includes(meter.mode)) return passiveReading(meter.mode, a, b, groups.get(first), groups.get(second));
     const fault = faults.get(first) ?? faults.get(second);
     if (fault) return meterReading(fault);
     if (!isAmmeter) {
@@ -273,9 +368,9 @@ export function solve(input, defect = null) {
       return volts === null ? meterReading('indeterminate') : meterReading('ok', volts);
     }
     // Source currents can redistribute along loops of ideal conductors and sources.
-    // A meter edge that cuts this graph has a unique current from KCL and resistor injections.
+    // A meter edge that cuts this graph has a unique current from passive device injections.
     for (const source of groups.get(first).sources) addEdge(ideal, { id: `b:${source.id}`, a: source.pa, b: source.pb });
-    const current = bridgeCurrents(ideal, resistorInjection, key => relative.has(net.find(key))).get(meterEdge);
+    const current = bridgeCurrents(ideal, passiveInjection, key => relative.has(net.find(key))).get(meterEdge);
     return current === undefined ? meterReading('indeterminate') : meterReading('ok', current);
   }
 

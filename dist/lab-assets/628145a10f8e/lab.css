@@ -160,6 +160,9 @@
 .meter-panel-footer a { color: #bff0df; text-decoration: underline; text-underline-offset: 3px; }
 #schematic[data-tool^=meter] { cursor: crosshair; }
 .meter-pin-ring { fill: none; stroke: currentColor; stroke-width: 2.4; pointer-events: none; }
+.pin-letter { fill: #b9e6dc; font: 650 12px var(--lab-mono); paint-order: stroke; stroke: var(--lab-board); stroke-width: 3px; pointer-events: none; }
+.led-rays { opacity: .35; }
+.part[data-led-state="lit"] .led-rays { stroke: #ffee90; opacity: var(--led-brightness); filter: drop-shadow(0 0 3px #ffd953); }
 .meter-pin-label {
   fill: currentColor;
   paint-order: stroke;
@@ -171,7 +174,7 @@
 .meter-red-mark { color: #ffb0a7; }
 .meter-com-mark { color: #a9ddff; }
 .meter-practice > p { margin: -7px 0 14px; color: var(--lab-muted); }
-.meter-practice .example-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.meter-practice .example-grid { grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); }
 @media (max-width: 930px) {
   .meter-practice .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -198,7 +201,7 @@
 .lab-intro-links { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
 .lab-intro-links p { max-width: 33ch; }
 .mission-page .lab-layout { grid-template-columns: minmax(0,1fr) minmax(280px,345px); }
-.mission-catalog .example-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.mission-catalog .example-grid { grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); }
 .mission-completed { color: var(--lab-teal); font-size: .86rem; }
 .mission-brief { padding: 14px 16px; margin-bottom: 12px; }
 .mission-brief-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }

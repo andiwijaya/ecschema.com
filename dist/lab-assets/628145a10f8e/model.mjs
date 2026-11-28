@@ -1,10 +1,14 @@
-export const version = 2;
-export const types = { battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'] };
-export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G' };
+export const version = 3;
+export const types = {
+  battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'],
+  diode: ['a', 'k'], led: ['a', 'k'], npn: ['b', 'c', 'e'], pnp: ['b', 'c', 'e']
+};
+export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', led: 'LED', npn: 'Q', pnp: 'Q' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
 export const copy = value => structuredClone(value);
 export const uid = () => crypto.randomUUID();
-export const meterModes = ['voltage', 'current', 'resistance', 'continuity'];
+export const meterModes = ['voltage', 'current', 'resistance', 'continuity', 'diode'];
+export const meterUnit = mode => mode === 'current' ? 'A' : ['voltage', 'diode'].includes(mode) ? 'V' : 'Ω';
 export const meterPorts = ['v-ohm', 'amp'];
 export const meterPort = mode => mode === 'current' ? 'amp' : 'v-ohm';
 export const emptyMeter = () => ({ mode: 'voltage', port: 'v-ohm', red: null, black: null });
@@ -57,7 +61,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const collection = (value, max) => Array.isArray(value) && value.length <= max && value.every(object);
 
 export function validateCircuit(data) {
-  if (!object(data) || ![1, version].includes(data.version)) throw new Error('schema');
+  if (!object(data) || ![1, 2, version].includes(data.version)) throw new Error('schema');
   if (!validID(data.id) || !validName(data.name) || !collection(data.components, 200) || !collection(data.junctions, 300) || !collection(data.wires, 1000)) throw new Error('format');
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
@@ -69,7 +73,7 @@ export function validateCircuit(data) {
   if (!unique(data.wires.map(w => [w.a, w.b].sort().join('|')))) throw new Error('duplicate');
   if (!object(data.probe) || ![data.probe.p, data.probe.n].every(key => key === null || keys.has(key))) throw new Error('terminal');
   let meter = null;
-  if (data.version === version && data.meter != null) {
+  if (data.version >= 2 && data.meter != null) {
     if (!object(data.meter)) throw new Error('meter');
     const { mode, port, red, black } = data.meter;
     if (!meterModes.includes(mode) || !meterPorts.includes(port)) throw new Error('meter');
@@ -94,10 +98,11 @@ export function importCircuit(text) {
 
 export const exportCircuit = circuit => JSON.stringify(validateCircuit(circuit), null, 2);
 
-const storageKey = 'ecschema.circuits.v2';
-const previousStorageKey = 'ecschema.circuits.v1';
+const storageKey = 'ecschema.circuits.v3';
+const previousStorageKeys = ['ecschema.circuits.v2', 'ecschema.circuits.v1'];
 export function readSaved(storage) {
-  const data = JSON.parse(storage.getItem(storageKey) ?? storage.getItem(previousStorageKey) ?? '[]');
+  const saved = [storageKey, ...previousStorageKeys].map(key => storage.getItem(key)).find(value => value != null);
+  const data = JSON.parse(saved ?? '[]');
   if (!Array.isArray(data)) throw new Error('format');
   return data.flatMap(item => {
     try { return [validateCircuit(item)]; } catch { return []; }

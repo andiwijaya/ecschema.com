@@ -36,6 +36,30 @@ export const templates = [
     en: ['Series–parallel circuit', 'Track both the total current and the current in each branch.', 'R2 and R3 are 1 kΩ each in parallel, equivalent to 500 Ω. Add 1 kΩ in series for 1.5 kΩ overall. R1 carries 8 mA and drops 8 V. Each parallel branch gets 4 V and carries 4 mA.', 'Change R2 and compare both branch currents. Use a probe to check the voltage common to the branches.'],
     id: ['Rangkaian seri–paralel', 'Telusuri arus total dan arus setiap cabang.', 'R2 dan R3 masing-masing 1 kΩ tersusun paralel dan setara dengan 500 Ω. Tambahkan 1 kΩ secara seri sehingga resistansi total menjadi 1,5 kΩ. R1 dialiri 8 mA dan memiliki jatuh tegangan 8 V. Setiap cabang paralel mendapat 4 V dan dialiri 4 mA.', 'Ubah R2 lalu bandingkan arus kedua cabang. Gunakan probe untuk mengukur tegangan yang sama pada kedua cabang.'],
     readings: [['R1', '8 V', '8 mA', '64 mW'], ['R2', '4 V', '4 mA', '16 mW'], ['R3', '4 V', '4 mA', '16 mW']]
+  },
+  {
+    slug: 'diode-bias', type: 'diode',
+    en: ['Diode forward and reverse bias', 'Measure the diode drop, then reverse its connections.', 'The 12 V battery drives a silicon diode through 1 kΩ. The DC model drops about 0.7 V across D1 so the resistor carries about 11.3 mA. Reverse bias gives nearly zero current.', 'Put the red probe on D1 anode and COM on cathode. To test reverse bias, swap the two wire connections at D1.'],
+    id: ['Bias maju dan balik dioda', 'Ukur jatuh tegangan dioda, lalu balik sambungannya.', 'Baterai 12 V mengaliri dioda silikon lewat resistor 1 kΩ. Model DC menghasilkan jatuh tegangan sekitar 0,7 V pada D1 dan arus sekitar 11,3 mA. Pada bias balik arus mendekati nol.', 'Pasang probe merah pada anoda D1 dan COM pada katoda. Tukar dua sambungan kabel di D1 untuk mencoba bias balik.'],
+    readings: [['D1', '≈ 0.7 V', '≈ 11.3 mA', '≈ 7.9 mW']]
+  },
+  {
+    slug: 'led-current', type: 'led',
+    en: ['LED with a current-limiting resistor', 'Compare LED current with 1 kΩ and 2 kΩ.', 'The LED drops about 2 V in this model. From a 12 V supply that leaves about 10 V across the series resistor. Doubling that resistor halves the current, and reversing the LED leaves it dark.', 'Measure between the anode and cathode of LED1. Select R1 and change 1 kΩ to 2 kΩ. Compare branch current and the LED brightness.'],
+    id: ['LED dengan resistor pembatas arus', 'Bandingkan arus LED pada 1 kΩ dan 2 kΩ.', 'LED di model ini menjatuhkan sekitar 2 V. Dari suplai 12 V, sekitar 10 V jatuh pada resistor seri. Menggandakan resistansi membagi arus menjadi dua. LED padam ketika dipasang terbalik.', 'Ukur antara anoda dan katoda LED1. Pilih R1 dan ubah 1 kΩ menjadi 2 kΩ. Bandingkan arus cabang dan tingkat nyala LED.'],
+    readings: [['LED1', '≈ 2 V', '≈ 10 mA', '≈ 20 mW']]
+  },
+  {
+    slug: 'npn-switch', type: 'npn',
+    en: ['NPN low-side switch', 'Use base current to switch a load connected to the positive rail.', 'An NPN transistor conducts when the base is driven above the emitter through R2. With S1 closed it saturates and the 1 kΩ load draws about 11.8 mA. Opening S1 removes base drive.', 'Measure from collector to emitter. Open S1 and compare that voltage and the current through R1.'],
+    id: ['Sakelar NPN di sisi ground', 'Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif.', 'Transistor NPN menghantar ketika tegangan basis dinaikkan terhadap emitor lewat R2. Saat S1 tertutup transistor jenuh dan beban 1 kΩ menarik sekitar 11,8 mA. Membuka S1 melepas penggerak basis.', 'Ukur dari kolektor ke emitor. Buka S1 dan bandingkan tegangan itu serta arus pada R1.'],
+    readings: [['Q1', '≈ 0.2 V', '≈ 11.8 mA', '≈ 3 mW']]
+  },
+  {
+    slug: 'pnp-switch', type: 'pnp',
+    en: ['PNP high-side switch', 'Drive the base below the emitter to switch a load connected to ground.', 'With the emitter on the positive rail, S1 and R2 pull the base down. The saturated PNP supplies about 11.8 mA to the 1 kΩ load. Opening S1 removes base drive.', 'Measure from emitter to collector, then swap the leads. Open S1 and compare the current through R1.'],
+    id: ['Sakelar PNP di sisi suplai', 'Turunkan tegangan basis terhadap emitor untuk mengalihkan beban di sisi ground.', 'Dengan emitor pada suplai positif, S1 dan R2 menurunkan tegangan basis. PNP yang jenuh menyuplai sekitar 11,8 mA ke beban 1 kΩ. Membuka S1 melepas penggerak basis.', 'Ukur dari emitor ke kolektor, lalu tukar probe. Buka S1 dan bandingkan arus pada R1.'],
+    readings: [['Q1', '≈ −0.2 V', '≈ −11.8 mA', '≈ 3 mW']]
   }
 ];
 
@@ -58,8 +82,40 @@ export function templateCircuit(slug, language = 'en') {
   const lower = join('bottom-left', 140, 290);
   const earth = join('earth', 380, 290);
   line(`${b}:p`, upper);
-  line(`${b}:n`, lower, earth, `${g}:g`);
-  if (parallel) {
+  line(`${b}:n`, lower);
+  if (lesson.type !== 'pnp') line(lower, earth);
+  line(earth, `${g}:g`);
+  if (lesson.type === 'npn' || lesson.type === 'pnp') {
+    const npn = lesson.type === 'npn';
+    const load = add('resistor', 480, npn ? 105 : 290, npn ? 0 : 180);
+    const driver = add('resistor', 414, 198, 0, 10000);
+    const bias = add('resistor', 428, npn ? 252 : 150, 0, 100000);
+    const sw = add('switch', 263, 198);
+    const transistor = add(lesson.type, 572, 198);
+    const high = join('right-top', 600, 105);
+    const low = join('right-bottom', 600, 290);
+    const driveRail = join('drive-rail', 188, npn ? 105 : 290);
+    const drive = join('drive', 188, 198);
+    const base = join('base', 504, 198);
+    if (npn) {
+      line(upper, driveRail, `${load}:a`); line(`${load}:b`, high, `${transistor}:c`);
+      line(`${transistor}:e`, low, earth);
+      line(earth, `${bias}:a`);
+    } else {
+      const biasRail = join('bias-rail', 380, 105);
+      line(upper, biasRail, high, `${transistor}:e`); line(`${transistor}:c`, low, `${load}:a`);
+      line(`${load}:b`, earth, driveRail, lower);
+      line(biasRail, `${bias}:a`);
+    }
+    line(driveRail, drive, `${sw}:a`); line(`${sw}:b`, `${driver}:a`);
+    line(`${driver}:b`, base, `${transistor}:b`); line(`${bias}:b`, base);
+  } else if (lesson.type === 'led' || lesson.type === 'diode') {
+    const r = add('resistor', 285, 105);
+    const device = add(lesson.type, 498, 105);
+    const right = join('right-top', 595, 105);
+    const bottom = join('right-bottom', 595, 290);
+    line(upper, `${r}:a`); line(`${r}:b`, `${device}:a`); line(`${device}:k`, right, bottom, earth);
+  } else if (parallel) {
     const leftRail = join('middle-top', 430, 105);
     const rightRail = join('right-top', 595, 105);
     const leftReturn = join('middle-bottom', 430, 290);

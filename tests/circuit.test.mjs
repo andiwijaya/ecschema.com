@@ -19,7 +19,7 @@ const expected = {
   'series-parallel': [[8, .008, .064], [4, .004, .016], [4, .004, .016]]
 };
 
-for (const lesson of templates) {
+for (const lesson of templates.filter(item => !item.type)) {
   test(`${lesson.slug} independently matches V, I, P, KCL, KVL and power balance`, () => {
     const circuit = templateCircuit(lesson.slug);
     const result = solve(circuit);
@@ -120,8 +120,8 @@ test('versioned persistence and round trips validate before loading', () => {
   assert.deepEqual(importCircuit(exportCircuit(circuit)), circuit);
   assert.throws(() => importCircuit('{'), /json/);
   const invalid = [
-    ['schema', c => c.version = 3], ['terminal', c => c.wires[0].a = 'missing:a'],
-    ['component', c => c.components[0].type = 'diode'], ['duplicate', c => c.components.push(c.components[0])],
+    ['schema', c => c.version = 4], ['terminal', c => c.wires[0].a = 'missing:a'],
+    ['component', c => c.components[0].type = 'capacitor'], ['duplicate', c => c.components.push(c.components[0])],
     ['resistance', c => c.components.find(i => i.type === 'resistor').ohms = 0],
     ['resistance', c => c.components.find(i => i.type === 'resistor').ohms = 1e7 + 1]
   ];

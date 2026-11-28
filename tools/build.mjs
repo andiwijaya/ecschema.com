@@ -40,7 +40,7 @@ const copy = {
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
     privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
     analyticsText: 'If you allow Analytics, Google Analytics measures page visits. ECSchema uses its reporting to understand which pages are used. Analytics is optional and you can change your choice any time using the Analytics preferences button.',
-    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Read six DC circuit lessons with calculations and interactive schematic examples.'
+    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
     description: 'Rakit, simulasikan, dan ukur rangkaian DC di browser. Mulai dari Hukum Ohm, lalu pelajari rangkaian seri, paralel, dan pembagi tegangan.',
@@ -52,13 +52,15 @@ const copy = {
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
     privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
     analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman. ECSchema memakai laporannya untuk memahami halaman mana yang digunakan. Analytics bersifat opsional dan pilihan Anda bisa diubah kapan saja lewat tombol Preferensi Analytics.',
-    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari enam rangkaian DC dengan penjelasan, perhitungan, dan contoh skema interaktif.'
+    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, dioda, LED, dan transistor melalui contoh interaktif dan pengukuran.'
   }
 };
 
 const symbolPaths = {
   battery: 'M1 13h9m0-8v16m5-13v10m0-5h8', resistor: 'M1 13h4l2-4 3 8 3-8 3 8 3-4h4',
   switch: 'M1 13h6m2-1 8-6m0 7h6', ground: 'M12 3v12m-8 0h16m-12 3h8m-6 3h4',
+  diode: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7', led: 'M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3',
+  npn: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-7-4 1 4-4-1', pnp: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-10-14-1 2 4 1',
   wire: 'M3 7h9v12h9', voltprobe: 'M7 20V7h10m-5-4v8m4 8h6'
 };
 
@@ -147,13 +149,13 @@ function lab(lang, troubleshooting = false) {
   <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ''}>
     ${troubleshooting ? missionBrief(s) : ''}
     <div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
-      ${troubleshooting ? `<div class="tool-group">${missionButton('power', s.disconnect)}${missionButton('feed', s.breakFeed)}${missionButton('switch', s.openSwitch, 'hidden')}</div>` : `<div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>`}
+      ${troubleshooting ? `<div class="tool-group">${missionButton('power', s.disconnect)}${missionButton('feed', s.breakFeed)}${missionButton('switch', s.openSwitch, 'hidden')}${missionButton('isolate', s.isolate, 'hidden')}</div>` : `<div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>`}
       <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop], ['reset', t.reset]])}</div>
     </div>
-    ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p>${eh(s.feedHint)}</p></div>` : ''}
+    ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
-        ${['battery', 'resistor', 'switch', 'ground', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+        ${['battery', 'resistor', 'switch', 'ground', 'diode', 'led', 'npn', 'pnp', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
       </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
@@ -228,14 +230,15 @@ function missionNotebook(s) {
     <form id="mission-diagnosis">
       <p class="dim">${eh(s.chooseEvidence)}</p>
       <label>${eh(s.component)}<select id="mission-part" required></select></label>
-      <label>${eh(s.fault)}<select id="mission-fault" required><option value="">${eh(s.select)}</option>${Object.entries(s.kinds).map(([key, title]) => `<option value="${key}">${eh(title)}</option>`).join('')}</select></label>
+      <label>${eh(s.fault)}<select id="mission-fault" required></select></label>
       <button class="lab-button prominent" type="submit">${eh(s.diagnose)}</button>
     </form>
     <form id="mission-repair" hidden>
       <h3>${eh(s.repair)}</h3>
-      <div id="mission-replacement-controls"><label>${eh(s.replacement)}<select id="mission-replacement" required></select></label>
-      <button class="lab-button prominent" type="submit">${eh(s.replace)}</button></div>
-      <p class="dim">${eh(s.repairReady)}</p>
+      <div id="mission-replacement-controls"><label><span id="mission-replacement-label">${eh(s.replacement)}</span><select id="mission-replacement" required></select></label>
+      <label id="mission-repair-choice" hidden>${eh(s.repairAction)}<select id="mission-repair-action"><option value="">${eh(s.select)}</option><option value="reorient">${eh(s.reorient)}</option><option value="replace">${eh(s.replace)}</option></select></label>
+      <button class="lab-button prominent" type="submit" id="mission-repair-submit">${eh(s.replace)}</button></div>
+      <p class="dim" id="mission-repair-help">${eh(s.repairReady)}</p>
       ${missionButton('verify', s.verify, 'disabled')}
     </form>
     <p id="mission-feedback" role="status"></p>

@@ -11,8 +11,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Troubleshooting missions"><meta property="og:description" content="Use a multimeter to diagnose a fault, then repair and test the circuit."><meta property="og:url" content="https://ecschema.com/en/lab/troubleshooting/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/83524c07543a/base.css"><link rel="stylesheet" href="/lab-assets/83524c07543a/lab.css">
-<script defer src="/lab-assets/83524c07543a/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/628145a10f8e/base.css"><link rel="stylesheet" href="/lab-assets/628145a10f8e/lab.css">
+<script defer src="/lab-assets/628145a10f8e/analytics.js"></script>
 </head>
 <body class="lab-page mission-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -22,7 +22,7 @@
   <div class="lab-intro" id="main-content"><h1>Troubleshooting missions</h1><div class="lab-intro-links"><p>Use a multimeter to diagnose a fault, then repair and test the circuit.</p><a class="lab-link " href="/en/lab/">Open free lab</a></div></div>
   <section class="examples mission-catalog" id="mission-catalog" aria-labelledby="mission-catalog-title">
     <h2 id="mission-catalog-title" tabindex="-1">Choose a mission</h2>
-    <div class="example-grid"><article class="example-card" data-mission-card="series"><h3>Series circuit stopped</h3><p>The circuit current fell to zero with the battery connected.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Series circuit stopped">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="switch"><h3>Switch circuit does not respond</h3><p>Current stays at zero when the switch is commanded closed.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Switch circuit does not respond">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="resistance"><h3>Current lower than expected</h3><p>Current still flows, but the reading is about half the target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Current lower than expected">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="divider"><h3>Voltage divider output at 0 V</h3><p>The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Voltage divider output at 0 V">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article></div>
+    <div class="example-grid"><article class="example-card" data-mission-card="series"><h3>Series circuit stopped</h3><p>The circuit current fell to zero with the battery connected.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Series circuit stopped">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="switch"><h3>Switch circuit does not respond</h3><p>Current stays at zero when the switch is commanded closed.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Switch circuit does not respond">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="resistance"><h3>Current lower than expected</h3><p>Current still flows, but the reading is about half the target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Current lower than expected">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="divider"><h3>Voltage divider output at 0 V</h3><p>The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Voltage divider output at 0 V">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="led"><h3>LED stays dark</h3><p>The LED stays dark with power connected. Check its connections and condition.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · LED stays dark">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article></div>
   </section>
   <section id="workbench" aria-label="Troubleshooting missions" hidden>
     <section class="mission-brief lab-panel" aria-labelledby="mission-title">
@@ -32,10 +32,10 @@
     <p id="mission-hint-text" role="status"></p><p id="mission-storage" role="status" hidden>Progress could not be saved because browser storage is unavailable.</p>
   </section>
     <div class="lab-toolbar" role="group" aria-label="Electronic Virtual Lab">
-      <div class="tool-group"><button class="lab-button" type="button" data-mission-action="power" >Disconnect supply</button><button class="lab-button" type="button" data-mission-action="feed" >Open current path</button><button class="lab-button" type="button" data-mission-action="switch" hidden>Open S1</button></div>
+      <div class="tool-group"><button class="lab-button" type="button" data-mission-action="power" >Disconnect supply</button><button class="lab-button" type="button" data-mission-action="feed" >Open current path</button><button class="lab-button" type="button" data-mission-action="switch" hidden>Open S1</button><button class="lab-button" type="button" data-mission-action="isolate" hidden>Lift LED cathode lead</button></div>
       <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
     </div>
-    <div class="mission-setup"><p id="mission-setup-status" role="status"></p><p>For total current, connect the supply, open the current path, and set the meter to DC current with A/mA. Put the leads on the top-left junction and R1 terminal A.</p></div>
+    <div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">For total current, connect the supply, open the current path, and set the meter to DC current with A/mA. Put the leads on the top-left junction and R1 terminal A.</p></div>
     <div class="lab-layout">
       
       <section class="canvas-panel" aria-labelledby="circuit-name">
@@ -44,7 +44,7 @@
     <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">Multimeter</button></div>
     <section class="meter-panel" id="meter-panel" aria-label="Multimeter" hidden>
       <div class="meter-settings">
-        <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option></select></label>
+        <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option><option value="diode">Diode test</option></select></label>
         <label for="meter-port">Red probe port<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
         <span class="meter-com">Black probe in COM</span>
         <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>Buzzer</button>
@@ -77,14 +77,15 @@
     <form id="mission-diagnosis">
       <p class="dim">Check the readings that support your diagnosis.</p>
       <label>Component<select id="mission-part" required></select></label>
-      <label>Fault type<select id="mission-fault" required><option value="">Select</option><option value="resistor-open">Open resistor</option><option value="resistor-short">Shorted resistor</option><option value="resistor-drift">Resistor value drift</option><option value="switch-open">Switch stuck open</option></select></label>
+      <label>Fault type<select id="mission-fault" required></select></label>
       <button class="lab-button prominent" type="submit">Submit diagnosis</button>
     </form>
     <form id="mission-repair" hidden>
       <h3>Repair</h3>
-      <div id="mission-replacement-controls"><label>Replacement component<select id="mission-replacement" required></select></label>
-      <button class="lab-button prominent" type="submit">Replace component</button></div>
-      <p class="dim">Reconnect the supply and close the current path before verifying. Disconnect one lead if the meter is still connected as an ammeter.</p>
+      <div id="mission-replacement-controls"><label><span id="mission-replacement-label">Replacement component</span><select id="mission-replacement" required></select></label>
+      <label id="mission-repair-choice" hidden>Repair action<select id="mission-repair-action"><option value="">Select</option><option value="reorient">Reverse LED connections</option><option value="replace">Replace component</option></select></label>
+      <button class="lab-button prominent" type="submit" id="mission-repair-submit">Replace component</button></div>
+      <p class="dim" id="mission-repair-help">Reconnect the supply and close the current path before verifying. Disconnect one lead if the meter is still connected as an ammeter.</p>
       <button class="lab-button" type="button" data-mission-action="verify" disabled>Verify repair</button>
     </form>
     <p id="mission-feedback" role="status"></p>
@@ -92,7 +93,7 @@
         <section><div class="status-heading"><h2>Simulation</h2><span id="simulation-state" class="status-badge" role="status">Ready</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
       </aside>
     </div>
-    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Voltage is measured from A to B or + to −. Negative battery power means it supplies power.</p>
+    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Meter voltage is red minus COM. Negative battery power means it supplies power.</p>
     <section class="mission-review lab-panel" id="mission-review" aria-labelledby="mission-review-heading" hidden>
     <h2 id="mission-review-heading" tabindex="-1">Mission result</h2><p id="mission-review-diagnosis"></p>
     <table><thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="mission-review-values"></tbody></table>
@@ -102,6 +103,6 @@
 </main>
 
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/83524c07543a/lab.mjs"></script>
+<script type="module" src="/lab-assets/628145a10f8e/lab.mjs"></script>
 </body>
 </html>
