@@ -1,6 +1,6 @@
 # Checklist ECSchema V2 Multimeter Digital
 
-**Status implementasi · 28 November 2026 WIB**
+**Rilis produksi terverifikasi · 28 November 2026 WIB**
 
 [PRD Multimeter Digital V2](PRD_V2_MULTIMETER.md) · [Checklist rilis V1](CHECKLIST.md)
 
@@ -59,10 +59,10 @@ Centang tiap butir setelah implementasi dan verifikasi terkait selesai. Catat bu
 
 ## 7. Preview dan rilis
 
-- [ ] Rilis ke preview Cloudflare dan ulangi pengukuran utama, alur HP, serta kompatibilitas data.
-- [ ] Selesaikan temuan kritis atau tinggi sebelum mempromosikan versi ke produksi.
-- [ ] Setelah rilis V2 diotorisasi, deploy lewat GitHub dan Cloudflare Pages. Verifikasi commit aktif dan keempat mode di domain produksi.
-- [ ] Catat hasil akhir dan keterbatasan verifikasi.
+- [x] Rilis ke preview Cloudflare dan ulangi pengukuran utama, alur HP, serta kompatibilitas data.
+- [x] Selesaikan temuan kritis atau tinggi sebelum mempromosikan versi ke produksi.
+- [x] Deploy lewat GitHub dan Cloudflare Pages. Verifikasi commit aktif dan keempat mode di domain produksi.
+- [x] Catat hasil akhir dan keterbatasan verifikasi.
 
 ## Bukti
 
@@ -72,3 +72,5 @@ Centang tiap butir setelah implementasi dan verifikasi terkait selesai. Catat bu
 - Browser internal memverifikasi tegangan ±12 V, arus seri ±12 mA dan 0 A setelah sakelar dibuka, resistansi paralel 500 Ω, serta kontinuitas 0 Ω dan `OL` pada sakelar. Uji juga memverifikasi pesan port keliru, korslet tanpa angka arus, status putus suplai, dan mulai serta berhentinya Web Audio berdasarkan status rangkaian.
 - Fixture 62 komponen di browser desktop 1265 × 720 menggunakan 60 resistor seri 1 kΩ dan 2 kΩ berselang-seling, sebuah baterai, dan ground. Mode resistansi dengan baterai terpisah membaca 90 kΩ dengan waktu 2,3 ms, 2,4 ms, dan 1,9 ms. Mode arus dengan baterai terhubung melalui DMM membaca 133,33 µA dengan waktu 1,5 ms, 1,8 ms, dan 1,1 ms.
 - QA penyimpanan memakai simpan lokal dan putaran JSON melalui teks. QA HP memakai viewport 375 × 844 pada browser internal. HP fisik, audio dari pengeras suara fisik, serta dialog unggah dan unduh sistem operasi berada di luar verifikasi ini.
+- Perbaikan hasil QA memindahkan pembacaan DMM tepat di atas kanvas pada HP. Uji ulang menunjukkan 12 V tetap terlihat setelah dua probe dipasang, editor kabel V1 kembali membaca 12 mA setelah disambung ulang, dan tampilan tanpa overflow horizontal pada lebar konten 345 px dan 375 px.
+- Aplikasi produksi `d1f24a9` melayani aset `3a7cd96a8fbc`. Di `https://ecschema.com/id/lab/`, browser internal memverifikasi 12 V, arus seri 12 mA, resistansi paralel 500 Ω, serta 0 Ω dan `OL` pada latihan kontinuitas. Console tidak mencatat error saat pengujian tersebut.
