@@ -133,12 +133,13 @@ function lab(lang) {
   const t = strings[lang];
   const c = copy[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
+  const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: labPath, title: t.app, description: c.description, bodyClass: 'lab-page', module: 'lab.mjs', current: 'lab', content: `
 <main class="lab-main" id="lab">
   <div class="lab-intro" id="main-content"><h1>${eh(t.app)}</h1><p>${eh(t.heading)}</p></div>
   <section id="workbench" aria-label="${eh(t.app)}">
     <div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
-      <div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save], ['undo', t.undo], ['redo', t.redo]])}</div>
+      <div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>
       <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop], ['reset', t.reset]])}</div>
     </div>
     <div class="lab-layout">

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { performance } from 'node:perf_hooks';
 import { emptyCircuit, importCircuit, exportCircuit, copy, part, wire, saveCircuit, readSaved, deleteSaved, erase, validateCircuit } from '../lab-assets/model.mjs';
-import { solve } from '../lab-assets/solver.mjs';
+import { solve, solveLinearSystem } from '../lab-assets/solver.mjs';
 import { templates, templateCircuit } from '../lab-assets/templates.mjs';
 
 function near(actual, expected) {
@@ -162,4 +162,9 @@ test('solver handles more than 50 components and the full resistance range', t =
   near(result.parts.get('R2').voltage, expectedCurrent * 1e7);
   near(result.parts.get('R1').current * 1e9, expectedCurrent * 1e9);
   assert.deepEqual(result.warnings, []);
+});
+
+test('the linear solver returns an explicit failure on a singular matrix', () => {
+  const dependent = [[1, 1, 2], [2, 2, 4]].map(row => new Float64Array(row));
+  assert.equal(solveLinearSystem(dependent), null);
 });

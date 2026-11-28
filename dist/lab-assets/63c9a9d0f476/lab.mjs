@@ -428,7 +428,8 @@ function renderSaved() {
   try {
     const saved = readSaved(localStorage);
     if (!saved.length) { target.replaceChildren(element('p', t.noSaved)); return; }
-    target.replaceChildren(...saved.map(item => {
+    const list = element('ul');
+    list.append(...saved.map(item => {
       const row = element('li');
       const name = element('strong', item.name);
       const actions = element('div', undefined, { className: 'detail-actions' });
@@ -439,6 +440,7 @@ function renderSaved() {
       row.append(name, actions);
       return row;
     }));
+    target.replaceChildren(list);
   } catch { target.replaceChildren(element('p', t.storageError)); }
 }
 

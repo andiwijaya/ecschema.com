@@ -29,7 +29,8 @@ export function layout(circuit) {
   for (const c of circuit.components) {
     for (const [pin, [x, y]] of Object.entries(pinOffsets[c.type])) {
       const [dx, dy] = offsets(x, y, c.rotation);
-      points.set(endpoint(c.id, pin), { x: c.x + dx, y: c.y + dy, owner: c, pin });
+      const direction = { x: Math.sign(dx), y: Math.sign(dy) };
+      points.set(endpoint(c.id, pin), { x: c.x + dx, y: c.y + dy, direction, owner: c, pin });
     }
   }
   for (const j of circuit.junctions) points.set(junctionKey(j.id), { ...j, junction: j });
@@ -49,12 +50,57 @@ export function circuitBounds(circuit) {
 }
 
 const perpendicular = (a, b) => Math.abs(a.x - b.x) > Math.abs(a.y - b.y);
-export function route(a, b) {
+const aligned = (a, b) => a.x === b.x || a.y === b.y;
+const samePoint = (a, b) => a.x === b.x && a.y === b.y;
+const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
+function orthogonal(a, b) {
   if (a.x === b.x || a.y === b.y) return [a, b];
   const middle = perpendicular(a, b) ? (a.x + b.x) / 2 : (a.y + b.y) / 2;
   return perpendicular(a, b)
     ? [a, { x: middle, y: a.y }, { x: middle, y: b.y }, b]
     : [a, { x: a.x, y: middle }, { x: b.x, y: middle }, b];
+}
+
+const faces = (a, b, direction = a.direction) => !direction || (b.x - a.x) * direction.x + (b.y - a.y) * direction.y >= 0;
+
+function compress(line) {
+  const result = [];
+  for (const point of line) {
+    const previous = result.at(-1);
+    if (previous && samePoint(previous, point)) continue;
+    const first = result.at(-2);
+    if (first && aligned(first, previous) && aligned(previous, point) && distance(first, previous) + distance(previous, point) === distance(first, point) && aligned(first, point)) result.pop();
+    result.push(point);
+  }
+  return result;
+}
+
+export function route(a, b) {
+  if (!a.direction && !b.direction) return orthogonal(a, b);
+  if (aligned(a, b) && faces(a, b) && faces(b, a)) return [a, b];
+  const extension = Math.min(16, Math.max(7, distance(a, b) / 4));
+  const stub = point => point.direction ? { x: point.x + point.direction.x * extension, y: point.y + point.direction.y * extension } : point;
+  const start = stub(a), end = stub(b);
+  const lanesX = [Math.min(start.x, end.x) - 31, Math.max(start.x, end.x) + 31];
+  const lanesY = [Math.min(start.y, end.y) - 31, Math.max(start.y, end.y) + 31];
+  const candidates = [
+    orthogonal(start, end),
+    [start, { x: start.x, y: end.y }, end],
+    [start, { x: end.x, y: start.y }, end],
+    ...lanesX.map(x => [start, { x, y: start.y }, { x, y: end.y }, end]),
+    ...lanesY.map(y => [start, { x: start.x, y }, { x: end.x, y }, end])
+  ];
+  let shortest;
+  let minimum = Infinity;
+  for (const candidate of candidates) {
+    const line = compress(candidate);
+    if (line.length > 1 && (!faces(start, line[1], a.direction) || !faces(end, line.at(-2), b.direction))) continue;
+    const complete = compress([a, ...line, b]);
+    const cost = complete.slice(1).reduce((sum, point, i) => sum + distance(complete[i], point) + 6, 0);
+    if (cost < minimum) { shortest = complete; minimum = cost; }
+  }
+  return shortest ?? [a, ...orthogonal(start, end), b];
 }
 
 export function closestPoint(line, point) {
@@ -96,7 +142,7 @@ function currentArrow(line, current) {
 function drawSymbol(c) {
   const group = svg('g', { transform: `rotate(${c.rotation})` });
   if (c.type === 'battery') {
-    group.append(path('M -48 0 H -8 M 8 0 H 48 M -8 -18 V 18 M 8 -11 V 11'), path('M -32 -15 H -22 M -27 -20 V -10 M 22 -15 H 32', 'polarity-marks'));
+    group.append(path('M -48 0 H -8 M 8 0 H 48 M -8 -18 V 18 M 8 -11 V 11'));
   } else if (c.type === 'resistor') {
     group.append(path('M -48 0 H -30 L -24 -9 L -14 9 L -4 -9 L 6 9 L 16 -9 L 26 9 L 32 0 H 48'));
   } else if (c.type === 'switch') {
@@ -145,6 +191,10 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const selected = state.selection?.kind === 'component' && state.selection.id === c.id;
     const group = button('g', { transform: `translate(${c.x} ${c.y})`, 'data-component': c.id, class: `part${selected ? ' selected' : ''}` }, `${c.id} · ${t[c.type]}`);
     group.append(svg('rect', { x: -43, y: -28, width: 86, height: 56, rx: 10, class: 'part-target', transform: `rotate(${c.rotation})` }), drawSymbol(c));
+    if (c.type === 'battery') for (const [position, sign] of [[-26, '+'], [26, '−']]) {
+      const [x, y] = offsets(position, -16, c.rotation);
+      group.append(svg('text', { x, y, class: 'polarity-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, sign));
+    }
     const side = c.rotation % 180 !== 0;
     const label = side ? { x: c.type === 'battery' ? -28 : 22, y: -5, 'text-anchor': c.type === 'battery' ? 'end' : 'start' } : { x: 0, y: c.type === 'ground' ? 27 : -19, 'text-anchor': 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));

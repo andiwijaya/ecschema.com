@@ -52,3 +52,12 @@ test('moving or rotating a symbol changes its geometry while terminal IDs stay s
   const line = route({ x: 0, y: 0 }, { x: 80, y: 40 });
   assert.deepEqual(closestPoint(line, { x: 42, y: 30 }), { x: 40, y: 30 });
 });
+
+test('a wire leaves a terminal outward even when its destination is behind the symbol', () => {
+  const a = { x: 40, y: 50, direction: { x: -1, y: 0 } };
+  const b = { x: 180, y: 50, direction: { x: -1, y: 0 } };
+  const line = route(a, b);
+  assert.ok(line[1].x < a.x);
+  assert.ok(line.at(-2).x < b.x);
+  assert.ok(line.slice(1).every((point, i) => point.x === line[i].x || point.y === line[i].y));
+});

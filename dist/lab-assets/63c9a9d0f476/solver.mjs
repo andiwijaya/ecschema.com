@@ -15,7 +15,7 @@ class NodeSets {
 const sourceVoltage = 12;
 const groundKey = '#0';
 
-function linearSolve(matrix) {
+export function solveLinearSystem(matrix) {
   const size = matrix.length;
   const scale = matrix.map(row => Math.max(...row.subarray(0, size).map(Math.abs)));
   for (let column = 0; column < size; column++) {
@@ -93,7 +93,7 @@ function solveIsland(nodes, resistors, sources, reference) {
     add(a, s, 1); add(b, s, -1); add(s, a, 1); add(s, b, -1);
     matrix[s][size] = sourceVoltage;
   }
-  const solution = linearSolve(matrix);
+  const solution = solveLinearSystem(matrix);
   if (!solution) return null;
   return {
     volts: new Map(nodes.map(node => [node, node === reference ? 0 : solution[index.get(node)]])),
