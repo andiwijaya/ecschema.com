@@ -232,7 +232,7 @@ function renderRelayMonitor() {
   if (!chosen) return;
   const result = state.result?.parts.get(chosen.id);
   meterText('relay-title', `${chosen.id} · ${t.relay}`);
-  meterText('relay-current', quantity(result?.current, 'A'));
+  meterText('relay-current', Number.isFinite(result?.current) ? `${eventFormat.format(result.current * 1000)} mA` : '—');
   const contact = $('#relay-position');
   contact.dataset.position = result?.current === null ? '' : result?.position ?? '';
   meterText('relay-position', contact.dataset.position ? `COM–${contact.dataset.position.toUpperCase()}` : '—');

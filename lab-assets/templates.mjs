@@ -137,7 +137,7 @@ export function templateCircuit(slug, language = 'en') {
     circuit.components.find(item => item.id === switchId).closed = false;
     const pullDown = add('resistor', 274, 350, 90, 10000);
     const fet = add('mosfet', 374, 288);
-    const gate = join('gate', 274, 288), drain = join('drain', 400, 222);
+    const gate = join('gate', 274, 288), drain = join('drain', 400, 216);
     const source = join('source', 400, 419), bias = join('gate-return', 274, 419);
     const gateRail = join('gate-supply', 133, 85);
     line(`${battery}:p`, high, gateRail, join('gate-switch-in', 133, 151), `${switchId}:a`);
@@ -148,17 +148,17 @@ export function templateCircuit(slug, language = 'en') {
     if (lesson.type === 'relay') {
       const coil = add('relay', 515, 158);
       const diode = add('diode', 348, 154, 270);
-      const coilHigh = join('coil-high', 465, 85), diodeHigh = join('flyback-high', 348, 85);
-      const coilLow = join('coil-low', 465, 222), diodeLow = join('flyback-low', 348, 222);
-      line(gateRail, diodeHigh, coilHigh, `${coil}:a`); line(diodeHigh, `${diode}:k`);
-      line(`${coil}:b`, coilLow, drain, diodeLow, `${diode}:a`);
+      const diodeHigh = join('flyback-high', 348, 85);
+      const diodeLow = join('flyback-low', 348, 216);
+      line(gateRail, diodeHigh, `${coil}:a`); line(diodeHigh, `${diode}:k`);
+      line(`${coil}:b`, drain, diodeLow, `${diode}:a`);
       const loadBattery = add('battery', 725, 250, 90);
-      const load = add('resistor', 543, 291, 90);
-      const led = add('led', 543, 411, 90);
-      line(`${loadBattery}:p`, join('load-high', 725, 85), join('load-feed', 569, 85), `${coil}:com`);
+      const load = add('resistor', 543, 309, 90);
+      const led = add('led', 543, 435, 90);
+      line(`${loadBattery}:p`, join('load-high', 725, 85), `${coil}:com`);
       line(`${coil}:no`, `${load}:a`);
       line(`${load}:b`, `${led}:a`);
-      line(`${led}:k`, join('load-return', 543, 478), join('load-low', 725, 478), `${loadBattery}:n`);
+      line(`${led}:k`, join('load-return', 543, 523), join('load-low', 725, 523), `${loadBattery}:n`);
       circuit.scope = { ...emptyScope(), ch1: gate, ch2: drain, reference: source, level: 6, edge: 'falling', timeDiv: .05, ch1Div: 5, ch2Div: 5 };
     } else {
       const load = add('resistor', 470, 85);

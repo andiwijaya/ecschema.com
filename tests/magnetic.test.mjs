@@ -213,3 +213,13 @@ test('v6 relay settings persist, validate and reopen fresh while version 5 scope
   erase(loaded, 'component', 'K1');
   assert.ok(loaded.wires.every(w => [w.a, w.b].every(key => !key.startsWith('K1:'))));
 });
+
+test('the driver keeps the relay ends clear of adjacent pin targets', () => {
+  const points = layout(templateCircuit('relay-driver'));
+  for (const [key, terminal] of points) {
+    if (!key.startsWith('K1:')) continue;
+    for (const [other, point] of points) if (other !== key) {
+      assert.ok(Math.hypot(point.x - terminal.x, point.y - terminal.y) >= 38, `${key} too close to ${other}`);
+    }
+  }
+});

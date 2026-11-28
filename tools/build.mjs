@@ -71,7 +71,7 @@ const symbolPaths = {
 };
 
 const labButton = (action, label, css = '') => `<button class="lab-button ${css}" data-action="${action}" type="button">${eh(label)}</button>`;
-const toolButton = (action, label, icon) => `<button class="${icon ? 'tool' : 'lab-button'}" data-tool="${action}" aria-pressed="false" type="button">${icon ? `<svg viewBox="0 0 24 25" aria-hidden="true"><path d="${symbolPaths[icon]}"/></svg>` : ''}<span>${eh(label)}</span></button>`;
+const toolButton = (action, label, icon, accessibleLabel = null) => `<button class="${icon ? 'tool' : 'lab-button'}" data-tool="${action}" aria-pressed="false"${accessibleLabel ? ` aria-label="${eh(accessibleLabel)}"` : ''} type="button">${icon ? `<svg viewBox="0 0 24 25" aria-hidden="true"><path d="${symbolPaths[icon]}"/></svg>` : ''}<span>${eh(label)}</span></button>`;
 const callToAction = (href, label, css = '') => `<a class="lab-link ${css}" href="${eh(href)}">${eh(label)}</a>`;
 const shareButton = (url, label, title) => `<button class="lab-button" type="button" data-share="${eh(url)}" data-title="${eh(title)}">${eh(label)}</button>`;
 const dialogClose = label => `<form method="dialog"><button class="lab-button dialog-close">${eh(label)}</button></form>`;
@@ -246,7 +246,7 @@ function scopeTools(lang) {
     <div id="scope-probes" class="scope-probes" hidden>${scopeLeads.map(key => {
       const label = key === 'reference' ? t.reference : key.toUpperCase();
       return `<div class="scope-lead ${key}"><strong>${eh(label)}</strong><span id="scope-pin-${key}"></span>
-        ${toolButton(`scope-${key}`, `${t.attach} ${label}`)}
+        ${toolButton(`scope-${key}`, `${t.attach} ${key === 'reference' ? 'REF' : label}`, null, key === 'reference' ? `${t.attach} ${label}` : null)}
         <button class="lab-button scope-detach" data-action="scope-remove-${key}" type="button" aria-label="${eh(`${t.detach} ${label}`)}">×</button></div>`;
     }).join('')}</div></div>`;
 }
