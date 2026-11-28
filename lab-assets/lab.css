@@ -101,6 +101,15 @@
 }
 
 .scope-tools { background:#173538; border-bottom:1px solid #315555; padding:7px 11px; }
+.symbol-path.relay-link { stroke:#95bdb6; stroke-dasharray:5 4; stroke-width:1.8; }
+.part[data-relay-state=no] .relay-arm { stroke:#ffc581; }
+.relay-monitor { color:#e1f4eb; background:#173538; padding:10px 12px; border-bottom:1px solid #315555; }
+.relay-monitor h3 { font-size:.92rem; margin:0 0 6px; }
+.relay-monitor dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px 9px; margin:0; }
+.relay-monitor dt { font-size:.74rem; color:#c2ddd5; }
+.relay-monitor dd { margin:0; font:600 .85rem var(--lab-mono); }
+.featured-example { border-color:#589587; background:#f1faf5; }
+#gate-controls { margin-top:5px; }
 .scope-probes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
 .scope-lead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; padding:6px; background:#213d42; border-radius:8px; min-width:0; }
 .scope-lead strong,.scope-lead span { grid-column:1/-1; font-size:.78rem; }
@@ -139,19 +148,21 @@
 .scope-channel p { margin:4px 0 0; }
 .scope-channel p:empty { display:none; }
 .scope-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:10px 0 7px; }
-.scope-settings label,.generator-form label { display:grid; gap:3px; min-width:0; font-size:.78rem; }
-.scope-settings :is(input,select),.generator-form :is(input,select) { min-width:0; width:100%; padding:5px 7px; border-radius:6px; min-height:36px; }
+.scope-settings label,.generator-form label,.magnetic-form label { display:grid; gap:3px; min-width:0; font-size:.78rem; }
+.scope-settings :is(input,select),:is(.generator-form,.magnetic-form) :is(input,select) { min-width:0; width:100%; padding:5px 7px; border-radius:6px; min-height:36px; }
 .scope-settings :is(input,select) { border:1px solid #567479; background:#213f44; color:#f3fcfa; }
 .scope-cursors { margin:5px 0 0; padding:0; border:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:center; gap:6px 12px; font-size:.78rem; }
 .scope-cursors label { display:grid; grid-template-columns:auto minmax(0,1fr); gap:5px; align-items:center; }
 .scope-cursors input { width:100%; accent-color:#b8eed3; }
 .scope-cursors output { font:600 .84rem var(--lab-mono); white-space:nowrap; }
-.generator-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:6px 0; }
+:is(.generator-form,.magnetic-form) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:6px 0; }
 .generator-form label:first-child { grid-column:1/-1; }
-.generator-form :is(input,select) { border:1px solid #a1bbb7; background:white; color:#112b2b; }
-.generator-form button { align-self:end; }
+:is(.generator-form,.magnetic-form) :is(input,select) { border:1px solid #a1bbb7; background:white; color:#112b2b; }
+:is(.generator-form,.magnetic-form) button { align-self:end; }
 .generator-wave { stroke:#ffcf76; }
 @media(max-width:670px) {
+  .relay-monitor dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tool[data-tool=mosfet] span { min-width:0; overflow-wrap:anywhere; }
   .scope-tools { padding:6px 7px; }
   .scope-lead .lab-button { min-height:34px; }
   .scope-lead .scope-detach { min-width:23px; }

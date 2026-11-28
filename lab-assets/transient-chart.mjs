@@ -1,11 +1,13 @@
 import { svg } from './schematic.mjs';
+import { magneticTypes } from './magnetic.mjs';
+import { magneticStrings, transientStrings } from './strings.mjs';
 
 const axes = {
   voltage: { scale: 1, unit: 'V', minimumPeak: 12 },
   current: { scale: 1000, unit: 'mA', minimumPeak: 12 }
 };
 
-function plot(element, samples, id, key, format) {
+function plot(element, samples, id, key, format, window) {
   const width = element.clientWidth;
   if (!width) return;
   const { scale, minimumPeak } = axes[key];
@@ -15,7 +17,7 @@ function plot(element, samples, id, key, format) {
   if (low < 0) low = -Math.max(minimumPeak, Math.ceil(-low));
   high = Math.ceil(high);
   const start = Math.floor(points[0]?.time ?? 0);
-  const end = Math.max(start + 5, Math.ceil((points.at(-1)?.time ?? start) / 5) * 5);
+  const end = Math.max(start + window, Math.ceil((points.at(-1)?.time ?? start) / window) * window);
   const left = 45, right = Math.max(left + 45, width - 14), top = 9, bottom = 99;
   const x = time => left + (time - start) * (right - left) / (end - start);
   const y = value => bottom - (value - low) * (bottom - top) / (high - low);
@@ -60,37 +62,43 @@ export function transientChart(panel, language) {
   const eventOutput = query('#transient-event');
   const graphs = Object.keys(axes).map(key => [key, query(`#transient-${key}`), query(`#transient-${key}-value`)]);
   const magnitude = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
+  const tr = transientStrings[language], mg = magneticStrings[language];
   let last = null, ids = '';
 
   function chart() {
     if (!last || panel.hidden) return;
-    const { run, result } = last;
+    const { run, result, components } = last;
     const part = result?.parts.get(picker.value);
+    const magnetic = magneticTypes.includes(components.find(item => item.id === picker.value)?.type);
+    const text = magnetic ? mg : tr;
+    query('#transient-heading').textContent = text.heading;
     for (const [key, graph, value] of graphs) {
       const { scale, unit } = axes[key];
       const amount = part?.[key];
       value.textContent = Number.isFinite(amount) ? `${magnitude.format(amount * scale)} ${unit}` : '—';
-      plot(graph, run.samples, picker.value, key, magnitude);
+      query(`#transient-${key}-caption`).textContent = text[key];
+      plot(graph, run.samples, picker.value, key, magnitude, magnetic ? 1 : 5);
     }
     const marker = run.samples.findLast(sample => sample.marker);
-    const text = marker ? `${magnitude.format(marker.time / 1000)} s · ${marker.marker}` : '';
-    if (eventOutput.textContent !== text) eventOutput.textContent = text;
+    const description = marker ? `${magnitude.format(marker.time / 1000)} s · ${marker.marker}` : '';
+    if (eventOutput.textContent !== description) eventOutput.textContent = description;
   }
 
   picker.addEventListener('change', chart);
   new ResizeObserver(chart).observe(graphs[0][1]);
   return (circuit, run, result) => {
-    const capacitors = circuit.components.filter(item => item.type === 'capacitor').map(item => item.id);
-    panel.hidden = !capacitors.length;
+    const components = circuit.components.filter(item => item.type === 'capacitor' || magneticTypes.includes(item.type));
+    panel.hidden = !components.length;
     if (panel.hidden) { last = null; return; }
-    const signature = capacitors.join('|');
+    const signature = components.map(item => item.id).join('|');
     if (ids !== signature) {
       const current = picker.value;
-      picker.replaceChildren(...capacitors.map(id => new Option(id, id, false, id === current)));
+      picker.replaceChildren(...components.map(({ id }) => new Option(id, id, false, id === current)));
       ids = signature;
     }
-    choices.hidden = capacitors.length < 2;
-    last = { run, result };
+    choices.hidden = components.length < 2;
+    query('#transient-component-label').textContent = components.some(item => magneticTypes.includes(item.type)) ? mg.component : tr.component;
+    last = { run, result, components };
     chart();
   };
 }

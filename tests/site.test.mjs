@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 42);
+  assert.equal(pages.length, 48);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +25,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 38);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 44);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -97,6 +97,18 @@ test('the free lab offers all three generator examples and keyboard-operable sco
     }
     assert.match(html, /aria-expanded="false" aria-controls="scope-panel scope-probes"/);
     assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="scope-panel"'));
+  }
+});
+
+test('V7 features the relay driver, all three examples and the magnetic controls in both languages', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    for (const tool of ['inductor', 'mosfet', 'relay']) assert.ok(html.includes(`data-tool="${tool}"`));
+    for (const slug of ['rl-step-response', 'mosfet-led-switch', 'relay-driver']) assert.ok(html.includes(`data-example="${slug}"`));
+    assert.match(html, /featured-example" data-example-card="relay-driver"/);
+    assert.ok(html.includes('data-action="gate-on"') && html.includes('data-action="gate-off"'));
+    assert.ok(html.includes('id="relay-position" aria-live="polite"'));
+    assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="relay-monitor"'));
   }
 });
 

@@ -1,9 +1,10 @@
 import { endpoint } from './model.mjs';
+import { mosfet } from './magnetic.mjs';
 
-export const semiconductorTypes = ['diode', 'led', 'npn', 'pnp'];
+export const semiconductorTypes = ['diode', 'led', 'npn', 'pnp', 'mosfet'];
 export const diodeTest = { amps: 0.001, maxVolts: 3 };
 export const forwardDrop = { diode: 0.7, led: 2 };
-export const limits = { diode: 1, led: 0.03, npn: 0.2, pnp: 0.2 };
+export const limits = { diode: 1, led: 0.03, npn: 0.2, pnp: 0.2, mosfet: mosfet.currentLimit };
 const leakage = 1e-12;
 const forwardTransport = 100 / 101;
 const reverseTransport = 0.5;
@@ -18,6 +19,7 @@ export function junctionModel(component) {
   });
   const { type } = component;
   if (type === 'diode' || type === 'led') return [junction('a', 'k', forwardDrop[type], 20, [['a', 'k', 1]])];
+  if (type === 'mosfet') return [junction('s', 'd', forwardDrop.diode, 20, [['s', 'd', 1]])];
 
   const branches = (terminal, other, transport) => {
     const forward = [['b', terminal, 1 - transport], [other, terminal, transport]];

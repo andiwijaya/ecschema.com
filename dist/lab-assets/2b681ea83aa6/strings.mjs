@@ -1,11 +1,11 @@
 export const strings = {
   en: {
-    app: 'Electronic Virtual Lab', circuits: 'Circuit examples', heading: 'Build and measure DC circuits', article: 'Read the article', share: 'Share',
+    app: 'Electronic Virtual Lab', circuits: 'Circuit examples', heading: 'Build, simulate, and measure circuits', article: 'Read the article', share: 'Share',
     new: 'Build from scratch', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', start: 'Start', stop: 'Stop', reset: 'Reset readings',
     parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
     diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
-    generator: 'Signal generator',
+    generator: 'Signal generator', inductor: 'Inductor', mosfet: 'N-channel MOSFET', relay: 'Relay',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -21,12 +21,14 @@ export const strings = {
     redundant: '{id} shares a voltage constraint. Currents through the affected batteries are indeterminate.', singular: 'The solver could not determine values for part of this circuit.',
     nonconvergent: 'The semiconductor circuit has no stable solution in this model. Check the wiring and drive resistors.', overcurrent: '{id} exceeds the current range of this model. Add a series resistor or increase its value.',
     'capacitor-conflict': 'The connection would force an instant voltage change at {id}. Open the path or add a resistor in series.',
+    'inductor-open': '{id} still carries current. Restore a return path for the coil, such as a flyback diode across it.',
+    'gate-floating': 'Connect the gate of {id} to a defined voltage relative to its source.',
     simulationError: 'The circuit could not be evaluated. Check the model and connections.', invalidResistance: 'Enter a resistance between 1 Ω and 10 MΩ.',
     pan: 'Pan', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit circuit', showCurrent: 'Show branch current', junction: 'Junction', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–5).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–6).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -34,12 +36,12 @@ export const strings = {
     choiceSave: 'Save changes', titleExamples: 'Practice with circuit examples', pick: 'Load example', lab: 'Virtual Lab', home: 'Home'
   },
   id: {
-    app: 'Lab Virtual Elektronika', circuits: 'Contoh rangkaian', heading: 'Rakit dan ukur rangkaian DC', article: 'Baca artikel', share: 'Bagikan',
+    app: 'Lab Virtual Elektronika', circuits: 'Contoh rangkaian', heading: 'Rakit, simulasikan, dan ukur rangkaian', article: 'Baca artikel', share: 'Bagikan',
     new: 'Rakit dari nol', open: 'Buka', save: 'Simpan', undo: 'Urungkan', redo: 'Ulangi', start: 'Jalankan', stop: 'Hentikan', reset: 'Reset pembacaan',
     parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
     diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
-    generator: 'Generator sinyal',
+    generator: 'Generator sinyal', inductor: 'Induktor', mosfet: 'MOSFET kanal-N', relay: 'Relai',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -55,12 +57,14 @@ export const strings = {
     redundant: '{id} berbagi batasan tegangan. Arus tiap baterai yang terlibat tak dapat ditentukan.', singular: 'Solver tidak dapat menentukan nilai pada sebagian rangkaian ini.',
     nonconvergent: 'Model semikonduktor belum menemukan solusi yang stabil. Periksa kabel dan resistor penggerak.', overcurrent: 'Arus pada {id} melebihi rentang model. Tambahkan resistor seri atau naikkan nilainya.',
     'capacitor-conflict': 'Sambungan akan memaksa tegangan {id} berubah seketika. Buka jalurnya atau tambahkan resistor seri.',
+    'inductor-open': 'Arus masih mengalir pada {id}. Pulihkan lintasan arus kumparan, misalnya dengan memasang dioda flyback.',
+    'gate-floating': 'Hubungkan gate {id} ke tegangan yang terdefinisi terhadap Source.',
     simulationError: 'Rangkaian tidak dapat dihitung. Periksa model dan sambungannya.', invalidResistance: 'Masukkan resistansi antara 1 Ω dan 10 MΩ.',
     pan: 'Geser kanvas', zoomIn: 'Perbesar', zoomOut: 'Perkecil', fit: 'Paskan rangkaian', showCurrent: 'Tampilkan arus cabang', junction: 'Titik sambung', pin: 'Terminal',
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–5).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–6).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
@@ -91,7 +95,9 @@ export const meterStrings = {
       short: 'Short circuit. Disconnect a probe from the source.', conflict: 'Conflicting ideal voltage sources.',
       powered: 'Disconnect the power supply before measuring.', open: 'Open path.', openContinuity: 'No continuity · open path.',
       openDiode: 'No conduction within the diode test range in this direction.', nonlinear: 'Use Diode test for a junction, or isolate the resistor you want to measure.', overcurrent: 'The semiconductor current is outside the model range.',
-      charged: 'The capacitor still holds voltage. Discharge it first.', reactive: 'Isolate the part from the capacitor for this measurement.',
+      charged: 'The capacitor still holds voltage. Discharge it first.', reactive: 'Isolate the part from capacitors and inductors for this measurement.',
+      'inductor-open': 'Restore a return path for the coil current.', 'energized-inductor': 'Wait for the coil current to fall to zero.',
+      singular: 'Reading cannot be determined.', nonconvergent: 'The circuit model has no stable solution.',
       'capacitor-conflict': 'This connection would change capacitor voltage instantly. Open the path or add a resistor in series.',
       connected: 'Continuity detected.', disconnected: 'No continuity.'
     }
@@ -117,7 +123,9 @@ export const meterStrings = {
       short: 'Terjadi korslet. Lepas salah satu probe dari sumber.', conflict: 'Ada konflik antarsumber tegangan ideal.',
       powered: 'Putuskan suplai daya sebelum mengukur.', open: 'Jalur terbuka.', openContinuity: 'Tidak tersambung · jalur terbuka.',
       openDiode: 'Tidak menghantar dalam rentang uji dioda pada arah ini.', nonlinear: 'Pakai Uji Dioda untuk sambungan semikonduktor, atau isolasi resistor yang ingin diukur.', overcurrent: 'Arus semikonduktor di luar rentang model.',
-      charged: 'Kapasitor masih bertegangan. Kosongkan dulu.', reactive: 'Pisahkan komponen dari kapasitor untuk pengukuran ini.',
+      charged: 'Kapasitor masih bertegangan. Kosongkan dulu.', reactive: 'Pisahkan komponen dari kapasitor dan induktor untuk pengukuran ini.',
+      'inductor-open': 'Pulihkan lintasan arus untuk kumparan.', 'energized-inductor': 'Tunggu hingga arus kumparan turun ke nol.',
+      singular: 'Pembacaan tak dapat ditentukan.', nonconvergent: 'Model rangkaian belum menemukan solusi stabil.',
       'capacitor-conflict': 'Sambungan akan mengubah tegangan kapasitor seketika. Buka jalurnya atau tambahkan resistor seri.',
       connected: 'Tersambung.', disconnected: 'Tidak tersambung.'
     }
@@ -140,6 +148,33 @@ export const transientStrings = {
     invalidCapacitance: 'Masukkan kapasitansi antara 1 dan 100.000 µF.',
     voltage: 'Tegangan kapasitor (V)', current: 'Arus kapasitor (mA)', seconds: 'Waktu (s)',
     pausedHint: 'Pilih Jalankan atau Langkah untuk memajukan waktu. Sakelar bisa dipindah saat dijeda.'
+  }
+};
+
+export const magneticStrings = {
+  en: {
+    pins: { mosfet: { g: 'G (gate)', d: 'D (drain)', s: 'S (source)' },
+      relay: { a: 'A (coil)', b: 'B (coil)', com: 'COM (common)', no: 'NO (normally open)', nc: 'NC (normally closed)' } },
+    gateControls: 'Gate drive', gateOn: 'Enable gate', gateOff: 'Disable gate', gateVoltage: 'Gate–source voltage',
+    drainVoltage: 'Drain–source voltage', drainCurrent: 'Drain current', coilCurrent: 'Coil current', coilVoltage: 'Coil voltage',
+    contact: 'Contact position', contactCurrent: 'Contact current', pickupTime: 'Pickup time', dropoutTime: 'Release time',
+    henries: 'Inductance', coilOhms: 'Coil resistance', pickup: 'Pickup current', dropout: 'Release current',
+    inductanceUnit: 'Inductance unit', invalidCoil: 'Enter a release current below the pickup current.',
+    model: 'Channel threshold {threshold} · on resistance {resistance}',
+    regions: { 'channel-on': 'Channel conducting', cutoff: 'Channel off', 'body-diode': 'Body diode conducting', 'gate-floating': 'Gate voltage undefined' },
+    heading: 'Inductor and coil traces', component: 'Reactive component', voltage: 'Winding voltage (V)', current: 'Winding current (mA)'
+  },
+  id: {
+    pins: { mosfet: { g: 'G (Gate)', d: 'D (Drain)', s: 'S (Source)' },
+      relay: { a: 'A (kumparan)', b: 'B (kumparan)', com: 'COM (umum)', no: 'NO (normal terbuka)', nc: 'NC (normal tertutup)' } },
+    gateControls: 'Pengendali gate', gateOn: 'Aktifkan gate', gateOff: 'Matikan gate', gateVoltage: 'Tegangan Gate–Source',
+    drainVoltage: 'Tegangan Drain–Source', drainCurrent: 'Arus Drain', coilCurrent: 'Arus kumparan', coilVoltage: 'Tegangan kumparan',
+    contact: 'Posisi kontak', contactCurrent: 'Arus kontak', pickupTime: 'Waktu tarik', dropoutTime: 'Waktu lepas',
+    henries: 'Induktansi', coilOhms: 'Resistansi kumparan', pickup: 'Arus tarik', dropout: 'Arus lepas',
+    inductanceUnit: 'Satuan induktansi', invalidCoil: 'Masukkan arus lepas yang lebih kecil daripada arus tarik.',
+    model: 'Ambang kanal {threshold} · hambatan aktif {resistance}',
+    regions: { 'channel-on': 'Kanal menghantar', cutoff: 'Kanal mati', 'body-diode': 'Dioda body menghantar', 'gate-floating': 'Tegangan gate tak terdefinisi' },
+    heading: 'Grafik induktor dan kumparan', component: 'Komponen reaktif', voltage: 'Tegangan kumparan (V)', current: 'Arus kumparan (mA)'
   }
 };
 

@@ -158,7 +158,7 @@ test('floating references stay indeterminate and a generator loaded by a diode s
   assert.ok(solve(circuit).warnings.some(warning => warning.code === 'conflict'));
 });
 
-test('scope and signal settings survive v5 JSON and local storage while v4 capacitors migrate', () => {
+test('scope and signal settings survive JSON and local storage while v4 capacitors migrate', () => {
   const item = fixture('rc-low-pass', { offset: 2 }, { cursorA: .24, cursorB: .33, ch2Div: .5, trigger: 'ch2', edge: 'falling', level: 1 });
   const originalPoint = layout(item.circuit).get('FG1:p');
   item.generator.rotation = 180;
@@ -175,7 +175,7 @@ test('scope and signal settings survive v5 JSON and local storage while v4 capac
   const [saved, migrated] = readSaved(storage);
   assert.deepEqual(saved, item.circuit);
   assert.equal(new TransientRun().synchronize(saved).parts.get('C1').voltage, 0);
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.equal(migrated.scope, null);
   assert.equal(migrated.components.find(component => component.type === 'capacitor').microfarads, 1000);
   assert.throws(() => importCircuit(JSON.stringify({ ...saved, scope: { ...saved.scope, ch2: 'absent' } })), /terminal/);

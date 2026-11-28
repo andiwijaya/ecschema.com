@@ -92,6 +92,27 @@ export const templates = [
     en: ['RC low-pass filter', 'Use CH1 and CH2 to compare the input and capacitor voltage.', 'The 1 kΩ and 100 µF filter has a cutoff near 1.59 Hz. With a 4 Vpp input, the stable output is about 2.83 Vpp and lags by about 45° or 78.6 ms at cutoff. At 10 Hz, the output drops to about 0.629 Vpp.', 'Run until the readings settle. Keep both channels at the same Volt/div to compare amplitude. Use the time cursors on matching peaks to read the lag. Raise the frequency to 10 Hz and choose 20 ms/div to view the faster wave.'],
     id: ['Filter RC lolos rendah', 'Bandingkan masukan dan tegangan kapasitor lewat CH1 dan CH2.', 'Filter 1 kΩ dan 100 µF memiliki frekuensi potong sekitar 1,59 Hz. Dengan masukan 4 Vpp, keluaran stabil sekitar 2,83 Vpp dan tertinggal sekitar 45° atau 78,6 ms pada frekuensi potong. Pada 10 Hz, keluaran turun ke sekitar 0,629 Vpp.', 'Jalankan sampai pembacaan stabil. Samakan Volt/div kedua kanal untuk membandingkan amplitudo. Pakai kursor waktu pada puncak yang sepadan untuk membaca selisihnya. Naikkan frekuensi ke 10 Hz dan pilih 20 ms/div untuk melihat gelombang yang lebih cepat.'],
     readings: [['CH1', '4 Vpp', '—', '—'], ['CH2 · 1.59 Hz', '≈ 2.830 Vpp', '—', '—'], ['CH2 · 10 Hz', '≈ 0.629 Vpp', '—', '—']]
+  },
+  {
+    slug: 'rl-step-response', type: 'rl', transient: true, instrument: true,
+    en: ['RL current step response', 'Watch current rise in a 100 Ω and 10 H series circuit.', 'At time zero the inductor current is 0 A. A 12 V step drives it towards 120 mA with a time constant of 100 ms. The resistor is on the ground side, so CH1 measures the voltage across it.', 'Use Step once to reach 100 ms and again to reach 300 ms. Compare the current trace with CH1 voltage divided by 100 Ω. Reset, select L1 and change the inductance to see how it changes the rise time.'],
+    id: ['Respons arus rangkaian RL', 'Amati kenaikan arus pada rangkaian seri 100 Ω dan 10 H.', 'Pada waktu nol, arus induktor 0 A. Tegangan 12 V mendorong arus menuju 120 mA dengan konstanta waktu 100 ms. Resistor berada di sisi ground sehingga CH1 mengukur tegangan pada resistor.', 'Tekan Langkah sekali hingga 100 ms, lalu lanjut sampai 300 ms. Bandingkan grafik arus dengan tegangan CH1 dibagi 100 Ω. Ulangi dengan nilai induktansi L1 yang berbeda untuk membandingkan waktu naik.'],
+    readings: [['R1 · 100 ms', '≈ 7.585 V', '≈ 75.85 mA', '≈ 575.4 mW'], ['R1 · 300 ms', '≈ 11.403 V', '≈ 114.03 mA', '≈ 1.300 W']]
+  },
+  {
+    slug: 'mosfet-led-switch', type: 'mosfet',
+    en: ['LED switch with an N-channel MOSFET', 'Use the gate voltage to turn an LED on and off.', 'R1 pulls the gate down when S1 opens. Closing S1 sets the gate 12 V above the source. The channel conducts and the LED and its 1 kΩ resistor draw about 10 mA.', 'Select M1 to read gate–source voltage. Turn the gate on and off, then select LED1 to compare branch current. Use the multimeter between G and S to verify the controlling voltage.'],
+    id: ['Sakelar LED dengan MOSFET kanal-N', 'Kendalikan LED dengan tegangan pada gate.', 'R1 menarik gate ke ground ketika S1 dibuka. Menutup S1 menaikkan gate menjadi 12 V terhadap Source. Kanal menghantar dan LED serta resistor seri 1 kΩ dialiri sekitar 10 mA.', 'Pilih M1 untuk membaca tegangan Gate–Source. Nyalakan dan matikan gate, lalu pilih LED1 untuk membandingkan arus. Pasang multimeter antara G dan S untuk memastikan tegangan pengendali.'],
+    readings: [[['LED1 · gate mati', 'LED1 · gate off'], '—', '0 mA', '0 W'],
+      [['LED1 · gate aktif', 'LED1 · gate on'], '≈ 2.000 V', '≈ 10.00 mA', '≈ 20.00 mW']]
+  },
+  {
+    slug: 'relay-driver', type: 'relay', transient: true, instrument: true, featured: true,
+    en: ['MOSFET relay driver with flyback diode', 'Use a MOSFET and relay to switch an LED on an isolated load circuit.', 'Closing S1 drives M1 and raises the current in the 120 Ω, 10 H coil. At 60 mA the relay switches COM to NO and lights the LED on a separate supply. Opening S1 lets the coil current circulate through D1 until the current falls to 25 mA and the relay returns to NC. The pull-down resistor keeps the gate at 0 V with S1 open. CH1 and CH2 share the control ground. Measure the load differentially with the multimeter across two points on the load side.', 'Enable the gate at 0 s and use Step to reach 0.400 s. Disable the gate and resume. Watch the release time and the drain voltage. On the scope, trigger on the CH1 falling edge at 6 V and use 50 ms/div. The relay should pick up at about 76.4 ms and release at about 502 ms on the simulation clock.'],
+    id: ['Driver relai dengan MOSFET dan dioda flyback', 'Kendalikan LED di rangkaian beban terpisah dengan MOSFET dan relai.', 'Menutup S1 mengaktifkan M1 dan menaikkan arus kumparan 120 Ω, 10 H. Pada 60 mA, COM pindah ke NO dan menyalakan LED dari suplai terpisah. Membuka S1 membuat arus kumparan bersirkulasi melalui D1. Saat turun ke 25 mA, relai kembali ke NC. Resistor pull-down menjaga gate di 0 V ketika S1 terbuka. CH1 dan CH2 memakai ground kontrol. Ukur beban dengan multimeter di antara dua titik pada sisi beban.', 'Aktifkan gate pada 0 s dan gunakan Langkah sampai 0,400 s. Matikan gate lalu lanjutkan simulasi. Bandingkan waktu lepas relai dengan tegangan Drain. Gunakan trigger CH1 turun di 6 V dan 50 ms/div. Relai menarik sekitar 76,4 ms dan melepas sekitar 502 ms pada jam simulasi.'],
+    readings: [[['K1 · tarik (76,4 ms)', 'K1 · pickup (76.4 ms)'], '—', '60 mA', '—'],
+      [['Tepi OFF · 400 ms (CH2 dan K1)', 'Turn-off · 400 ms (CH2 and K1)'], '≈ 12.705 V', '≈ 99.10 mA', '—'],
+      [['K1 · lepas (502 ms)', 'K1 · release (502 ms)'], '—', '25 mA', '—']]
   }
 ];
 
@@ -107,8 +128,50 @@ export function templateCircuit(slug, language = 'en') {
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (lesson.type === 'mosfet' || lesson.type === 'relay') {
+    const battery = add('battery', 100, 225, 90);
+    const high = join('control-high', 100, 85), low = join('control-low', 100, 419);
+    const ground = add('ground', 356, 450);
+    const groundRail = join('control-ground', 356, 419);
+    const switchId = add('switch', 215, 151);
+    circuit.components.find(item => item.id === switchId).closed = false;
+    const pullDown = add('resistor', 274, 350, 90, 10000);
+    const fet = add('mosfet', 374, 288);
+    const gate = join('gate', 274, 288), drain = join('drain', 400, 222);
+    const source = join('source', 400, 419), bias = join('gate-return', 274, 419);
+    const gateRail = join('gate-supply', 133, 85);
+    line(`${battery}:p`, high, gateRail, join('gate-switch-in', 133, 151), `${switchId}:a`);
+    line(`${switchId}:b`, join('gate-switch-out', 274, 151), gate, `${fet}:g`);
+    line(gate, `${pullDown}:a`);
+    line(`${battery}:n`, low, bias, groundRail, source, `${fet}:s`);
+    line(`${pullDown}:b`, bias); line(groundRail, `${ground}:g`); line(`${fet}:d`, drain);
+    if (lesson.type === 'relay') {
+      const coil = add('relay', 515, 158);
+      const diode = add('diode', 348, 154, 270);
+      const coilHigh = join('coil-high', 465, 85), diodeHigh = join('flyback-high', 348, 85);
+      const coilLow = join('coil-low', 465, 222), diodeLow = join('flyback-low', 348, 222);
+      line(gateRail, diodeHigh, coilHigh, `${coil}:a`); line(diodeHigh, `${diode}:k`);
+      line(`${coil}:b`, coilLow, drain, diodeLow, `${diode}:a`);
+      const loadBattery = add('battery', 725, 250, 90);
+      const load = add('resistor', 543, 291, 90);
+      const led = add('led', 543, 411, 90);
+      line(`${loadBattery}:p`, join('load-high', 725, 85), join('load-feed', 569, 85), `${coil}:com`);
+      line(`${coil}:no`, `${load}:a`);
+      line(`${load}:b`, `${led}:a`);
+      line(`${led}:k`, join('load-return', 543, 478), join('load-low', 725, 478), `${loadBattery}:n`);
+      circuit.scope = { ...emptyScope(), ch1: gate, ch2: drain, reference: source, level: 6, edge: 'falling', timeDiv: .05, ch1Div: 5, ch2Div: 5 };
+    } else {
+      const load = add('resistor', 470, 85);
+      const led = add('led', 569, 153, 90);
+      line(gateRail, `${load}:a`);
+      line(`${load}:b`, join('led-high', 569, 85), `${led}:a`);
+      line(`${led}:k`, join('led-low', 569, 222), drain);
+    }
+    circuit.meter = { ...emptyMeter(), red: gate, black: source };
+    return circuit;
+  }
   const parallel = ['parallel', 'series-parallel'].includes(lesson.slug);
-  const b = add(lesson.instrument ? 'generator' : 'battery', 140, 198, 90);
+  const b = add(lesson.type === 'generator' ? 'generator' : 'battery', 140, 198, 90);
   const g = add('ground', 380, 321);
   const upper = join('top-left', 140, 105);
   const lower = join('bottom-left', 140, 290);
@@ -117,7 +180,17 @@ export function templateCircuit(slug, language = 'en') {
   line(`${b}:n`, lower);
   if (lesson.type !== 'pnp' && lesson.type !== 'rc') line(lower, earth);
   line(earth, `${g}:g`);
-  if (lesson.instrument) {
+  if (lesson.type === 'rl') {
+    const coil = add('inductor', 340, 105);
+    circuit.components.find(item => item.id === coil).henries = 10;
+    const resistor = add('resistor', 556, 198, 90, 100);
+    const output = join('resistor-top', 556, 105);
+    line(upper, `${coil}:a`);
+    line(`${coil}:b`, output, `${resistor}:a`);
+    line(`${resistor}:b`, join('resistor-return', 556, 290), earth);
+    circuit.scope = { ...emptyScope(), ch1: output, reference: earth, timeDiv: .05, ch1Div: 5 };
+    circuit.meter = { ...emptyMeter(), red: output, black: earth };
+  } else if (lesson.type === 'generator') {
     const generator = circuit.components.find(item => item.id === b);
     const rc = lesson.slug !== 'signal-waveforms';
     const square = lesson.slug === 'rc-square-response';

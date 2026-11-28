@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL current step response | ECSchema</title><meta name="description" content="Watch current rise in a 100 Ω and 10 H series circuit.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/rl-step-response/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/rl-step-response/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/rl-step-response/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/rl-step-response/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="RL current step response"><meta property="og:description" content="Watch current rise in a 100 Ω and 10 H series circuit."><meta property="og:url" content="https://ecschema.com/en/circuits/rl-step-response/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/2b681ea83aa6/base.css"><link rel="stylesheet" href="/lab-assets/2b681ea83aa6/lab.css">
+<script defer src="/lab-assets/2b681ea83aa6/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/rl-step-response/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>RL current step response</h1><p>Watch current rise in a 100 Ω and 10 H series circuit.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=rl-step-response">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/rl-step-response/" data-title="RL current step response">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>At time zero the inductor current is 0 A. A 12 V step drives it towards 120 mA with a time constant of 100 ms. The resistor is on the ground side, so CH1 measures the voltage across it.</p>
+    <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">R1 · 100 ms</th><td>≈ 7.585 V</td><td>≈ 75.85 mA</td><td>≈ 575.4 mW</td></tr><tr><th scope="row">R1 · 300 ms</th><td>≈ 11.403 V</td><td>≈ 114.03 mA</td><td>≈ 1.300 W</td></tr></tbody></table>
+    <h2>Try it in the lab</h2><p>Use Step once to reach 100 ms and again to reach 300 ms. Compare the current trace with CH1 voltage divided by 100 Ω. Reset, select L1 and change the inductance to see how it changes the rise time.</p>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/2b681ea83aa6/share.mjs"></script>
+</body>
+</html>
