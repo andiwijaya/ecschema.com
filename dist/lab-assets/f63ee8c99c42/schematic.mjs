@@ -2,6 +2,7 @@ import { endpoint, junctionKey, meterUnit } from './model.mjs';
 import { magneticStrings, meterStrings } from './strings.mjs';
 import { scopeLeads } from './scope.mjs';
 import { integratedTypes, logicTypes } from './integrated.mjs';
+import { boardPinLabel, boardTypes, boards } from './boards.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 export const svg = (tag, attributes = {}, content) => {
@@ -38,6 +39,15 @@ const pinOffsets = {
     out: [56, 0], high: [0, -63], low: [0, 63]
   }]))
 };
+for (const type of boardTypes) {
+  const [input, second, output, third, analog, extra] = Object.keys(boards[type].pins);
+  const left = ['g', input, second, type === 'esp32' ? extra : analog];
+  const right = ['vcc', output, third, type === 'esp32' ? analog : extra];
+  pinOffsets[type] = Object.fromEntries([left, right].flatMap((pins, column) => {
+    const side = column ? 1 : -1;
+    return pins.map((pin, row) => [pin, [82 * side, -63 + row * 42, side, 0]]);
+  }));
+}
 
 export const icPinNames = {
   opamp: { plus: '+', minus: '−', out: 'OUT', high: 'V+', low: 'V−' },
@@ -195,6 +205,10 @@ function drawSymbol(c) {
   } else if (c.type === 'opamp') {
     group.append(path('M -62 -24 H -30 M -62 24 H -30 M -30 -44 L 46 0 L -30 44 Z M 46 0 H 68 M 0 -67 V -27 M 0 67 V 27', 'symbol-path ic-shape'));
     group.append(svg('text', { x: -20, y: -15, class: 'ic-mark' }, '+'), svg('text', { x: -20, y: 24, class: 'ic-mark' }, '−'));
+  } else if (Object.hasOwn(boards, c.type)) {
+    group.append(svg('rect', { x: -56, y: -82, width: 112, height: 164, rx: 9, class: 'symbol-path ic-shape' }));
+    for (const [x, y] of Object.values(pinOffsets[c.type])) group.append(path(`M ${x} ${y} H ${Math.sign(x) * 56}`));
+    group.append(svg('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ic-mark' }, boards[c.type].mark));
   } else if (c.type === 'timer555' || c.type === 'regulator' || logicTypes.includes(c.type)) {
     const timer = c.type === 'timer555';
     const halfWidth = timer ? 52 : 34, halfHeight = timer ? 84 : 38;
@@ -283,7 +297,8 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const group = button('g', { transform: `translate(${c.x} ${c.y})`, 'data-component': c.id, class: `part${selected ? ' selected' : ''}` }, `${c.id} · ${t[c.type]}`);
     const measurement = result?.parts.get(c.id);
     if (c.type === 'led') updateLed(group, measurement);
-    const bounds = c.type === 'relay' ? { x: -70, y: -46, width: 164, height: 92 }
+    const micro = Object.hasOwn(boards, c.type);
+    const bounds = micro ? { x: -56, y: -82, width: 112, height: 164 } : c.type === 'relay' ? { x: -70, y: -46, width: 164, height: 92 }
       : c.type === 'timer555' ? { x: -56, y: -86, width: 112, height: 172 } : { x: -43, y: -28, width: 86, height: 56 };
     group.append(svg('rect', { ...bounds, rx: 10, class: 'part-target', transform: `rotate(${c.rotation})` }), drawSymbol(c));
     if (c.type === 'relay') updateRelay(group, measurement);
@@ -295,7 +310,8 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const side = c.rotation % 180 !== 0;
     const transistor = ['npn', 'pnp', 'mosfet'].includes(c.type);
     const source = ['battery', 'generator'].includes(c.type);
-    const label = side ? { x: source ? -28 : 22, y: -5, 'text-anchor': source ? 'end' : 'start' }
+    const label = micro ? { x: 0, y: side ? -69 : -92, 'text-anchor': 'middle' }
+      : side ? { x: source ? -28 : 22, y: -5, 'text-anchor': source ? 'end' : 'start' }
       : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2
         : c.type === 'timer555' ? -91 : integratedTypes.includes(c.type) ? -46 : ['changeover', 'generator'].includes(c.type) ? -32 : -22,
         'text-anchor': transistor ? 'start' : 'middle' };
@@ -323,9 +339,10 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const changeover = owner?.type === 'changeover';
     const magneticPins = magneticStrings[lang].pins[owner?.type];
     const integratedPins = icPinNames[owner?.type] ?? (logicTypes.includes(owner?.type) ? icPinNames.logic : null);
+    const boardPin = owner && Object.hasOwn(boards, owner.type) ? boardPinLabel(owner.type, pin) : null;
     const pinNames = polarized ? { a: t.anode, k: t.cathode } : transistor ? { b: t.base, c: t.collector, e: t.emitter }
       : changeover ? { a: t.chargeTerminal, b: t.dischargeTerminal, c: t.commonTerminal } : magneticPins ?? integratedPins;
-    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : pinNames?.[pin] ?? t[`pin${pin}`]}`;
+    const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : boardPin ?? pinNames?.[pin] ?? t[`pin${pin}`]}`;
     const group = button('g', { transform: `translate(${x} ${y})`, 'data-pin': key, class: `pin${active || selected ? ' selected' : ''}${positive ? ' positive-probe' : ''}${negative ? ' negative-probe' : ''}` }, label);
     group.append(svg('circle', { r: 5, class: 'pin-target' }));
     if (active) group.append(svg('circle', { class: 'pin-pending', r: 13 }));
@@ -336,6 +353,11 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
       const right = pinOffsets[owner.type][pin][0] > 0;
       group.append(svg('text', { x: right ? 1 : -2, y: -10, 'text-anchor': right ? 'start' : 'end',
         class: 'pin-letter ic-pin', 'aria-hidden': 'true' }, integratedPins[pin]));
+    }
+    if (boardPin) {
+      const side = position.direction.x;
+      group.append(svg('text', { x: side > 0 ? 2 : -2, y: position.direction.y > 0 ? 19 : -10,
+        'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle', class: 'pin-letter ic-pin' }, boardPin));
     }
     if (positive || negative) {
       group.append(svg('circle', { r: 10, class: 'probe-ring' }));

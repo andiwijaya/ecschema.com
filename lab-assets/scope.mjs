@@ -66,20 +66,28 @@ export function scopeMeasurements(points, channel, pulse = false, extrema = fals
   const level = (min + max) / 2;
   let last = null, start = null, end = null, first = 0;
   let fall = null, width = null, cycleWidth = null;
+  let riseExact = false, fallExact = false;
   for (let i = 1; i < points.length; i++) {
     if (points[i][channel] === null || points[i - 1][channel] === null) { last = fall = null; continue; }
     if (pulse && last !== null) {
       const trailing = crossing(points[i - 1], points[i], channel, level, false);
-      if (trailing !== null && trailing > last + epsilon) { fall = trailing; width = fall - last; }
+      if (trailing !== null && trailing > last + epsilon) {
+        fall = trailing;
+        width = fall - last;
+        fallExact = points[i].time === points[i - 1].time;
+      }
     }
     const event = crossing(points[i - 1], points[i], channel, level, true);
     if (event === null) continue;
-    if (last !== null && i - first >= 16 && event - last > epsilon) {
+    const exact = points[i].time === points[i - 1].time;
+    if (last !== null && (i - first >= 16 || (pulse && riseExact && fallExact && exact)) && event - last > epsilon) {
       start = last; end = event;
       cycleWidth = fall !== null && fall < event ? fall - last : null;
     }
     last = event;
     fall = null;
+    riseExact = exact;
+    fallExact = false;
     first = i;
   }
   if (end === null) return { ...empty, vpp: pulse && width !== null ? max - min : null,

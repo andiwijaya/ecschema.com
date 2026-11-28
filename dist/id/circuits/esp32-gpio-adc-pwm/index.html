@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 GPIO, ADC, dan PWM | ECSchema</title><meta name="description" content="Gunakan tombol pada GPIO23 untuk mengaktifkan LED PWM dengan duty cycle dari ADC.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/esp32-gpio-adc-pwm/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/esp32-gpio-adc-pwm/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/esp32-gpio-adc-pwm/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/esp32-gpio-adc-pwm/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="ESP32 GPIO, ADC, dan PWM"><meta property="og:description" content="Gunakan tombol pada GPIO23 untuk mengaktifkan LED PWM dengan duty cycle dari ADC."><meta property="og:url" content="https://ecschema.com/id/circuits/esp32-gpio-adc-pwm/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/f63ee8c99c42/base.css"><link rel="stylesheet" href="/lab-assets/f63ee8c99c42/lab.css">
+<script defer src="/lab-assets/f63ee8c99c42/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/esp32-gpio-adc-pwm/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>ESP32 GPIO, ADC, dan PWM</h1><p>Gunakan tombol pada GPIO23 untuk mengaktifkan LED PWM dengan duty cycle dari ADC.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=esp32-gpio-adc-pwm">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/esp32-gpio-adc-pwm/" data-title="ESP32 GPIO, ADC, dan PWM">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>ESP32-DevKitC memakai logika 3,3 V. GPIO34 adalah masukan ADC1. Pembagi dua resistor 10 kΩ memberi sekitar 1,65 V. ADC ideal 12 bit memodelkan rentang hingga 3,10 V. Saat GPIO23 ditarik ke GND, sketch memakai pembacaan ADC untuk mengatur PWM 1 kHz pada GPIO18.</p>
+    
+    <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">GPIO34</th><td>≈ 1,65 V · 2180</td></tr><tr><th scope="row">GPIO18 · izin aktif</th><td>1 kHz · ≈ 53%</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Jalankan lalu tekan tombol untuk melihat pulsa pada CH1. Bandingkan nilai ADC di Serial Monitor dengan tegangan pada CH2 atau DMM. Lepas tombol untuk mematikan LED. Ubah R2 untuk melihat duty cycle berubah. Keluaran model GPIO memiliki resistansi 25 Ω.</p>
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/arduino-enabled-blink/">LED berkedip dengan Arduino dan tombol izin</a></li><li><a href="/id/circuits/arduino-adc-pwm/">Arduino Uno ADC dan PWM</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/f63ee8c99c42/share.mjs"></script>
+</body>
+</html>

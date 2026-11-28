@@ -220,7 +220,7 @@ test('new source and regulator settings persist while version 7 workbenches migr
   item(circuit, 'VR1').rotation = 90;
   assert.notEqual(layout(circuit).get('VR1:high').x, before.x);
   const data = exportCircuit(circuit);
-  assert.equal(JSON.parse(data).version, 8);
+  assert.equal(JSON.parse(data).version, 9);
   assert.deepEqual(importCircuit(data), circuit);
   const legacy = { ...templateCircuit('555-enabled-blink'), version: 7 };
   const memory = new Map([['ecschema.circuits.v7', JSON.stringify([legacy])]]);
@@ -229,7 +229,7 @@ test('new source and regulator settings persist while version 7 workbenches migr
   const [saved, migrated] = readSaved(storage);
   assert.deepEqual(saved.scope, circuit.scope);
   assert.deepEqual(migrated.components, legacy.components);
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   erase(circuit, 'component', 'VR1');
   assert.ok(circuit.wires.every(w => [w.a, w.b].every(pin => !pin.startsWith('VR1:'))));
 });

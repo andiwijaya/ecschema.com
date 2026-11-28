@@ -117,6 +117,21 @@
 .part[data-ic-state=regulation] .ic-shape { stroke:#a6edc9; }
 .part:is([data-ic-state=dropout],[data-ic-state=current-limit]) .ic-shape { stroke:#f6c48f; }
 .regulator-monitor p { margin:6px 0 0; font-size:.74rem; color:#c2ddd5; }
+.sketch-panel { padding:10px 12px; border-top:1px solid #426565; background:#163539; }
+.sketch-head,.sketch-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px 9px; }
+.sketch-head label,.sketch-head output,.sketch-actions output { font-size:.83rem; color:#c7ded8; }
+.sketch-head select { max-width:100%; min-width:0; padding:7px; border:1px solid #6b9290; border-radius:6px; background:#0c282b; color:#effbf6; }
+.sketch-pins { display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0; }
+.sketch-pins div { display:flex; align-items:baseline; gap:5px; font-size:.78rem; }
+.sketch-pins dt { color:#b0d9cf; }.sketch-pins dd { margin:0; font-family:var(--lab-mono); }
+.sketch-panel details { margin:6px 0; border-top:1px solid #426565; }
+.sketch-panel summary { padding:8px 0; font-weight:750; cursor:pointer; }
+.sketch-panel .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sketch-panel textarea,.serial-output { display:block; width:100%; min-width:0; margin:0 0 8px; padding:8px 9px; overflow:auto; border:1px solid #517976; border-radius:7px; background:#0a2326; color:#e8fff2; font-family:var(--lab-mono); line-height:1.45; tab-size:2; }
+.sketch-panel textarea { resize:vertical; font-size:16px; }
+.serial-output { min-height:2.8em; max-height:7.3em; font-size:.82rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+#sketch-error { margin:7px 0 0; color:#ffd0ad; font-size:.87rem; } #sketch-error:empty { display:none; }
+.sketch-help { font-size:.83rem; color:#d7eee7; }.sketch-help p { margin:0 0 8px; }.sketch-help a { color:#a4efde; }
 .ic-mark { fill:#e1f4eb; font:600 15px var(--lab-mono); pointer-events:none; }
 .pin-letter.ic-pin { font-size:11px; }
 .tool:is([data-tool=opamp],[data-tool=timer555],[data-tool=regulator]) > span { overflow-wrap:anywhere; }

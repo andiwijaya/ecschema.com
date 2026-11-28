@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino Uno ADC dan PWM | ECSchema</title><meta name="description" content="Baca tegangan pembagi di A0 dan gunakan hasilnya untuk mengatur duty cycle LED di D9.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/arduino-adc-pwm/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/arduino-adc-pwm/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/arduino-adc-pwm/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/arduino-adc-pwm/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Arduino Uno ADC dan PWM"><meta property="og:description" content="Baca tegangan pembagi di A0 dan gunakan hasilnya untuk mengatur duty cycle LED di D9."><meta property="og:url" content="https://ecschema.com/id/circuits/arduino-adc-pwm/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/f63ee8c99c42/base.css"><link rel="stylesheet" href="/lab-assets/f63ee8c99c42/lab.css">
+<script defer src="/lab-assets/f63ee8c99c42/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/arduino-adc-pwm/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Arduino Uno ADC dan PWM</h1><p>Baca tegangan pembagi di A0 dan gunakan hasilnya untuk mengatur duty cycle LED di D9.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=arduino-adc-pwm">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/arduino-adc-pwm/" data-title="Arduino Uno ADC dan PWM">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>Suplai 5 V virtual mengisi pembagi dua resistor 10 kΩ. A0 mengubah tegangan sekitar 2,50 V menjadi pembacaan sekitar 511 atau 512 dengan ADC 10 bit. Sketch membagi angka itu dengan empat untuk PWM 8 bit pada D9. Model menghasilkan pulsa sekitar 490 Hz.</p>
+    
+    <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">A0</th><td>≈ 2,50 V · 511–512</td></tr><tr><th scope="row">D9</th><td>≈ 490 Hz · 50%</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Jalankan dan baca ADC di Serial Monitor. Bandingkan CH2 atau DMM dengan tegangan pada A0. Ubah R2 untuk menggeser tegangan A0 dan ukur duty cycle baru pada CH1. D9 memakai tegangan logika 5 V dengan resistansi keluaran model 25 Ω.</p>
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/arduino-enabled-blink/">LED berkedip dengan Arduino dan tombol izin</a></li><li><a href="/id/circuits/esp32-gpio-adc-pwm/">ESP32 GPIO, ADC, dan PWM</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/f63ee8c99c42/share.mjs"></script>
+</body>
+</html>

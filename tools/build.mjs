@@ -2,8 +2,10 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
 import { integratedTypes } from '../lab-assets/integrated.mjs';
+import { boardTypes } from '../lab-assets/boards.mjs';
+import { sketchLimit } from '../lab-assets/sketch.mjs';
 import { scopeChannels, scopeLeads, timeDivisions, triggerEdges, voltDivisions } from '../lab-assets/scope.mjs';
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
@@ -33,7 +35,7 @@ const eh = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;
 
 const copy = {
   en: {
-    description: 'Simulate electronic circuits in your browser. Explore a 12 V power supply, rectifiers, op-amp amplifiers, a 555 timer and an oscilloscope.',
+    description: 'Simulate electronics in your browser. Run Arduino Uno and ESP32 sketches, measure PWM, and explore power supplies, amplifiers, and oscilloscopes.',
     jump: 'Skip to content', language: 'Indonesia', homeTitle: 'Learn electronics by building circuits', headline: 'Build the circuit. Then measure it.',
     homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
     launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Ohm’s law schematic with a 12 V battery, 1 kΩ resistor and 12 mA current',
@@ -45,7 +47,7 @@ const copy = {
     analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
-    description: 'Simulasikan rangkaian elektronika di browser. Coba catu daya 12 V, penyearah, penguat op-amp, timer 555, dan osiloskop.',
+    description: 'Simulasikan elektronika di browser. Jalankan sketch Arduino Uno dan ESP32, ukur PWM, dan pelajari catu daya, penguat, serta osiloskop.',
     jump: 'Lewati ke konten', language: 'English', homeTitle: 'Belajar elektronika dengan merakit rangkaian', headline: 'Rakit rangkaiannya. Lalu ukur hasilnya.',
     homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
     launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Skema Hukum Ohm dengan baterai 12 V, resistor 1 kΩ, dan arus 12 mA',
@@ -71,6 +73,8 @@ const symbolPaths = {
   opamp: 'M1 8h5m-5 9h5M6 4l14 8.5L6 21zm14 8.5h3M8 8h3m-1.5-1.5v3m-1.5 7.5h3',
   regulator: 'M1 10h4m14 0h4M5 5h14v10H5zm7 10v8m-4-13h8',
   timer555: 'M6 3h12v19H6zm-5 3h5m-5 4h5m-5 4h5m-5 4h5m12-12h5m-5 4h5m-5 4h5m-5 4h5M9 15v-5h5v5',
+  uno: 'M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-4v-2h6v4',
+  esp32: 'M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-2h6m-6-4h6',
   not: 'M1 12h4M5 5l12 7-12 7zm12 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 0h2',
   and: 'M1 8h4m-4 8h4M5 4h7a8 8 0 0 1 0 16H5zm15 8h3',
   nand: 'M1 8h4m-4 8h4M5 5h6a7 7 0 0 1 0 14H5zm13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -159,6 +163,7 @@ function lab(lang, troubleshooting = false) {
   const tr = transientStrings[lang];
   const mg = magneticStrings[lang];
   const ic = icStrings[lang];
+  const micro = sketchStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
@@ -180,11 +185,13 @@ function lab(lang, troubleshooting = false) {
       <span>${eh(mg.gateControls)}</span><div class="tool-group">${controls([['gate-on', mg.gateOn], ['gate-off', mg.gateOff]])}</div>
     </div><div class="transient-controls" id="ic-controls" role="group" aria-label="${eh(ic.controls)}" hidden>
       <span id="ic-control-label"></span><div class="tool-group">${controls([['ic-first', ''], ['ic-second', '']])}</div>
+    </div><div class="transient-controls" id="micro-controls" role="group" aria-label="${eh(micro.open)}" hidden>
+      <span>${eh(micro.open)}</span><div class="tool-group">${controls([['micro-press', micro.press], ['micro-release', micro.release]])}</div>
     </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
-        ${['battery', 'generator', 'resistor', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'ground', 'diode', 'led', 'npn', 'pnp', 'mosfet', ...integratedTypes, 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+        ${['battery', 'generator', 'resistor', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'ground', 'diode', 'led', 'npn', 'pnp', 'mosfet', ...integratedTypes, ...boardTypes, 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
       </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
@@ -192,7 +199,7 @@ function lab(lang, troubleshooting = false) {
         ${troubleshooting ? '' : scopeTools(lang)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
-        ${troubleshooting ? '' : relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + scopePanel(lang) + transientPanel(tr)}
+        ${troubleshooting ? '' : sketchPanel(micro) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + scopePanel(lang) + transientPanel(tr)}
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2><div id="component-detail"></div></section>
@@ -228,6 +235,29 @@ ${troubleshooting ? '' : `${shareDialog(lang)}
   ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
   <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
 </dialog>`}` });
+}
+
+function sketchPanel(t) {
+  return `<section class="sketch-panel" id="sketch-panel" aria-label="${eh(t.editor)}" hidden>
+    <div class="sketch-head">
+      <label for="sketch-board">${eh(t.board)}</label><select id="sketch-board"></select>
+      ${labButton('micro-power', t.supply)}<output id="sketch-power"></output>
+    </div>
+    <dl class="sketch-pins" id="sketch-pins" aria-label="${eh(t.output)}"></dl>
+    <details id="sketch-editor-details"><summary>${eh(t.editor)}</summary>
+      <label class="visually-hidden" for="sketch-source">${eh(t.code)}</label>
+      <textarea id="sketch-source" rows="12" maxlength="${sketchLimit}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      <div class="sketch-actions">${labButton('sketch-apply', t.apply, 'prominent')}${labButton('sketch-jump', t.jump).replace('type="button"', 'type="button" hidden')}<output id="sketch-changes"></output></div>
+      <p id="sketch-error" role="status"></p>
+      <details class="sketch-help"><summary>${eh(t.help)}</summary><p>${eh(t.api)}</p><p>${eh(t.model)}</p>
+        <a href="https://docs.arduino.cc/learn/programming/reference/">${eh(t.reference)}</a> · <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">${eh(t.espReference)}</a>
+      </details>
+    </details>
+    <details open id="sketch-serial-details"><summary>${eh(t.serial)}</summary>
+      <pre class="serial-output" id="sketch-serial" tabindex="0" aria-label="${eh(t.serial)}">${eh(t.noSerial)}</pre>
+      ${labButton('serial-clear', t.clear)}
+    </details>
+  </section>`;
 }
 
 function transientPanel(t) {
@@ -406,10 +436,10 @@ function lessonPage(lang, lesson) {
   <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(`${labPath(lang)}?circuit=${lesson.slug}`, c.try, 'prominent')} ${shareButton(path(lang), t.share, title)}</div></div>
   <article class="lab-panel lesson-content">
     <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>
-    <h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => {
+    ${lesson.readings ? `<h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => {
       const label = Array.isArray(id) ? id[lang === 'id' ? 0 : 1] : id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open');
       return `<tr><th scope="row">${eh(label)}</th>${numbers.map(item => `<td>${eh(lesson.transient && lang === 'id' ? item.replace('.', ',') : item)}</td>`).join('')}</tr>`;
-    }).join('')}</tbody></table>
+    }).join('')}</tbody></table>` : ''}
     ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>

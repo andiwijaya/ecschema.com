@@ -2,6 +2,7 @@ import { emptyCircuit, emptyMeter, part, wire } from './model.mjs';
 import { emptyScope } from './scope.mjs';
 import { buildICExample, icTemplates } from './ic-templates.mjs';
 import { buildPowerExample, powerTemplates } from './power-templates.mjs';
+import { boardTemplates, buildBoardExample } from './board-templates.mjs';
 
 export const templates = [
   {
@@ -117,7 +118,8 @@ export const templates = [
       [['K1 · lepas (502 ms)', 'K1 · release (502 ms)'], '—', '25 mA', '—']]
   },
   ...icTemplates,
-  ...powerTemplates
+  ...powerTemplates,
+  ...boardTemplates
 ];
 
 export function templateCircuit(slug, language = 'en') {
@@ -132,6 +134,10 @@ export function templateCircuit(slug, language = 'en') {
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (boardTemplates.includes(lesson)) {
+    buildBoardExample(circuit, lesson, { add, join, line });
+    return circuit;
+  }
   if (powerTemplates.includes(lesson)) {
     buildPowerExample(circuit, lesson, { add, join, line });
     return circuit;

@@ -194,7 +194,7 @@ test('relay settings persist, validate and reopen fresh while version 5 scope da
   run.synchronize(circuit);
   advance(circuit, run, 100);
   const loaded = importCircuit(exportCircuit(circuit));
-  assert.equal(loaded.version, 8);
+  assert.equal(loaded.version, 9);
   assert.deepEqual(loaded, circuit);
   assert.equal(coil(new TransientRun().synchronize(loaded)).position, 'nc');
   const previous = { ...templateCircuit('rc-low-pass'), version: 5 };

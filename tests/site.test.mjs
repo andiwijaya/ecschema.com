@@ -8,9 +8,24 @@ const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
 const read = path => readFileSync(new URL(path, output), 'utf8');
 
+test('the bilingual lab exposes both boards, the sketch editor and the three microcontroller exercises', () => {
+  for (const lang of ['id', 'en']) {
+    const lab = read(`${lang}/lab/index.html`);
+    for (const marker of ['data-tool="uno"', 'data-tool="esp32"', 'data-action="micro-press"', 'data-action="micro-release"',
+      'id="sketch-source"', 'id="sketch-serial"', 'data-action="sketch-apply"']) assert.ok(lab.includes(marker), marker);
+    const index = read(`${lang}/circuits/index.html`);
+    assert.match(index, /featured-example" data-example-card="arduino-enabled-blink"/);
+    for (const slug of ['arduino-enabled-blink', 'arduino-adc-pwm', 'esp32-gpio-adc-pwm']) {
+      const article = read(`${lang}/circuits/${slug}/index.html`);
+      assert.ok(article.includes(`href="/${lang}/lab/?circuit=${slug}"`));
+      assert.ok(article.includes(`data-share="/${lang}/circuits/${slug}/"`));
+    }
+  }
+});
+
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 68);
+  assert.equal(pages.length, 74);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +40,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 64);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 70);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;

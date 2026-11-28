@@ -7,6 +7,8 @@ export const strings = {
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
     generator: 'Signal generator', inductor: 'Inductor', mosfet: 'N-channel MOSFET', relay: 'Relay',
     opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: '12 V regulator',
+    uno: 'Arduino Uno R3', esp32: 'ESP32 DevKitC', 'gpio-voltage': '{id} is outside the board voltage range.',
+    'gpio-current': 'Current at {id} exceeds the model range. Check the load and other outputs on this net.',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -35,7 +37,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–8).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–9).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -50,6 +52,8 @@ export const strings = {
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
     generator: 'Generator sinyal', inductor: 'Induktor', mosfet: 'MOSFET kanal-N', relay: 'Relai',
     opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: 'Regulator 12 V',
+    uno: 'Arduino Uno R3', esp32: 'ESP32 DevKitC', 'gpio-voltage': 'Tegangan pada {id} di luar rentang board.',
+    'gpio-current': 'Arus pada {id} melebihi rentang model. Periksa beban dan keluaran lain pada jalur ini.',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -78,12 +82,43 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–8).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–9).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
     zoomNote: 'Ketuk dua terminal untuk menyambungkan. Ketuk kabel untuk memilih.', noValues: 'Pembacaan muncul saat simulasi berjalan.',
     choiceSave: 'Simpan perubahan', titleExamples: 'Berlatih dengan contoh rangkaian', pick: 'Muat contoh', lab: 'Lab Virtual', home: 'Beranda'
+  }
+};
+
+export const sketchStrings = {
+  en: {
+    editor: 'Sketch editor', board: 'Target board', code: 'Arduino sketch', apply: 'Apply sketch', edit: 'Edit sketch',
+    serial: 'Serial Monitor', clear: 'Clear serial', noSerial: 'Serial output appears here.', supply: 'Virtual USB power',
+    on: 'Powered', off: 'Power off', open: 'Enable button', press: 'Press', release: 'Release', setup: 'Sketch applied',
+    pending: 'Apply changes to run and save this sketch.', status: 'Sketch stopped', line: 'Line', jump: 'Go to line', limit: 'Up to four boards can run in one circuit.',
+    help: 'Supported Arduino API', reference: 'Arduino language reference', espReference: 'ESP32 pin reference', output: 'Pin voltage',
+    api: 'Use setup(), loop(), variables, helper functions, if/else, and while. GPIO uses pinMode(), digitalRead(), and digitalWrite(). Timing uses millis() and delay(). ADC and 8-bit PWM use analogRead() and analogWrite(). Library imports and features outside this subset produce a diagnostic.',
+    model: 'Virtual USB powers the board. GPIO outputs use 25 Ω series resistance. Uno uses 5 V logic and a 10-bit ADC. ESP32 uses 3.3 V logic and a 12-bit ADC modeled with a 3.1 V full scale. Readings are idealized.',
+    errors: { size: 'The sketch exceeds the model size or nesting limit.', syntax: 'Check the syntax near this token.', entry: 'Define a function without parameters.',
+      unsupported: 'This function is outside the supported API.', arguments: 'Check the arguments for this function.', variable: 'Check this variable or constant.',
+      number: 'The calculation does not produce a finite number.', budget: 'The sketch exceeded the execution limit. Check your loop or recursion.',
+      pin: 'This pin or pin mode is unsupported.', floating: 'Connect this input to a defined voltage.', voltage: 'This voltage is outside the board range.',
+      threshold: 'Input voltage is between LOW and HIGH.' }
+  },
+  id: {
+    editor: 'Editor sketch', board: 'Board tujuan', code: 'Sketch Arduino', apply: 'Terapkan sketch', edit: 'Edit sketch',
+    serial: 'Serial Monitor', clear: 'Bersihkan serial', noSerial: 'Keluaran serial muncul di sini.', supply: 'Suplai USB virtual',
+    on: 'Suplai aktif', off: 'Suplai mati', open: 'Tombol izin', press: 'Tekan', release: 'Lepas', setup: 'Sketch diterapkan',
+    pending: 'Terapkan perubahan untuk menjalankan dan menyimpan sketch ini.', status: 'Sketch berhenti', line: 'Baris', jump: 'Ke baris', limit: 'Satu rangkaian mendukung hingga empat board.',
+    help: 'API Arduino yang didukung', reference: 'Referensi bahasa Arduino', espReference: 'Referensi pin ESP32', output: 'Tegangan pin',
+    api: 'Gunakan setup(), loop(), variabel, fungsi bantuan, if/else, dan while. GPIO memakai pinMode(), digitalRead(), dan digitalWrite(). Waktu memakai millis() dan delay(). ADC dan PWM 8 bit memakai analogRead() dan analogWrite(). Impor pustaka dan fitur di luar cakupan ini menampilkan diagnostik.',
+    model: 'Board mendapat suplai dari USB virtual. Resistansi seri keluaran GPIO 25 Ω. Uno memakai logika 5 V dan ADC 10 bit. ESP32 memakai logika 3,3 V dan ADC 12 bit dengan skala penuh model 3,1 V. Pembacaan memakai model ideal.',
+    errors: { size: 'Sketch melebihi batas panjang kode atau kedalaman struktur.', syntax: 'Periksa sintaks di sekitar token ini.', entry: 'Definisikan fungsi tanpa parameter.',
+      unsupported: 'Fungsi ini berada di luar API yang didukung.', arguments: 'Periksa argumen fungsi ini.', variable: 'Periksa variabel atau konstanta ini.',
+      number: 'Perhitungan tidak menghasilkan angka berhingga.', budget: 'Sketch melebihi batas eksekusi. Periksa loop atau rekursi.',
+      pin: 'Pin atau mode pin ini di luar cakupan.', floating: 'Sambungkan masukan ini ke tegangan yang terdefinisi.', voltage: 'Tegangan ini di luar rentang board.',
+      threshold: 'Tegangan masukan berada di antara LOW dan HIGH.' }
   }
 };
 

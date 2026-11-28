@@ -2,7 +2,7 @@ import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit,
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
 import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
@@ -14,6 +14,7 @@ import { meterLessonCircuit, meterLessons } from './meter-lessons.mjs';
 import { ContinuityBuzzer } from './meter-audio.mjs';
 import { initializeMissions } from './mission-ui.mjs';
 import { missionStrings } from './mission-strings.mjs';
+import { boardLimit, boardPinLabel, boards, compileBoard, hasBoards } from './boards.mjs';
 import './share.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -29,6 +30,7 @@ const sc = scopeStrings[language];
 const mg = magneticStrings[language];
 const ic = icStrings[language];
 const power = powerStrings[language];
+const sk = sketchStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -45,7 +47,12 @@ const hasCapacitor = circuit => circuit.components.some(item => item.type === 'c
 const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
 const hasMagnetic = circuit => circuit.components.some(item => magneticTypes.includes(item.type));
 const hasTimer = circuit => circuit.components.some(item => item.type === 'timer555');
-const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit));
+const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit) || hasBoards(circuit));
+let sketchBoardId = '';
+const drafts = new Map();
+const draftKey = id => `${state.circuit.id}:${id}`;
+const sketchBoard = () => state.circuit.components.find(item => item.id === sketchBoardId && Object.hasOwn(boards, item.type));
+const microSwitch = () => hasBoards(state.circuit) ? state.circuit.components.find(item => item.type === 'switch' && item.id === 'S1') : null;
 const isTransient = () => !troubleshooting && usesTime(state.circuit);
 const clockFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
 const eventFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
@@ -199,6 +206,12 @@ function updateTimeControls() {
   $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
   renderICControls();
+  const enable = microSwitch();
+  $('#micro-controls').hidden = !enable;
+  if (enable) {
+    $('[data-action=micro-press]').setAttribute('aria-pressed', String(enable.closed));
+    $('[data-action=micro-release]').setAttribute('aria-pressed', String(!enable.closed));
+  }
   const gate = activeGateSwitch();
   $('#gate-controls').hidden = !gate;
   if (gate) for (const [action, closed] of [['gate-on', true], ['gate-off', false]]) {
@@ -250,12 +263,99 @@ function render() {
 
 function renderInstruments() {
   if (troubleshooting) return;
+  renderSketch();
   renderRelayMonitor();
   renderICMonitor();
   renderRegulatorMonitor();
-  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen, hasTimer(state.circuit));
+  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen, hasTimer(state.circuit) || hasBoards(state.circuit));
   if (state.scopeOpen && hasGenerator(state.circuit)) $('#transient-panel').hidden = true;
   else renderChart(state.circuit, transient, state.result);
+}
+
+function renderSketch() {
+  const items = state.circuit.components.filter(item => Object.hasOwn(boards, item.type));
+  $('#sketch-panel').hidden = !items.length;
+  if (!items.length) return;
+  const target = $('#sketch-board');
+  const listing = JSON.stringify(items.map(({ id, type }) => [id, type]));
+  if (listing !== target.dataset.items) {
+    target.dataset.items = listing;
+    target.replaceChildren(...items.map(({ id, type }) => element('option', `${id} · ${boards[type].name}`, { value: id })));
+  }
+  const item = sketchBoard() ?? items[0];
+  sketchBoardId = item.id;
+  if (target.value !== item.id) target.value = item.id;
+  const draft = drafts.get(draftKey(item.id));
+  const source = $('#sketch-source');
+  const text = draft?.text ?? item.sketch;
+  if (source.value !== text) source.value = text;
+  const entry = transient.boardStates.get(item.id)?.state;
+  const fault = draft?.fault ?? entry?.fault;
+  const message = fault ? sketchMessage(fault) : '';
+  meterText('sketch-error', message);
+  if (fault) {
+    $('#sketch-editor-details').open = true;
+    $('#sketch-error').dataset.line = String(fault.line);
+  }
+  $('[data-action=sketch-jump]').hidden = !fault;
+  $('[data-action=sketch-apply]').disabled = text === item.sketch;
+  meterText('sketch-changes', text !== item.sketch ? sk.pending : draft?.applied ? sk.setup : '');
+  const power = $('[data-action=micro-power]');
+  power.setAttribute('aria-pressed', String(item.powered));
+  meterText('sketch-power', fault && !draft?.fault ? sk.status : item.powered ? sk.on : sk.off);
+  const reading = state.result?.parts.get(item.id);
+  const activePins = [...(reading?.pins ?? [])].filter(([pin, volts]) => pin !== 'vcc' && (volts !== null || entry?.pins.has(pin)));
+  const values = $('#sketch-pins');
+  const signature = JSON.stringify(activePins.map(([pin, volts]) => [pin, quantity(volts, 'V')]));
+  if (values.dataset.signature !== signature) {
+    values.dataset.signature = signature;
+    values.replaceChildren(...activePins.map(([pin, volts]) => {
+      const dd = element('dd', quantity(volts, 'V'));
+      dd.dataset.sketchPin = pin;
+      const row = element('div');
+      row.append(element('dt', boardPinLabel(item.type, pin)), dd);
+      return row;
+    }));
+  }
+  const serial = $('#sketch-serial');
+  const output = entry?.serial || sk.noSerial;
+  if (serial.textContent !== output) {
+    serial.textContent = output;
+    serial.scrollTop = serial.scrollHeight;
+  }
+}
+
+function sketchMessage(error) {
+  const detail = error.detail ? ` (${error.detail})` : '';
+  return `${sk.line} ${error.line} · ${sk.errors[error.code] ?? sk.errors.syntax}${detail}`;
+}
+
+$('#sketch-board')?.addEventListener('change', event => { sketchBoardId = event.target.value; renderSketch(); });
+$('#sketch-source')?.addEventListener('input', event => {
+  const item = sketchBoard();
+  if (!item) return;
+  drafts.set(draftKey(item.id), { text: event.target.value });
+  renderSketch();
+});
+
+function applySketch() {
+  const item = sketchBoard();
+  if (!item) return;
+  const draft = drafts.get(draftKey(item.id));
+  if (!draft || draft.text === item.sketch) return;
+  try { compileBoard(item, draft.text); }
+  catch (error) {
+    draft.fault = error;
+    renderSketch();
+    return;
+  }
+  change(() => {
+    item.sketch = draft.text;
+    draft.applied = true;
+    delete draft.fault;
+    transient = new TransientRun();
+    state.simulation = 'ready';
+  });
 }
 
 const bit = value => value === true ? 'HIGH' : value === false ? 'LOW' : '—';
@@ -476,6 +576,12 @@ function renderInspector() {
   const remove = button(t.remove, removeSelection);
   remove.classList.add('danger');
   if (kind === 'component') actions.append(button(t.rotate, () => change(() => { item.rotation = (item.rotation + 90) % 360; }, { recalc: false })));
+  if (kind === 'component' && Object.hasOwn(boards, item.type)) actions.append(button(sk.edit, () => {
+    sketchBoardId = item.id;
+    renderSketch();
+    $('#sketch-editor-details').open = true;
+    $('#sketch-source').focus();
+  }));
   if (kind === 'wire') actions.append(button(t.branch, () => splitWire(item.id, null)));
   actions.append(remove);
   pane.replaceChildren(title);
@@ -686,6 +792,12 @@ function restore(from, to) {
   if (!from.length) return;
   to.push(record());
   const { storedState, ...previous } = from.pop();
+  const code = circuit => circuit.components.filter(item => Object.hasOwn(boards, item.type)).map(({ id, sketch }) => [id, sketch]);
+  if (JSON.stringify(code(state.circuit)) !== JSON.stringify(code(previous.circuit))) {
+    drafts.clear();
+    transient = new TransientRun();
+    if (usesTime(previous.circuit)) state.simulation = 'ready';
+  }
   if (state.circuit.id !== previous.circuit.id) {
     state.camera = circuitBounds(previous.circuit);
     transient = new TransientRun();
@@ -703,6 +815,7 @@ function chooseTool(tool) {
 
 function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready') {
   change(() => {
+    drafts.clear();
     transient = new TransientRun();
     Object.assign(state, { circuit, lesson, meterOpen, scopeOpen: Boolean(circuit.scope), selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation });
   });
@@ -800,6 +913,8 @@ const snap = value => clampPosition(Math.round(value / 10) * 10);
 
 function place(point) {
   if (state.circuit.components.length >= 200) { announce(t.limit); return; }
+  if (Object.hasOwn(boards, state.tool)
+    && state.circuit.components.filter(item => Object.hasOwn(boards, item.type)).length >= boardLimit) { announce(sk.limit); return; }
   change(() => {
     const item = part(state.circuit, state.tool, snap(point.x), snap(point.y));
     state.circuit.components.push(item);
@@ -970,8 +1085,14 @@ function renderSaved() {
 }
 
 function loadJson(text) {
-  try { load(importCircuit(text)); importDialog.close(); openDialog.close(); announce(t.loaded); }
-  catch { $('#import-error').textContent = t.invalidJson; }
+  try {
+    const circuit = importCircuit(text);
+    for (const item of circuit.components) if (Object.hasOwn(boards, item.type)) compileBoard(item);
+    load(circuit);
+    importDialog.close();
+    openDialog.close();
+    announce(t.loaded);
+  } catch (error) { $('#import-error').textContent = Number.isInteger(error.line) ? sketchMessage(error) : t.invalidJson; }
 }
 $('#import-form')?.addEventListener('submit', event => { event.preventDefault(); loadJson($('#import-text').value); });
 $('#import-file')?.addEventListener('change', async event => {
@@ -1003,6 +1124,22 @@ const actions = {
   'gate-off': () => setSwitch(activeGateSwitch(), false),
   'ic-first': () => { const action = icActions()?.rows[0]; if (action) setSwitch(action[1], action[2]); },
   'ic-second': () => { const action = icActions()?.rows[1]; if (action) setSwitch(action[1], action[2]); },
+  'micro-press': () => setSwitch(microSwitch(), true),
+  'micro-release': () => setSwitch(microSwitch(), false),
+  'micro-power': () => { const item = sketchBoard(); if (item) change(() => { item.powered = !item.powered; }); },
+  'sketch-apply': applySketch,
+  'sketch-jump': () => {
+    const source = $('#sketch-source');
+    const line = Number($('#sketch-error').dataset.line);
+    const from = source.value.split('\n').slice(0, line - 1).reduce((total, value) => total + value.length + 1, 0);
+    const end = source.value.indexOf('\n', from);
+    source.focus();
+    source.setSelectionRange(from, end < 0 ? source.value.length : end);
+  },
+  'serial-clear': () => {
+    const entry = transient.boardStates.get(sketchBoardId)?.state;
+    if (entry) { entry.serial = ''; renderSketch(); }
+  },
   enlarge: () => zoom(0.78),
   shrink: () => zoom(1.28),
   fit: () => { state.camera = circuitBounds(state.circuit); draw(); },

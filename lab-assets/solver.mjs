@@ -3,6 +3,7 @@ import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semico
 import { signalVoltage } from './signals.mjs';
 import { channelOn, magneticTypes, mosfet } from './magnetic.mjs';
 import { icBranches, initialTimer, integratedReading, integratedTypes, opampGain, outputCurrentLimit } from './integrated.mjs';
+import { boardBiases, boardPinLabel, boards } from './boards.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -100,7 +101,11 @@ function solveIsland(nodes, resistors, sources, reference, junctions = [], injec
   const stampConductance = (a, b, g) => {
     add(a, a, g); add(b, b, g); add(a, b, -g); add(b, a, -g);
   };
-  for (const r of resistors) stampConductance(index.get(r.a), index.get(r.b), 1 / r.ohms);
+  for (const r of resistors) {
+    const a = index.get(r.a), b = index.get(r.b);
+    stampConductance(a, b, 1 / r.ohms);
+    if (r.bias) { add(a, size, r.bias / r.ohms); add(b, size, -r.bias / r.ohms); }
+  }
   if (dt > 0) for (const capacitor of capacitors) {
     const a = index.get(capacitor.a), b = index.get(capacitor.b);
     if (a === b) continue;
@@ -213,7 +218,7 @@ function passiveReading(mode, a, b, first, second, parts) {
   if (capacitors.some(item => Math.abs(parts.get(item.id)?.voltage ?? item.voltage) > 1e-6)) return meterReading('charged');
   if (inductors.some(item => Math.abs(parts.get(item.id)?.current ?? item.current) > currentTolerance)) return meterReading('energized-inductor');
   // Sources in either island have a terminal reachable along a passive path.
-  if (first.sources.length || second.sources.length) return meterReading('powered');
+  if ([first, second].some(group => group.sources.length || group.resistors.some(r => r.bias !== undefined))) return meterReading('powered');
   if (capacitors.length || inductors.length) return meterReading('reactive');
   if (first !== second) return meterReading('open');
   if (mode === 'diode') {
@@ -284,7 +289,7 @@ export function createCircuitSolver(input) {
   return timing => solveCircuit(circuit, null, timing);
 }
 
-function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(),
+function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(), boardStates,
   dt = 0, time = 0, beforeEdge = false } = {}) {
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
@@ -304,6 +309,8 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
   }));
   const idleContacts = new Set(circuit.components.filter(c => c.type === 'changeover')
     .map(c => endpoint(c.id, c.position === 'charge' ? 'b' : 'a')));
+  const micros = circuit.components.filter(c => Object.hasOwn(boards, c.type));
+  for (const item of micros) for (const pin of types[item.type]) idleContacts.add(endpoint(item.id, pin));
   const relays = circuit.components.filter(c => c.type === 'relay').map(c => {
     const position = relayPositions.get(c.id) ? 'no' : 'nc';
     idleContacts.add(endpoint(c.id, position === 'no' ? 'nc' : 'no'));
@@ -342,6 +349,12 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     return { ...c, ohms, a, b, pa, pb, voltage: c.type === 'generator' ? signalVoltage(c.signal, time, beforeEdge) : sourceVoltage };
   });
   const nodesFor = edge => ({ ...edge, a: pinNodes.get(edge.pa), b: pinNodes.get(edge.pb) });
+  const gpio = micros.flatMap(item => boardBiases(item, boardStates?.get(item.id), time, beforeEdge)
+    .map(({ pin, voltage, ohms, output }) => {
+      const branch = nodesFor({ item, pin, bias: voltage, ohms, output, pa: endpoint(item.id, pin), pb: endpoint(item.id, 'g') });
+      islands.join(branch.a, branch.b);
+      return branch;
+    }));
   const capacitors = circuit.components.filter(c => c.type === 'capacitor').map(c => {
     const item = nodesFor({ ...c, pa: endpoint(c.id, 'a'), pb: endpoint(c.id, 'b'), farads: c.microfarads * 1e-6, voltage: voltages.get(c.id) ?? 0 });
     islands.join(item.a, item.b);
@@ -379,6 +392,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     groups.get(group).nodes.add(node);
   }
   for (const item of electrical) groups.get(islands.find(item.a))[item.type === 'resistor' ? 'resistors' : 'sources'].push(item);
+  for (const branch of gpio) groups.get(islands.find(branch.a)).resistors.push(branch);
   for (const item of capacitors) groups.get(islands.find(item.a)).capacitors.push(item);
   for (const device of controllers.filter(c => c.available)) groups.get(islands.find(device.pins.low)).controllers.push(device);
   for (const item of inductors) {
@@ -526,6 +540,27 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     if (current === null) continue;
     injectBranch(injection, pa, pb, current);
     if (type === 'resistor' && passiveInjection) injectBranch(passiveInjection, pa, pb, current);
+  }
+  for (const branch of gpio) {
+    const { item, pin, pa, pb, ohms, bias, output } = branch;
+    const voltage = difference(pa, pb);
+    if (voltage === null) continue;
+    const current = (voltage - bias) / ohms;
+    if ((output || pin === 'vcc') && Math.abs(current) > boards[item.type].outputLimit) {
+      warnings.push({ code: 'gpio-current', id: `${item.id} · ${boardPinLabel(item.type, pin)}` });
+    }
+    injectBranch(injection, pa, pb, current);
+    if (passiveInjection) injectBranch(passiveInjection, pa, pb, current);
+  }
+  for (const { id, type, powered } of micros) {
+    const ground = endpoint(id, 'g');
+    const pins = new Map(types[type].filter(pin => pin !== 'g').map(pin => [pin, difference(endpoint(id, pin), ground)]));
+    for (const [pin, voltage] of pins) {
+      if (voltage !== null && (voltage < -.05 || voltage > boards[type].voltage + .05)) {
+        warnings.push({ code: 'gpio-voltage', id: `${id} · ${boardPinLabel(type, pin)}` });
+      }
+    }
+    parts.set(id, { voltage: pins.get('vcc'), current: null, power: null, pins, powered });
   }
   for (const item of capacitors) {
     const { id, pa, pb, a, b, farads } = item;
