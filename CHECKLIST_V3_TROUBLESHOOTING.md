@@ -1,6 +1,6 @@
 # Checklist ECSchema V3 Troubleshooting
 
-**Implementasi dan pengujian V3 · 28 November 2026 WIB**
+**Rilis produksi terverifikasi · 28 November 2026 WIB**
 
 [Baseline rilis V2](CHECKLIST_V2_MULTIMETER.md) · [Spesifikasi multimeter V2](PRD_V2_MULTIMETER.md)
 
@@ -49,27 +49,33 @@ Tabel ini menjadi referensi untuk uji otomatis dan QA browser. Semua sumber pada
 | Nilai resistor melenceng | R1 berlabel 1 kΩ, tetapi nilai efektif 2 kΩ. Arus total turun dari 12 mA menjadi 6 mA. | Ukur 2 kΩ langsung pada R1 setelah baterai dilepas, atau ukur 12 V pada R1 dan 6 mA secara seri untuk menyimpulkan 2 kΩ. | Pada 12 V, arus kembali ke 12 mA. Resistor pengganti terbaca 1 kΩ dengan suplai dilepas. |
 | Pembagi tegangan dengan dua kemungkinan | R1 dan R2 masing-masing 1 kΩ saat sehat. R1 putus atau R2 korslet membuat titik tengah sama-sama 0 V. | Arus total membedakan R1 putus (0 mA) dari R2 korslet (12 mA). Dengan baterai dilepas, pengukuran pada R2 membedakan 1 kΩ dari 0 Ω. | Titik tengah 6 V dan arus total 6 mA setelah komponen yang rusak diganti pada masing-masing varian. |
 
-- [ ] Implementasikan dan verifikasi misi resistor seri putus dari laporan gangguan sampai hasil perbaikan.
-- [ ] Implementasikan dan verifikasi misi sakelar macet terbuka dengan pengujian posisi tertutup dan terbuka.
-- [ ] Implementasikan dan verifikasi misi resistor melenceng dengan bukti resistansi langsung dan bukti tegangan serta arus.
-- [ ] Implementasikan kedua varian pembagi tegangan. Uji bahwa pembacaan awal 0 V saja belum cukup, lalu verifikasi jalur diagnosis lewat arus maupun resistansi untuk masing-masing varian.
+- [x] Implementasikan dan verifikasi misi resistor seri putus dari laporan gangguan sampai hasil perbaikan.
+- [x] Implementasikan dan verifikasi misi sakelar macet terbuka dengan pengujian posisi tertutup dan terbuka.
+- [x] Implementasikan dan verifikasi misi resistor melenceng dengan bukti resistansi langsung dan bukti tegangan serta arus.
+- [x] Implementasikan kedua varian pembagi tegangan. Uji bahwa pembacaan awal 0 V saja belum cukup, lalu verifikasi jalur diagnosis lewat arus maupun resistansi untuk masing-masing varian.
 
 ## 5. Pengujian dan regresi
 
 - [x] Uji solver untuk rangkaian sehat, setiap kerusakan, dan rangkaian setelah diperbaiki. Periksa konsistensi tegangan, arus cabang, dan resistansi pada titik yang tepat.
-- [ ] Uji diagnosis salah, bukti kurang, mode atau port salah, baterai belum dilepas, ganti komponen keliru, dan pemulihan sesi setelah reload.
-- [ ] Jalankan keempat misi di browser internal pada desktop dan viewport HP. Uji pemasangan probe, catatan bukti, pengajuan diagnosis, dan perbaikan. Verifikasi Bahasa Indonesia, Inggris, dan navigasi keyboard.
-- [ ] Uji ulang empat mode DMM V2, enam contoh rangkaian, lab bebas, serta buka dan simpan JSON dari versi sebelumnya. Gunakan fixture atau input teks untuk QA JSON tanpa dialog file sistem operasi.
-- [ ] Jalankan tes otomatis, pemeriksaan sintaks, build, dan inspeksi console. Catat perangkat atau viewport, fixture, pembacaan aktual, dan keterbatasan pengujian.
+- [x] Uji diagnosis salah, bukti kurang, mode atau port salah, baterai belum dilepas, ganti komponen keliru, dan pemulihan sesi setelah reload.
+- [x] Jalankan keempat misi di browser internal pada desktop dan viewport HP. Uji pemasangan probe, catatan bukti, pengajuan diagnosis, dan perbaikan. Verifikasi Bahasa Indonesia, Inggris, dan navigasi keyboard.
+- [x] Uji ulang empat mode DMM V2, enam contoh rangkaian, lab bebas, serta buka dan simpan JSON dari versi sebelumnya. Gunakan fixture atau input teks untuk QA JSON tanpa dialog file sistem operasi.
+- [x] Jalankan tes otomatis, pemeriksaan sintaks, build, dan inspeksi console. Catat perangkat atau viewport, fixture, pembacaan aktual, dan keterbatasan pengujian.
 
 ## 6. Preview dan rilis
 
-- [ ] Jalankan build preview Cloudflare, ulangi misi pembagi tegangan untuk kedua varian, dan pastikan misi tersedia dari lab Indonesia serta Inggris.
-- [ ] Selesaikan temuan yang menghalangi diagnosis, memperlihatkan jawaban terlalu awal, atau meloloskan rangkaian yang belum diperbaiki.
-- [ ] Catat commit rilis dan verifikasi misi, pengukuran, dan perbaikan pada domain produksi melalui alur GitHub–Cloudflare Pages.
+- [x] Jalankan build preview Cloudflare, ulangi misi pembagi tegangan untuk kedua varian, dan pastikan misi tersedia dari lab Indonesia serta Inggris.
+- [x] Selesaikan temuan yang menghalangi diagnosis, memperlihatkan jawaban terlalu awal, atau meloloskan rangkaian yang belum diperbaiki.
+- [x] Catat commit rilis dan verifikasi misi, pengukuran, dan perbaikan pada domain produksi melalui alur GitHub–Cloudflare Pages.
 
 ## Bukti
 
 - 28 November 2026 WIB. Empat misi dan angka referensi disusun sebagai dasar implementasi dan QA V3.
 - Baseline produksi V2: commit `18ab4210a9b3`, aset `3a7cd96a8fbc`, contoh Hukum Ohm terbaca 12 V di DMM. Build V2 menghasilkan 22 halaman dan 33 tes lulus.
 - Build awal V3 menghasilkan 24 halaman dan 16 aset. Semua 43 tes otomatis lulus, termasuk 5 varian gangguan, kedua jalur bukti pembagi tegangan, dan pemisahan progres dari data lab bebas.
+- Preview Cloudflare `9ea6693` memakai aset `83524c07543a`. Pemeriksaan sintaks, 43 tes otomatis, dan build 24 halaman lulus. Console aplikasi bersih selama pengujian browser internal.
+- Empat misi selesai di desktop dan viewport HP 390 × 844 (lebar konten 375 CSS px). Resistor seri pulih ke 4 mA dengan jatuh tegangan 4 V dan 8 V. Sakelar pulih ke 12 mA ketika tertutup dan 0 A ketika terbuka. Resistor melenceng terbaca 2 kΩ sebelum dan 1 kΩ setelah diganti, dengan arus pulih dari 6 mA ke 12 mA.
+- Pembagi tegangan pulih ke 6 V dan 6 mA pada kedua varian. Pengujian desktop dan HP mencakup pembeda arus 0 A atau 12 mA dan resistansi R2 1 kΩ atau 0 Ω. Nilai 0 V saja, pembacaan 12 V pada terminal baterai sebagai bukti resistor putus, serta verifikasi dengan suplai terputus atau jalur arus terbuka ditolak. Reload dan pergantian bahasa mempertahankan catatan serta tahap misi.
+- Pada viewport HP, area sentuh terminal sakelar dan titik sambung yang berdekatan bertumpang tindih. Preview final memilih titik visual terdekat. Probe serta pemasangan ulang kabel dengan dua ketukan di lab bebas berhasil setelah perbaikan. Penempatan probe dengan Enter juga berhasil di desktop.
+- Regresi lab bebas mencakup enam pembacaan arus R1 sesuai contoh (12, 4, 12, 6, 12, dan 8 mA), empat mode DMM (12 V, 12 mA/0 A, 500 Ω, dan 0 Ω/`OL`), peringatan port, pembacaan 12 V dari probe yang dipulihkan melalui JSON V1, mode dan posisi probe dari JSON V2, serta simpan lokal dan ekspor teks. QA HP memakai viewport browser internal. QA JSON memakai kotak teks dan fixture, tanpa dialog unggah atau unduh.
+- Produksi Cloudflare Pages memakai [commit rilis `9ea6693`](https://github.com/andiwijaya/ecschema.com/commit/9ea66932050f9cd44682a903969bb9e1d7dcb0d4) dan aset `83524c07543a`. Empat misi, termasuk kedua varian pembagi tegangan, selesai melalui pengukuran, diagnosis, ganti komponen, dan verifikasi di `ecschema.com`. Bahasa Inggris mempertahankan hasil misi. URL canonical, tautan bahasa, dan pemuatan skrip Analytics juga terverifikasi pada rute produksi. Console aplikasi tidak mencatat error.
