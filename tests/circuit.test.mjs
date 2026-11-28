@@ -120,7 +120,7 @@ test('versioned persistence and round trips validate before loading', () => {
   assert.deepEqual(importCircuit(exportCircuit(circuit)), circuit);
   assert.throws(() => importCircuit('{'), /json/);
   const invalid = [
-    ['schema', c => c.version = 2], ['terminal', c => c.wires[0].a = 'missing:a'],
+    ['schema', c => c.version = 3], ['terminal', c => c.wires[0].a = 'missing:a'],
     ['component', c => c.components[0].type = 'diode'], ['duplicate', c => c.components.push(c.components[0])],
     ['resistance', c => c.components.find(i => i.type === 'resistor').ohms = 0],
     ['resistance', c => c.components.find(i => i.type === 'resistor').ohms = 1e7 + 1]

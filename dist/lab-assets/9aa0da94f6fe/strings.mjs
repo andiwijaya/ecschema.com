@@ -19,7 +19,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This file is not a valid ECSchema V1 circuit.', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This file is not a valid ECSchema circuit (V1 or V2).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Voltage is measured from A to B or + to −. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -46,11 +46,58 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema V1 yang valid.', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (V1 atau V2).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan diukur dari A ke B atau + ke −. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
     zoomNote: 'Ketuk dua terminal untuk menyambungkan. Ketuk kabel untuk memilih.', noValues: 'Pembacaan muncul saat simulasi berjalan.',
     choiceSave: 'Simpan perubahan', titleExamples: 'Belajar lewat enam rangkaian', pick: 'Muat contoh', lab: 'Lab Virtual', home: 'Beranda'
+  }
+};
+
+export const meterStrings = {
+  en: {
+    title: 'Multimeter', mode: 'Measurement mode', redPort: 'Red probe port', com: 'Black probe in COM',
+    modes: { voltage: 'DC voltage', current: 'DC current', resistance: 'Resistance', continuity: 'Continuity' },
+    red: 'Red probe', black: 'Black probe', placeRed: 'Place red probe', placeBlack: 'Place black probe',
+    removeRed: 'Disconnect red probe', removeBlack: 'Disconnect black probe', redMark: 'R',
+    picking: lead => `Tap a terminal or junction for the ${lead} probe.`,
+    attachment: (count, mode) => `${mode} · ${count}/2 probes`, reading: 'Multimeter reading',
+    sound: 'Buzzer', soundError: 'Audio is unavailable. Use the continuity indicator.',
+    branch: 'Meter connected as a branch', practice: 'Multimeter practice',
+    practiceLink: 'View exercises', load: 'Load exercise', practiceIntro: 'Load a circuit, start the simulation, and place the probes as described.',
+    help: {
+      voltage: 'Measure across two points in parallel.', current: 'Break the path and insert the meter in series.',
+      resistance: 'Disconnect the supply before placing the probes.', continuity: 'Disconnect the supply. A path of 50 Ω or less has continuity.'
+    },
+    status: {
+      paused: 'Start the simulation to read the meter.', 'missing-probes': 'Connect both probes.',
+      'wrong-port': 'Move the red probe to {port}.', indeterminate: 'Reading cannot be determined.',
+      short: 'Short circuit. Disconnect a probe from the source.', conflict: 'Conflicting ideal voltage sources.',
+      powered: 'Disconnect the power supply before measuring.', open: 'Open path.', openContinuity: 'No continuity · open path.',
+      connected: 'Continuity detected.', disconnected: 'No continuity.'
+    }
+  },
+  id: {
+    title: 'Multimeter', mode: 'Mode pengukuran', redPort: 'Port probe merah', com: 'Probe hitam di COM',
+    modes: { voltage: 'Tegangan DC', current: 'Arus DC', resistance: 'Resistansi', continuity: 'Kontinuitas' },
+    red: 'Probe merah', black: 'Probe hitam', placeRed: 'Pasang probe merah', placeBlack: 'Pasang probe hitam',
+    removeRed: 'Lepas probe merah', removeBlack: 'Lepas probe hitam', redMark: 'M',
+    picking: lead => `Ketuk terminal atau titik sambung untuk probe ${lead === 'red' ? 'merah' : 'hitam'}.`,
+    attachment: (count, mode) => `${mode} · ${count}/2 probe`, reading: 'Pembacaan multimeter',
+    sound: 'Buzzer', soundError: 'Audio tidak tersedia. Gunakan indikator kontinuitas.',
+    branch: 'Multimeter terhubung sebagai cabang', practice: 'Latihan multimeter',
+    practiceLink: 'Lihat latihan', load: 'Muat latihan', practiceIntro: 'Muat rangkaian, jalankan simulasi, lalu pasang probe sesuai langkah latihan.',
+    help: {
+      voltage: 'Ukur di antara dua titik secara paralel.', current: 'Putus jalur dan pasang multimeter secara seri.',
+      resistance: 'Putuskan suplai sebelum memasang probe.', continuity: 'Putuskan suplai. Kontinuitas terdeteksi pada jalur dengan resistansi hingga 50 Ω.'
+    },
+    status: {
+      paused: 'Jalankan simulasi untuk melihat pembacaan.', 'missing-probes': 'Pasang kedua probe.',
+      'wrong-port': 'Pindahkan probe merah ke {port}.', indeterminate: 'Pembacaan tak dapat ditentukan.',
+      short: 'Terjadi korslet. Lepas salah satu probe dari sumber.', conflict: 'Ada konflik antarsumber tegangan ideal.',
+      powered: 'Putuskan suplai daya sebelum mengukur.', open: 'Jalur terbuka.', openContinuity: 'Tidak tersambung · jalur terbuka.',
+      connected: 'Tersambung.', disconnected: 'Tidak tersambung.'
+    }
   }
 };

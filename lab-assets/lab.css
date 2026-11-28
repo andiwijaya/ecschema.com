@@ -62,3 +62,131 @@
 #schematic{touch-action:pan-y}#schematic[data-tool=pan],.part{touch-action:none}
 
 .compact-label{display:none}@media(max-width:670px){.history-button .wide-label{display:none}.history-button .compact-label{display:inline;font-size:1.12rem}.history-button{min-width:36px}}
+
+.meter-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #315555;
+  background: #122e30;
+}
+.canvas-panel .meter-toggle {
+  background: #d9f1e7;
+  border-color: #86bfb0;
+  color: #124f44;
+}
+.canvas-panel .meter-toggle[aria-expanded=true] { background: #b7e5d4; }
+.meter-summary {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+#meter-connection { color: #c4ded7; font-size: .86rem; overflow-wrap: anywhere; }
+#meter-value {
+  display: inline-block;
+  min-width: 67px;
+  border: 1px solid #578875;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #e1ffeb;
+  background: #173a31;
+  white-space: nowrap;
+  text-align: center;
+  font: 500 clamp(1.12rem, 2vw, 1.45rem)/1.18 var(--lab-mono);
+}
+#meter-status { font-size: .86rem; color: #d1e6df; overflow-wrap: anywhere; }
+.meter-summary[data-status=connected] #meter-status { color: #c2ffd9; font-weight: 750; }
+.meter-summary:is([data-status=short],[data-status=conflict],[data-status=powered],[data-status=wrong-port]) #meter-status { color: #ffd39a; }
+.meter-summary[data-sounding=true] #meter-value { border-color: #9ef3b8; }
+.meter-panel {
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid #315555;
+  background: #193638;
+}
+.meter-settings { display: flex; align-items: end; flex-wrap: wrap; gap: 7px 10px; }
+.meter-settings label { display: grid; gap: 3px; color: #e0f3ee; font-size: .86rem; }
+.meter-settings select {
+  min-height: 42px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #668986;
+  border-radius: 7px;
+  padding: 5px 7px;
+  background: #ecf8f4;
+  color: #123e37;
+}
+.meter-com { font: 500 .82rem var(--lab-mono); color: #d1e1df; margin-block: 0 11px; }
+.meter-help { color: #d4eae3; font-size: .87rem; margin: 6px 0; }
+.meter-help[role=status] { color: #ffd39a; }
+.meter-leads { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.meter-lead {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #5f817e;
+  border-radius: 8px;
+  background: #122c31;
+}
+.meter-lead-point {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: #daf4f2;
+  overflow-wrap: anywhere;
+  font-size: .85rem;
+}
+.meter-lead-red .meter-lead-point { color: #ffd3ce; }
+.meter-lead .meter-detach { width: 42px; font-size: 1.05rem; }
+.meter-panel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  min-height: 30px;
+  margin-top: 5px;
+  color: #f3db9c;
+  font-size: .86rem;
+}
+.meter-panel-footer a { color: #bff0df; text-decoration: underline; text-underline-offset: 3px; }
+#schematic[data-tool^=meter] { cursor: crosshair; }
+.meter-pin-ring { fill: none; stroke: currentColor; stroke-width: 2.4; pointer-events: none; }
+.meter-pin-label {
+  fill: currentColor;
+  paint-order: stroke;
+  stroke: var(--lab-board);
+  stroke-width: 3px;
+  font: 600 13px var(--lab-mono);
+  pointer-events: none;
+}
+.meter-red-mark { color: #ffb0a7; }
+.meter-com-mark { color: #a9ddff; }
+.meter-practice > p { margin: -7px 0 14px; color: var(--lab-muted); }
+.meter-practice .example-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 930px) {
+  .meter-practice .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 670px) {
+  .meter-strip, .meter-panel { padding-inline: 8px; }
+  .meter-summary { gap: 2px 7px; }
+  #meter-status { width: 100%; }
+  .meter-settings { gap: 5px 7px; }
+  .meter-settings label { font-size: .8rem; }
+  .meter-settings select { min-height: 41px; font-size: .9rem; }
+  .meter-com { margin-block-end: 3px; }
+  .meter-help, .meter-lead-point, .meter-panel-footer { font-size: .8rem; }
+  .meter-leads { gap: 5px; }
+  .meter-lead { padding: 4px; }
+  .meter-lead .lab-button { min-height: 44px; }
+  .meter-lead .meter-detach { width: 38px; }
+}
+@media (max-width: 370px) {
+  .meter-practice .example-grid { grid-template-columns: 1fr; }
+}

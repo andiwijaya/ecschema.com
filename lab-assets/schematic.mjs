@@ -1,4 +1,5 @@
 import { endpoint, junctionKey } from './model.mjs';
+import { meterStrings } from './strings.mjs';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 export const svg = (tag, attributes = {}, content) => {
@@ -212,6 +213,8 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const selected = junction && state.selection?.kind === 'junction' && state.selection.id === junction.id;
     const positive = circuit.probe.p === key;
     const negative = circuit.probe.n === key;
+    const red = circuit.meter?.red === key;
+    const black = circuit.meter?.black === key;
     const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : t[`pin${pin}`]}`;
     const group = button('g', { transform: `translate(${x} ${y})`, 'data-pin': key, class: `pin${active || selected ? ' selected' : ''}${positive ? ' positive-probe' : ''}${negative ? ' negative-probe' : ''}` }, label);
     group.append(svg('circle', { r: 5, class: 'pin-target' }));
@@ -221,6 +224,13 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     if (positive || negative) {
       group.append(svg('circle', { r: 10, class: 'probe-ring' }));
       group.append(svg('text', { x: 9, y: -9, class: 'probe-mark' }, positive && negative ? '+/−' : positive ? '+' : '−'));
+    }
+    if (red || black) {
+      const color = red ? 'meter-red-mark' : 'meter-com-mark';
+      const redLabel = meterStrings[lang].redMark;
+      const text = black ? red ? `${redLabel}/COM` : 'COM' : redLabel;
+      group.append(svg('circle', { r: 13, class: `meter-pin-ring ${color}` }));
+      group.append(svg('text', { x: 10, y: 20, class: `meter-pin-label ${color}`, 'aria-hidden': 'true' }, text));
     }
     pins.append(group);
   }

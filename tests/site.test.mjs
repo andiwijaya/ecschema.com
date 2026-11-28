@@ -40,6 +40,20 @@ test('bilingual sitemap, article share and example deep links agree', () => {
   assert.ok(read('robots.txt').includes(`${site}/sitemap.xml`));
 });
 
+test('both lab pages expose the DMM controls and all four exercises', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    for (const mode of ['voltage', 'current', 'resistance', 'continuity']) {
+      assert.ok(html.includes(`<option value="${mode}">`));
+      assert.ok(html.includes(`data-meter-lesson="${mode}"`));
+    }
+    assert.match(html, /aria-expanded="false" aria-controls="meter-panel"/);
+    assert.match(html, /<output id="meter-value" aria-label="[^"]+" aria-live="polite"/);
+    assert.ok(html.includes('<option value="v-ohm">V/Ω</option><option value="amp">A/mA</option>'));
+    assert.ok(html.includes('data-tool="meter-red"') && html.includes('data-tool="meter-black"'));
+  }
+});
+
 test('moving or rotating a symbol changes its geometry while terminal IDs stay stable', () => {
   const circuit = templateCircuit('ohms-law');
   const first = layout(circuit).get('R1:a');

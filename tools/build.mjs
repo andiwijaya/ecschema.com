@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { strings } from '../lab-assets/strings.mjs';
+import { meterStrings, strings } from '../lab-assets/strings.mjs';
+import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { templates } from '../lab-assets/templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -132,6 +133,7 @@ ${shareDialog(lang)}` });
 function lab(lang) {
   const t = strings[lang];
   const c = copy[lang];
+  const m = meterStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: labPath, title: t.app, description: c.description, bodyClass: 'lab-page', module: 'lab.mjs', current: 'lab', content: `
@@ -148,6 +150,7 @@ function lab(lang) {
       </div></section>
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
+        ${meterPanel(lang)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(t.zoomNote)}</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}</div>
       </section>
@@ -162,6 +165,10 @@ function lab(lang) {
       </aside>
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
+  </section>
+  <section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
+    <h2 id="meter-practice-heading">${eh(m.practice)}</h2><p>${eh(m.practiceIntro)}</p>
+    <div class="example-grid">${meterLessons.map(lesson => `<article class="example-card"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('')}</div>
   </section>
   <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">${eh(t.titleExamples)}</h2><div class="example-grid">${exampleCards(lang, true)}</div></section>
 </main>
@@ -180,6 +187,30 @@ ${shareDialog(lang)}
   ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
   <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
 </dialog>` });
+}
+
+function meterPanel(lang) {
+  const m = meterStrings[lang];
+  const lead = (key, choose, remove) => `<div class="meter-lead meter-lead-${key}">
+    <span class="meter-lead-point" id="meter-${key}-point"></span>
+    ${toolButton(`meter-${key}`, choose)}
+    <button class="lab-button meter-detach" data-action="meter-remove-${key}" type="button" aria-label="${eh(remove)}" title="${eh(remove)}"><span aria-hidden="true">×</span></button>
+  </div>`;
+  return `<div class="meter-strip">
+    <button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button>
+    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="${eh(m.reading)}" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+  </div>
+  <section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}" hidden>
+    <div class="meter-settings">
+      <label for="meter-mode">${eh(m.mode)}<select id="meter-mode">${Object.entries(m.modes).map(([mode, title]) => `<option value="${mode}">${eh(title)}</option>`).join('')}</select></label>
+      <label for="meter-port">${eh(m.redPort)}<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
+      <span class="meter-com">${eh(m.com)}</span>
+      <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>${eh(m.sound)}</button>
+    </div>
+    <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>${eh(m.soundError)}</p>
+    <div class="meter-leads">${lead('red', m.placeRed, m.removeRed)} ${lead('black', m.placeBlack, m.removeBlack)}</div>
+    <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">${eh(m.practiceLink)}</a></div>
+  </section>`;
 }
 
 function lessonIndex(lang) {

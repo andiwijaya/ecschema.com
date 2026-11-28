@@ -20,4 +20,6 @@ The simulation uses Modified Nodal Analysis. Current and power are signed by pas
 
 Circuits are stored locally and can be imported or exported as versioned JSON. The GA4 measurement ID is configured in `lab-assets/analytics.js`. The tag runs only on the production hostname and only after the visitor chooses to allow Analytics.
 
-See [CHECKLIST.md](CHECKLIST.md) for the release checklist and verification evidence.
+The V2 multimeter measures DC voltage, DC current, resistance, and continuity. Circuit schema 2 stores the meter mode, port and probe placement. V1 saves and JSON files still open with the original probe configuration.
+
+See the [V2 specification](PRD_V2_MULTIMETER.md) and [V2 checklist](CHECKLIST_V2_MULTIMETER.md) for verification evidence. The [V1 checklist](CHECKLIST.md) records the original release.

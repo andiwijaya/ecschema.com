@@ -1,4 +1,4 @@
-import { endpoint, endpoints, validateCircuit } from './model.mjs';
+import { endpoint, endpoints, meterPort, validateCircuit } from './model.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -14,6 +14,9 @@ class NodeSets {
 
 const sourceVoltage = 12;
 const groundKey = '#0';
+const meterEdge = '#meter';
+export const continuityLimit = 50;
+const meterReading = (status, value = null) => ({ status, value: Object.is(value, -0) ? 0 : value });
 
 export function solveLinearSystem(matrix) {
   const size = matrix.length;
@@ -79,7 +82,7 @@ function sourceConstraints(sources, nodes) {
   return { independent, ambiguous, warnings };
 }
 
-function solveIsland(nodes, resistors, sources, reference) {
+function solveIsland(nodes, resistors, sources, reference, injection = null) {
   const index = new Map(nodes.filter(node => node !== reference).map((node, i) => [node, i]));
   const size = index.size + sources.length;
   const matrix = Array.from({ length: size }, () => new Float64Array(size + 1));
@@ -93,12 +96,33 @@ function solveIsland(nodes, resistors, sources, reference) {
     add(a, s, 1); add(b, s, -1); add(s, a, 1); add(s, b, -1);
     matrix[s][size] = sourceVoltage;
   }
+  if (injection !== null) matrix[index.get(injection)][size] += 1;
   const solution = solveLinearSystem(matrix);
   if (!solution) return null;
   return {
     volts: new Map(nodes.map(node => [node, node === reference ? 0 : solution[index.get(node)]])),
     amps: new Map(sources.map((source, i) => [source.id, solution[index.size + i]]))
   };
+}
+
+function passiveReading(mode, a, b, first, second) {
+  // Any battery in either island has a terminal reachable along a passive path.
+  if (first.sources.length || second.sources.length) return meterReading('powered');
+  if (first !== second) return meterReading('open');
+  const ohms = a === b ? 0 : solveIsland([...first.nodes], first.resistors, [], b, a)?.volts.get(a);
+  if (!Number.isFinite(ohms) || ohms < 0) return meterReading('indeterminate');
+  if (mode === 'resistance') return meterReading('ok', ohms);
+  return meterReading(ohms <= continuityLimit + 1e-9 ? 'connected' : 'disconnected', ohms);
+}
+
+function addEdge(graph, edge) {
+  graph.get(edge.a).push(edge);
+  graph.get(edge.b).push(edge);
+}
+
+function injectBranch(injection, a, b, current) {
+  injection.set(a, (injection.get(a) ?? 0) - current);
+  injection.set(b, (injection.get(b) ?? 0) + current);
 }
 
 // An ideal connection carries uniquely determined current only when it is a bridge.
@@ -128,6 +152,9 @@ function bridgeCurrents(graph, injection, allowed) {
 
 export function solve(input) {
   const circuit = validateCircuit(input);
+  const meter = circuit.meter;
+  const complete = meter?.red != null && meter.black != null;
+  const isAmmeter = complete && meter.mode === 'current' && meter.port === meterPort(meter.mode);
   const keys = endpoints(circuit);
   const net = new NodeSets([...keys, groundKey]);
   const ideal = new Map([...keys, groundKey].map(key => [key, []]));
@@ -137,10 +164,10 @@ export function solve(input) {
     ...grounds.map(c => ({ id: `g:${c.id}`, a: endpoint(c.id, 'g'), b: groundKey })),
     ...circuit.components.filter(c => c.type === 'switch' && c.closed).map(c => ({ id: `s:${c.id}`, a: endpoint(c.id, 'a'), b: endpoint(c.id, 'b') }))
   ];
+  if (isAmmeter) joins.push({ id: meterEdge, a: meter.red, b: meter.black });
   for (const edge of joins) {
     net.join(edge.a, edge.b);
-    ideal.get(edge.a).push(edge);
-    ideal.get(edge.b).push(edge);
+    addEdge(ideal, edge);
   }
   const ref = net.find(groundKey);
   const pinNodes = new Map(keys.map(key => [key, net.find(key)]));
@@ -165,13 +192,15 @@ export function solve(input) {
   const relative = new Map();
   const amps = new Map();
   const badNets = new Set();
+  const faults = new Map();
   let floating = 0;
-  for (const { nodes: entries, resistors, sources } of groups.values()) {
+  for (const [group, { nodes: entries, resistors, sources }] of groups) {
     const nodes = [...entries];
     if (!entries.has(ref)) floating += nodes.length;
     const constraints = sourceConstraints(sources, nodes);
     warnings.push(...constraints.warnings);
-    if (constraints.warnings.some(w => w.code === 'short' || w.code === 'conflict')) continue;
+    const fault = constraints.warnings.find(w => w.code === 'short' || w.code === 'conflict');
+    if (fault) { faults.set(group, fault.code); continue; }
     const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0]);
     if (!computed) { warnings.push({ code: 'singular' }); continue; }
     for (const [node, volts] of computed.volts) {
@@ -193,13 +222,14 @@ export function solve(input) {
   };
   const parts = new Map();
   const injection = new Map();
+  const resistorInjection = isAmmeter ? new Map() : null;
   for (const { id, type, pa, pb, ohms } of electrical) {
     const voltage = difference(pa, pb);
     const current = type === 'battery' ? amps.get(id) ?? null : voltage === null ? null : voltage / ohms;
     parts.set(id, { voltage, current, power: voltage === null || current === null ? null : voltage * current });
     if (current === null) continue;
-    injection.set(pa, (injection.get(pa) ?? 0) - current);
-    injection.set(pb, (injection.get(pb) ?? 0) + current);
+    injectBranch(injection, pa, pb, current);
+    if (type === 'resistor' && resistorInjection) injectBranch(resistorInjection, pa, pb, current);
   }
   const calculated = bridgeCurrents(ideal, injection, key => relative.has(net.find(key)) && !badNets.has(net.find(key)));
   for (const c of circuit.components.filter(item => item.type === 'switch')) {
@@ -212,5 +242,26 @@ export function solve(input) {
   const nodeVolts = new Map(keys.map(key => [key, absolute.get(pinNodes.get(key)) ?? null]));
   const wireCurrents = new Map(circuit.wires.map(w => [w.id, calculated.get(`w:${w.id}`) ?? null]));
   const probe = circuit.probe.p === null ? null : difference(circuit.probe.p, circuit.probe.n ?? groundKey);
-  return { parts, nodeVolts, wireCurrents, probe, warnings };
+
+  function readMeter() {
+    if (!meter) return null;
+    if (meter.port !== meterPort(meter.mode)) return meterReading('wrong-port');
+    if (!complete) return meterReading('missing-probes');
+    const a = pinNodes.get(meter.red), b = pinNodes.get(meter.black);
+    const first = islands.find(a), second = islands.find(b);
+    if (meter.mode === 'resistance' || meter.mode === 'continuity') return passiveReading(meter.mode, a, b, groups.get(first), groups.get(second));
+    const fault = faults.get(first) ?? faults.get(second);
+    if (fault) return meterReading(fault);
+    if (!isAmmeter) {
+      const volts = difference(meter.red, meter.black);
+      return volts === null ? meterReading('indeterminate') : meterReading('ok', volts);
+    }
+    // Source currents can redistribute along loops of ideal conductors and sources.
+    // A meter edge that cuts this graph has a unique current from KCL and resistor injections.
+    for (const source of groups.get(first).sources) addEdge(ideal, { id: `b:${source.id}`, a: source.pa, b: source.pb });
+    const current = bridgeCurrents(ideal, resistorInjection, key => relative.has(net.find(key))).get(meterEdge);
+    return current === undefined ? meterReading('indeterminate') : meterReading('ok', current);
+  }
+
+  return { parts, nodeVolts, wireCurrents, probe, meter: readMeter(), warnings };
 }

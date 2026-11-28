@@ -11,8 +11,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Electronic Virtual Lab"><meta property="og:description" content="Build, simulate, and measure DC circuits in your browser. Start with an Ohm’s law example and explore series, parallel, and voltage dividers."><meta property="og:url" content="https://ecschema.com/en/lab/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/63c9a9d0f476/base.css"><link rel="stylesheet" href="/lab-assets/63c9a9d0f476/lab.css">
-<script defer src="/lab-assets/63c9a9d0f476/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/9aa0da94f6fe/base.css"><link rel="stylesheet" href="/lab-assets/9aa0da94f6fe/lab.css">
+<script defer src="/lab-assets/9aa0da94f6fe/analytics.js"></script>
 </head>
 <body class="lab-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -31,6 +31,29 @@
       </div></section>
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">Ohm’s Law</h2><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Pan</span></button> <button class="lab-button " data-action="enlarge" aria-label="Zoom in" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Zoom out" type="button">−</button><button class="lab-button " data-action="fit" type="button">Fit circuit</button></div></div>
+        <div class="meter-strip">
+    <button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">Multimeter</button>
+    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+  </div>
+  <section class="meter-panel" id="meter-panel" aria-label="Multimeter" hidden>
+    <div class="meter-settings">
+      <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option></select></label>
+      <label for="meter-port">Red probe port<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
+      <span class="meter-com">Black probe in COM</span>
+      <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>Buzzer</button>
+    </div>
+    <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>Audio is unavailable. Use the continuity indicator.</p>
+    <div class="meter-leads"><div class="meter-lead meter-lead-red">
+    <span class="meter-lead-point" id="meter-red-point"></span>
+    <button class="lab-button" data-tool="meter-red" aria-pressed="false" type="button"><span>Place red probe</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-red" type="button" aria-label="Disconnect red probe" title="Disconnect red probe"><span aria-hidden="true">×</span></button>
+  </div> <div class="meter-lead meter-lead-black">
+    <span class="meter-lead-point" id="meter-black-point"></span>
+    <button class="lab-button" data-tool="meter-black" aria-pressed="false" type="button"><span>Place black probe</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-black" type="button" aria-label="Disconnect black probe" title="Disconnect black probe"><span aria-hidden="true">×</span></button>
+  </div></div>
+    <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">View exercises</a></div>
+  </section>
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component, then tap the grid.</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Tap two terminals to wire them. Tap a wire to select it.</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">Show branch current</label><button class="lab-button " data-action="delete-selected" type="button" hidden>Delete wire</button></div>
       </section>
@@ -45,6 +68,10 @@
       </aside>
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Voltage is measured from A to B or + to −. Negative battery power means it supplies power.</p>
+  </section>
+  <section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
+    <h2 id="meter-practice-heading">Multimeter practice</h2><p>Load a circuit, start the simulation, and place the probes as described.</p>
+    <div class="example-grid"><article class="example-card"><h3>Measure a 12 V battery</h3><p>Choose DC voltage and use V/Ω. Tap B1 + with the red probe and B1 − with COM. Swap the leads to see −12 V.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="voltage" type="button" aria-label="Load exercise · Measure a 12 V battery">Load exercise</button></div></article><article class="example-card"><h3>Measure 12 mA in series</h3><p>Remove the horizontal wire between the top-left corner and R1 terminal A. Choose DC current and A/mA. Put red on the corner and COM on R1 terminal A. Open S1 to see the current fall to zero.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="current" type="button" aria-label="Load exercise · Measure 12 mA in series">Load exercise</button></div></article><article class="example-card"><h3>Measure two resistors in parallel</h3><p>The battery is disconnected. Choose Resistance and use V/Ω. Put the probes on terminals A and B of R1. The two 1 kΩ resistors together measure 500 Ω.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="resistance" type="button" aria-label="Load exercise · Measure two resistors in parallel">Load exercise</button></div></article><article class="example-card"><h3>Test switch continuity</h3><p>Choose Continuity and use V/Ω. Attach the probes to S1 terminals A and B. Toggle S1 and compare 0 Ω when closed with OL when open.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="continuity" type="button" aria-label="Load exercise · Test switch continuity">Load exercise</button></div></article></div>
   </section>
   <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">Learn with six circuits</h2><div class="example-grid"><article class="example-card" data-example-card="ohms-law"><h3>Ohm’s Law</h3><p>Predict how changing resistance changes current and power.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="ohms-law" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=ohms-law" data-title="Ohm’s Law">Share</button> <a href="/en/circuits/ohms-law/">Read the article</a></div></article>
 <article class="example-card" data-example-card="series"><h3>Series circuit</h3><p>Follow the same current through two resistors.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="series" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=series" data-title="Series circuit">Share</button> <a href="/en/circuits/series/">Read the article</a></div></article>
@@ -74,6 +101,6 @@
   <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Download JSON</button></div>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/63c9a9d0f476/lab.mjs"></script>
+<script type="module" src="/lab-assets/9aa0da94f6fe/lab.mjs"></script>
 </body>
 </html>

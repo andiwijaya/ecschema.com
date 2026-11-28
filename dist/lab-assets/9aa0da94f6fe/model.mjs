@@ -1,12 +1,16 @@
-export const version = 1;
+export const version = 2;
 export const types = { battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'] };
 export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
 export const copy = value => structuredClone(value);
 export const uid = () => crypto.randomUUID();
+export const meterModes = ['voltage', 'current', 'resistance', 'continuity'];
+export const meterPorts = ['v-ohm', 'amp'];
+export const meterPort = mode => mode === 'current' ? 'amp' : 'v-ohm';
+export const emptyMeter = () => ({ mode: 'voltage', port: 'v-ohm', red: null, black: null });
 
 export function emptyCircuit(name) {
-  return { version, id: uid(), name, components: [], junctions: [], wires: [], probe: { p: null, n: null } };
+  return { version, id: uid(), name, components: [], junctions: [], wires: [], probe: { p: null, n: null }, meter: null };
 }
 
 export function part(circuit, type, x, y) {
@@ -40,6 +44,9 @@ export function erase(circuit, kind, id) {
   circuit.wires = circuit.wires.filter(w => !keys.includes(w.a) && !keys.includes(w.b));
   if (keys.includes(circuit.probe.p)) circuit.probe.p = null;
   if (keys.includes(circuit.probe.n)) circuit.probe.n = null;
+  if (circuit.meter) {
+    for (const lead of ['red', 'black']) if (keys.includes(circuit.meter[lead])) circuit.meter[lead] = null;
+  }
 }
 
 const validID = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
@@ -50,7 +57,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const collection = (value, max) => Array.isArray(value) && value.length <= max && value.every(object);
 
 export function validateCircuit(data) {
-  if (!object(data) || data.version !== version) throw new Error('schema');
+  if (!object(data) || ![1, version].includes(data.version)) throw new Error('schema');
   if (!validID(data.id) || !validName(data.name) || !collection(data.components, 200) || !collection(data.junctions, 300) || !collection(data.wires, 1000)) throw new Error('format');
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
@@ -61,12 +68,20 @@ export function validateCircuit(data) {
   if (!data.wires.every(w => validID(w.id) && keys.has(w.a) && keys.has(w.b) && w.a !== w.b)) throw new Error('terminal');
   if (!unique(data.wires.map(w => [w.a, w.b].sort().join('|')))) throw new Error('duplicate');
   if (!object(data.probe) || ![data.probe.p, data.probe.n].every(key => key === null || keys.has(key))) throw new Error('terminal');
+  let meter = null;
+  if (data.version === version && data.meter != null) {
+    if (!object(data.meter)) throw new Error('meter');
+    const { mode, port, red, black } = data.meter;
+    if (!meterModes.includes(mode) || !meterPorts.includes(port)) throw new Error('meter');
+    if (![red, black].every(key => key === null || keys.has(key))) throw new Error('terminal');
+    meter = { mode, port, red, black };
+  }
   return {
     version, id: data.id, name: data.name.trim(),
     components: data.components.map(({ id, type, x, y, rotation, ohms, closed }) => ({ id, type, x, y, rotation, ...(type === 'resistor' ? { ohms } : type === 'switch' ? { closed } : {}) })),
     junctions: data.junctions.map(({ id, x, y }) => ({ id, x, y })),
     wires: data.wires.map(({ id, a, b }) => ({ id, a, b })),
-    probe: { p: data.probe.p, n: data.probe.n }
+    probe: { p: data.probe.p, n: data.probe.n }, meter
   };
 }
 
@@ -79,9 +94,10 @@ export function importCircuit(text) {
 
 export const exportCircuit = circuit => JSON.stringify(validateCircuit(circuit), null, 2);
 
-const storageKey = 'ecschema.circuits.v1';
+const storageKey = 'ecschema.circuits.v2';
+const previousStorageKey = 'ecschema.circuits.v1';
 export function readSaved(storage) {
-  const data = JSON.parse(storage.getItem(storageKey) ?? '[]');
+  const data = JSON.parse(storage.getItem(storageKey) ?? storage.getItem(previousStorageKey) ?? '[]');
   if (!Array.isArray(data)) throw new Error('format');
   return data.flatMap(item => {
     try { return [validateCircuit(item)]; } catch { return []; }
