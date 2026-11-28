@@ -1,22 +1,23 @@
 # ECSchema
 
-ECSchema is a fast, bilingual foundation for learning electronics through a structured competency path.
+ECSchema is a bilingual, static electronics lab for building, simulating and measuring DC circuits in the browser.
 
-## Routes
+- `/id/` and `/en/` are the respective homepages.
+- `/id/lab/` and `/en/lab/` open a ready-to-run Ohm’s Law example. Add `?circuit=voltage-divider` to open a particular example.
+- `/id/circuits/` and `/en/circuits/` link to the six localized articles.
 
-- `/en/` — English homepage
-- `/id/` — Bahasa Indonesia homepage
+## Build and test
 
-## Structure
+```powershell
+node tools/build.mjs
+node --test
+python -m http.server 8817 --bind 127.0.0.1 --directory dist
+```
 
-The site is intentionally static and content-first. The homepage establishes the ECSchema visual language, competency progression, project mapping, responsive layout, language switching, SEO metadata, sitemap, robots policy, and supplied brand artwork.
+`tools/build.mjs` generates the static HTML, sitemap and fingerprinted assets in `dist/`. Browser modules and bilingual example content live in `lab-assets/`. Cloudflare Pages serves `dist/` and automatically deploys updates to the GitHub repository’s `main` branch. Commit the generated output alongside source changes.
 
-## Local preview
+The simulation uses Modified Nodal Analysis. Current and power are signed by passive convention. Floating groups have no absolute voltage. When the voltage difference inside a floating group is defined, a differential probe can still display it. A bridge in the ideal connection graph can report its current if the associated source currents are determined. The solver reports consistent redundant sources and rejects conflicting or shorted ideal sources without producing invented current values.
 
-Serve the repository root with any static file server. The deployable output is in `dist/`.
+Circuits are stored locally and can be imported or exported as versioned JSON. The GA4 measurement ID is configured in `lab-assets/analytics.js`. The tag runs only on the production hostname and only after the visitor chooses to allow Analytics.
 
-## Repository
-
-Production source: https://github.com/andiwijaya/ecschema.com
-
-Cloudflare Pages deploys the `main` branch automatically.
+See [CHECKLIST.md](CHECKLIST.md) for the release checklist and verification evidence.

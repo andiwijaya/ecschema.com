@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import test from 'node:test';
+import { layout, route, closestPoint } from '../lab-assets/schematic.mjs';
+import { templateCircuit, templates } from '../lab-assets/templates.mjs';
+
+const output = new URL('../dist/', import.meta.url);
+const site = 'https://ecschema.com';
+const read = path => readFileSync(new URL(path, output), 'utf8');
+
+test('all rendered links and assets exist under the intended public routes', () => {
+  const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
+  assert.equal(pages.length, 21);
+  for (const page of pages) {
+    const html = read(page.replaceAll('\\', '/'));
+    assert.match(html, /<html lang="(?:en|id)">/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/ecschema.com\/[^"<]*">/);
+    assert.match(html, /<meta name="description" content="[^"<]+">/);
+    for (const match of html.matchAll(/\b(?:href|src|data-share)="(\/[^"#?]+)(?:[?#][^"]*)?"/g)) {
+      const path = match[1].endsWith('/') ? `${match[1]}index.html` : match[1];
+      assert.ok(existsSync(new URL(path.slice(1), output)), `${page} → ${path}`);
+    }
+  }
+});
+
+test('bilingual sitemap, article share and example deep links agree', () => {
+  const sitemap = read('sitemap.xml');
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 18);
+  for (const lang of ['id', 'en']) {
+    for (const { slug } of templates) {
+      const article = `/${lang}/circuits/${slug}/`;
+      const example = `/${lang}/lab/?circuit=${slug}`;
+      const html = read(`${article.slice(1)}index.html`);
+      assert.ok(sitemap.includes(`<loc>${site}${article}</loc>`));
+      assert.ok(html.includes(`data-share="${article}"`));
+      assert.ok(html.includes(`href="${example}"`));
+      assert.ok(read(`${lang}/lab/index.html`).includes(`data-share="${example}"`));
+    }
+  }
+  assert.ok(read('robots.txt').includes(`${site}/sitemap.xml`));
+});
+
+test('moving or rotating a symbol changes its geometry while terminal IDs stay stable', () => {
+  const circuit = templateCircuit('ohms-law');
+  const first = layout(circuit).get('R1:a');
+  const r = circuit.components.find(component => component.id === 'R1');
+  r.rotation = 90;
+  r.x += 20;
+  const second = layout(circuit).get('R1:a');
+  assert.deepEqual([second.x - first.x, second.y - first.y], [68, -48]);
+  assert.ok(circuit.wires.some(w => w.b === 'R1:a'));
+  const line = route({ x: 0, y: 0 }, { x: 80, y: 40 });
+  assert.deepEqual(closestPoint(line, { x: 42, y: 30 }), { x: 40, y: 30 });
+});

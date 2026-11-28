@@ -1,0 +1,252 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { strings } from '../lab-assets/strings.mjs';
+import { templates } from '../lab-assets/templates.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const output = resolve(root, 'dist');
+const origin = 'https://ecschema.com';
+const sourceAssets = resolve(root, 'lab-assets');
+const assets = [];
+for (const file of (await readdir(sourceAssets)).sort()) assets.push([file, await readFile(join(sourceAssets, file))]);
+assets.push(['base.css', await readFile(join(root, 'styles.css'))]);
+const digest = createHash('sha256');
+for (const [file, bytes] of assets) digest.update(file).update(bytes);
+const version = digest.digest('hex').slice(0, 12);
+const labAsset = file => `/lab-assets/${version}/${file}`;
+const pagePath = (lang, suffix = '') => `/${lang}/${suffix}`;
+const labPath = lang => pagePath(lang, 'lab/');
+const lessonsPath = lang => pagePath(lang, 'circuits/');
+const articlePath = (lang, slug) => `${lessonsPath(lang)}${slug}/`;
+const privacyPath = lang => pagePath(lang, 'privacy/');
+const other = lang => lang === 'id' ? 'en' : 'id';
+const assetPath = file => resolve(output, file.replace(/^\//, ''));
+const eh = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+const copy = {
+  en: {
+    description: 'Build, simulate, and measure DC circuits in your browser. Start with an Ohm’s law example and explore series, parallel, and voltage dividers.',
+    jump: 'Skip to content', language: 'Indonesia', homeTitle: 'Learn electronics by building circuits', headline: 'Build the circuit. Then measure it.',
+    homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
+    launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Ohm’s law schematic with a 12 V battery, 1 kΩ resistor and 12 mA current',
+    practice: 'Start with a circuit', practiceText: 'Every example has a circuit you can run and an article with the calculations behind it.',
+    articleIndex: 'DC circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
+    shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
+    privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
+    analyticsText: 'If you allow Analytics, Google Analytics measures page visits. ECSchema uses its reporting to understand which pages are used. Analytics is optional and you can change your choice any time using the Analytics preferences button.',
+    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Read six DC circuit lessons with calculations and interactive schematic examples.'
+  },
+  id: {
+    description: 'Rakit, simulasikan, dan ukur rangkaian DC di browser. Mulai dari Hukum Ohm, lalu pelajari rangkaian seri, paralel, dan pembagi tegangan.',
+    jump: 'Lewati ke konten', language: 'English', homeTitle: 'Belajar elektronika dengan merakit rangkaian', headline: 'Rakit rangkaiannya. Lalu ukur hasilnya.',
+    homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
+    launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Skema Hukum Ohm dengan baterai 12 V, resistor 1 kΩ, dan arus 12 mA',
+    practice: 'Mulai dari satu rangkaian', practiceText: 'Setiap contoh bisa dijalankan di lab dan dilengkapi artikel yang menjelaskan perhitungannya.',
+    articleIndex: 'Artikel rangkaian DC', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
+    shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
+    privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
+    analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman. ECSchema memakai laporannya untuk memahami halaman mana yang digunakan. Analytics bersifat opsional dan pilihan Anda bisa diubah kapan saja lewat tombol Preferensi Analytics.',
+    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari enam rangkaian DC dengan penjelasan, perhitungan, dan contoh skema interaktif.'
+  }
+};
+
+const symbolPaths = {
+  battery: 'M1 13h9m0-8v16m5-13v10m0-5h8', resistor: 'M1 13h4l2-4 3 8 3-8 3 8 3-4h4',
+  switch: 'M1 13h6m2-1 8-6m0 7h6', ground: 'M12 3v12m-8 0h16m-12 3h8m-6 3h4',
+  wire: 'M3 7h9v12h9', voltprobe: 'M7 20V7h10m-5-4v8m4 8h6'
+};
+
+const labButton = (action, label, css = '') => `<button class="lab-button ${css}" data-action="${action}" type="button">${eh(label)}</button>`;
+const toolButton = (action, label, icon) => `<button class="${icon ? 'tool' : 'lab-button'}" data-tool="${action}" aria-pressed="false" type="button">${icon ? `<svg viewBox="0 0 24 25" aria-hidden="true"><path d="${symbolPaths[icon]}"/></svg>` : ''}<span>${eh(label)}</span></button>`;
+const callToAction = (href, label, css = '') => `<a class="lab-link ${css}" href="${eh(href)}">${eh(label)}</a>`;
+const shareButton = (url, label, title) => `<button class="lab-button" type="button" data-share="${eh(url)}" data-title="${eh(title)}">${eh(label)}</button>`;
+const dialogClose = label => `<form method="dialog"><button class="lab-button dialog-close">${eh(label)}</button></form>`;
+const scriptTag = file => `<script type="module" src="${labAsset(file)}"></script>`;
+const alternateEntries = (lang, path) => ['en', 'id'].map(locale => ({ locale, url: origin + path(locale) })).concat({ locale: 'x-default', url: origin + path('en') });
+
+function shareDialog(lang) {
+  const c = copy[lang];
+  return `<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  ${dialogClose(strings[lang].close)}<h2 id="share-title">${eh(c.shareTitle)}</h2>
+  <label for="share-url">${eh(c.shareLabel)}</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="${eh(c.copied)}" data-fallback="${eh(c.copyFallback)}">${eh(c.copy)}</button><button class="lab-button" type="button" data-native hidden>${eh(c.native)}</button></div>
+  <p role="status"></p>
+</dialog>`;
+}
+
+function shell({ lang, path, title, description, content, bodyClass = 'lesson-page', module, current, noindex = false }) {
+  const c = copy[lang];
+  const t = strings[lang];
+  const canonical = origin + path(lang);
+  const alternates = alternateEntries(lang, path).map(({ locale, url }) => `<link rel="alternate" hreflang="${locale}" href="${url}">`).join('\n');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${eh(title)} | ECSchema</title><meta name="description" content="${eh(description)}">
+<link rel="canonical" href="${canonical}">
+${alternates}
+${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
+<meta property="og:type" content="${current === 'article' ? 'article' : 'website'}"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="${eh(title)}"><meta property="og:description" content="${eh(description)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${lang === 'id' ? 'id_ID' : 'en_US'}">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
+<script defer src="${labAsset('analytics.js')}"></script>
+</head>
+<body class="${bodyClass}">
+<a class="skip-link" href="#main-content">${eh(c.jump)}</a>
+<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div></header>
+${content}
+<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>
+${module ? scriptTag(module) : ''}
+</body>
+</html>
+`;
+}
+
+function exampleCards(lang, inLab) {
+  const t = strings[lang];
+  return templates.map(lesson => {
+    const [title, description] = lesson[lang];
+    const url = `${labPath(lang)}?circuit=${lesson.slug}`;
+    const use = inLab ? `<button class="lab-button" type="button" data-example="${lesson.slug}" aria-pressed="false">${eh(t.pick)}</button>` : callToAction(url, copy[lang].try);
+    return `<article class="example-card" data-example-card="${lesson.slug}"><h3>${eh(title)}</h3><p>${eh(description)}</p><div class="detail-actions">${use} ${shareButton(url, t.share, title)} <a href="${articlePath(lang, lesson.slug)}">${eh(t.article)}</a></div></article>`;
+  }).join('\n');
+}
+
+function home(lang) {
+  const c = copy[lang];
+  return shell({ lang, path: pagePath, title: c.homeTitle, description: c.description, module: 'share.mjs', content: `
+<main id="main-content">
+  <section class="home-lab" aria-labelledby="home-headline">
+    <div><h1 id="home-headline">${eh(c.headline)}</h1><p>${eh(c.homeText)}</p><div class="detail-actions">${callToAction(labPath(lang), c.launch, 'prominent')} ${callToAction(lessonsPath(lang), c.explore)}</div></div>
+    <img src="${labAsset('preview.svg')}" alt="${eh(c.preview)}" width="640" height="400" fetchpriority="high">
+  </section>
+  <section class="lab-main examples home-examples" aria-labelledby="home-examples"><h2 id="home-examples">${eh(c.practice)}</h2><p>${eh(c.practiceText)}</p><div class="example-grid">${exampleCards(lang, false)}</div></section>
+</main>
+${shareDialog(lang)}` });
+}
+
+function lab(lang) {
+  const t = strings[lang];
+  const c = copy[lang];
+  const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
+  return shell({ lang, path: labPath, title: t.app, description: c.description, bodyClass: 'lab-page', module: 'lab.mjs', current: 'lab', content: `
+<main class="lab-main" id="lab">
+  <div class="lab-intro" id="main-content"><h1>${eh(t.app)}</h1><p>${eh(t.heading)}</p></div>
+  <section id="workbench" aria-label="${eh(t.app)}">
+    <div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
+      <div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save], ['undo', t.undo], ['redo', t.redo]])}</div>
+      <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop], ['reset', t.reset]])}</div>
+    </div>
+    <div class="lab-layout">
+      <section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
+        ${['battery', 'resistor', 'switch', 'ground', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+      </div></section>
+      <section class="canvas-panel" aria-labelledby="circuit-name">
+        <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
+        <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
+        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(t.zoomNote)}</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}</div>
+      </section>
+      <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
+        <section><h2 id="inspector-heading">${eh(t.inspect)}</h2><div id="component-detail"></div></section>
+        <section><h2>${eh(t.voltprobe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+          <dl class="readings"><dt>${eh(t.positive)}</dt><dd id="probe-positive"></dd><dt>${eh(t.negative)}</dt><dd id="probe-negative"></dd></dl>
+          <div class="detail-actions">${toolButton('probe-p', t.selectP)} ${toolButton('probe-n', t.selectN)} ${labButton('clear-probe', t.clearProbe)}</div>
+          <p class="dim" id="probe-note"></p>
+        </section>
+        <section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+      </aside>
+    </div>
+    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
+  </section>
+  <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">${eh(t.titleExamples)}</h2><div class="example-grid">${exampleCards(lang, true)}</div></section>
+</main>
+${shareDialog(lang)}
+<dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">
+  ${dialogClose(t.close)}<h2 id="save-title">${eh(t.saveTitle)}</h2><form id="save-form"><label for="save-name">${eh(t.circuitName)}</label><input id="save-name" maxlength="100" required><p id="save-error" role="alert"></p><div class="detail-actions"><button class="lab-button prominent" type="submit">${eh(t.choiceSave)}</button></div></form>
+</dialog>
+<dialog class="lab-dialog" id="open-dialog" aria-labelledby="open-title">
+  ${dialogClose(t.close)}<h2 id="open-title">${eh(t.openTitle)}</h2><div id="saved-list"></div><p id="open-error" role="alert"></p><div class="detail-actions">${labButton('import', t.import)} ${labButton('export', t.export)}</div>
+</dialog>
+<dialog class="lab-dialog" id="import-dialog" aria-labelledby="import-title">
+  ${dialogClose(t.close)}<h2 id="import-title">${eh(t.import)}</h2><form id="import-form"><label for="import-text">${eh(t.jsonText)}</label><textarea id="import-text" required maxlength="1000000" spellcheck="false"></textarea><div class="detail-actions"><button class="lab-button prominent" type="submit">${eh(t.loadJson)}</button></div></form>
+  <label for="import-file">${eh(t.chooseFile)}</label><input type="file" id="import-file" accept=".json,application/json"><p id="import-error" role="alert"></p>
+</dialog>
+<dialog class="lab-dialog" id="export-dialog" aria-labelledby="export-title">
+  ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
+  <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
+</dialog>` });
+}
+
+function lessonIndex(lang) {
+  const c = copy[lang];
+  return shell({ lang, path: lessonsPath, title: c.articleIndex, description: c.listDescription, module: 'share.mjs', current: 'articles', content: `
+<main class="lab-main" id="main-content">
+  <div class="lesson-hero"><h1>${eh(c.articleIndex)}</h1><p>${eh(c.listDescription)}</p></div>
+  <div class="example-grid">${exampleCards(lang, false)}</div>
+</main>
+${shareDialog(lang)}` });
+}
+
+function lessonPage(lang, lesson) {
+  const t = strings[lang];
+  const c = copy[lang];
+  const [title, description, explanation, experiment] = lesson[lang];
+  const path = locale => articlePath(locale, lesson.slug);
+  return shell({ lang, path, title, description, module: 'share.mjs', current: 'article', content: `
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(`${labPath(lang)}?circuit=${lesson.slug}`, c.try, 'prominent')} ${shareButton(path(lang), t.share, title)}</div></div>
+  <article class="lab-panel lesson-content">
+    <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>
+    <h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => `<tr><th scope="row">${eh(id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open'))}</th>${numbers.map(item => `<td>${eh(item)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
+  </article>
+</main>
+${shareDialog(lang)}` });
+}
+
+function privacy(lang) {
+  const c = copy[lang];
+  return shell({ lang, path: privacyPath, title: c.privacy, description: c.privacyText, noindex: true, content: `
+<main id="main-content" class="lesson-main">
+  <div class="lesson-hero"><h1>${eh(c.privacy)}</h1></div>
+  <article class="lab-panel lesson-content"><p>${eh(c.privacyText)}</p><p>${eh(c.analyticsText)}</p><p><a href="https://policies.google.com/technologies/partner-sites">${eh(c.analyticsLink)}</a></p></article>
+</main>` });
+}
+
+const pages = new Map([['/', home('en')]]);
+for (const lang of ['en', 'id']) {
+  pages.set(pagePath(lang), home(lang));
+  pages.set(labPath(lang), lab(lang));
+  pages.set(lessonsPath(lang), lessonIndex(lang));
+  pages.set(privacyPath(lang), privacy(lang));
+  for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
+}
+const pageFamilies = [pagePath, labPath, lessonsPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}
+</urlset>
+`;
+
+// The Pages project serves the checked-in static output directly.
+await mkdir(output, { recursive: true });
+for (const old of ['assets', 'lab-assets', 'script.js', 'styles.css', 'README.md']) await rm(join(output, old), { recursive: true, force: true });
+for (const [route, html] of pages) {
+  const path = assetPath(`${route}index.html`);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, html);
+}
+for (const [name, bytes] of assets) {
+  const path = assetPath(labAsset(name));
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, bytes);
+}
+for (const file of ['favicon.svg', 'robots.txt']) await copyFile(join(root, file), join(output, file));
+await writeFile(join(output, 'sitemap.xml'), sitemap);
+await writeFile(join(output, '_redirects'), '/lab /en/lab/ 302\n/lab/ /en/lab/ 302\n');
+await writeFile(join(output, '_headers'), '/lab-assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+console.log(`Built ${pages.size} pages and ${assets.length} fingerprinted lab assets (${version}).`);

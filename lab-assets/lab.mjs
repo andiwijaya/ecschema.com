@@ -1,0 +1,511 @@
+import { copy, deleteSaved, emptyCircuit, erase, exportCircuit, importCircuit, junctionKey, part, readSaved, resistanceValid, saveCircuit, uid, wire } from './model.mjs';
+import { circuitBounds, closestPoint, formatQuantity, layout, route, viewOf } from './schematic.mjs';
+import { solve } from './solver.mjs';
+import { templateCircuit, templates } from './templates.mjs';
+import { strings } from './strings.mjs';
+import './share.mjs';
+
+const $ = selector => document.querySelector(selector);
+const page = $('#lab');
+const board = $('#schematic');
+const language = document.documentElement.lang;
+const t = strings[language];
+const circuitParam = new URLSearchParams(location.search).get('circuit');
+const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
+const handoffKey = 'ecschema.lab.language';
+const state = {
+  circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
+  camera: null, selection: null, tool: null, pending: null, showCurrent: false,
+  simulation: 'ready', result: null, solveError: false, past: [], future: []
+};
+try {
+  const handoff = JSON.parse(sessionStorage.getItem(handoffKey) ?? 'null');
+  sessionStorage.removeItem(handoffKey);
+  if (handoff?.locale === language) {
+    state.circuit = importCircuit(handoff.circuit);
+    state.lesson = handoff.lesson;
+    state.simulation = handoff.simulation;
+  }
+} catch { /* A damaged or unavailable session draft does not block the lab. */ }
+state.camera = circuitBounds(state.circuit);
+
+function element(tag, content, properties = {}) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  for (const [key, value] of Object.entries(properties)) node[key] = value;
+  return node;
+}
+
+function button(label, action) {
+  const btn = element('button', label, { type: 'button', className: 'lab-button' });
+  btn.addEventListener('click', action);
+  return btn;
+}
+
+function announce(message) { $('#action-status').textContent = message; }
+const quantity = (value, unit) => formatQuantity(value, unit, language);
+const record = () => ({ circuit: copy(state.circuit), lesson: state.lesson });
+const selectedItem = () => {
+  if (!state.selection) return null;
+  const list = { component: 'components', wire: 'wires', junction: 'junctions' }[state.selection.kind];
+  return state.circuit[list].find(item => item.id === state.selection.id);
+};
+
+function reportSimulation() {
+  state.solveError = false;
+  state.result = null;
+  if (state.simulation === 'running') {
+    try {
+      const start = performance.now();
+      state.result = solve(state.circuit);
+      board.dataset.solveMs = (performance.now() - start).toFixed(3);
+    } catch (error) {
+      state.solveError = true;
+      console.error('ECSchema simulation', error);
+    }
+  }
+}
+
+function render() {
+  $('#circuit-name').textContent = state.circuit.name;
+  $('[data-action=undo]').disabled = !state.past.length;
+  $('[data-action=redo]').disabled = !state.future.length;
+  $('[data-action=start]').disabled = state.simulation === 'running';
+  $('[data-action=stop]').disabled = state.simulation !== 'running';
+  $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
+  for (const control of document.querySelectorAll('[data-tool]')) {
+    control.setAttribute('aria-pressed', String(control.dataset.tool === state.tool || (control.dataset.tool === 'wire' && Boolean(state.pending))));
+  }
+  for (const card of document.querySelectorAll('[data-example-card]')) card.classList.toggle('current', card.dataset.exampleCard === state.lesson);
+  for (const control of document.querySelectorAll('[data-example]')) control.setAttribute('aria-pressed', String(control.dataset.example === state.lesson));
+  const note = state.pending ? t.pending : ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
+    : state.tool && state.tool !== 'pan' ? t.place : t.zoomNote;
+  $('#canvas-instruction').textContent = note;
+  $('#blank-board').hidden = Boolean(state.circuit.components.length || state.circuit.junctions.length);
+  board.dataset.tool = state.tool ?? '';
+  draw();
+  renderInspector();
+  renderProbe();
+  renderStatus();
+}
+
+function draw() { viewOf(board, state.circuit, state, state.result, t, language); }
+
+function renderInspector() {
+  const pane = $('#component-detail');
+  const item = selectedItem();
+  if (!item) { pane.replaceChildren(element('p', t.noSelection, { className: 'dim' })); return; }
+  const kind = state.selection.kind;
+  const name = kind === 'component' ? `${item.id} · ${t[item.type]}` : kind === 'wire' ? t.wire : t.junction;
+  const title = element('h3', name);
+  const actions = element('div', undefined, { className: 'detail-actions' });
+  const remove = button(t.remove, removeSelection);
+  remove.classList.add('danger');
+  if (kind === 'component') actions.append(button(t.rotate, () => change(() => { item.rotation = (item.rotation + 90) % 360; }, { recalc: false })));
+  if (kind === 'wire') actions.append(button(t.branch, () => splitWire(item.id, null)));
+  actions.append(remove);
+  pane.replaceChildren(title);
+  if (kind === 'component' && item.type === 'resistor') {
+    const form = element('form', undefined, { className: 'resistance-form' });
+    const label = element('label', t.resistance, { htmlFor: 'resistance-value' });
+    const multiplier = item.ohms >= 1e6 ? 1e6 : item.ohms >= 1e3 ? 1e3 : 1;
+    const input = element('input', undefined, { id: 'resistance-value', value: String(item.ohms / multiplier), inputMode: 'decimal', required: true });
+    const units = element('select');
+    units.setAttribute('aria-label', 'Ω / kΩ / MΩ');
+    for (const [value, text] of [[1, 'Ω'], [1e3, 'kΩ'], [1e6, 'MΩ']]) units.append(new Option(text, value, false, multiplier === value));
+    const apply = element('button', t.applied, { type: 'submit', className: 'lab-button' });
+    const fields = element('div', undefined, { className: 'resistance-fields' });
+    fields.append(input, units, apply);
+    form.append(label, fields);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = input.value.trim().replace(',', '.');
+      const ohms = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) ? Number(value) * Number(units.value) : NaN;
+      if (!resistanceValid(ohms)) { input.setCustomValidity(t.invalidResistance); input.reportValidity(); return; }
+      change(() => { item.ohms = ohms; });
+      $('#resistance-value')?.focus();
+    });
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    units.addEventListener('change', () => input.setCustomValidity(''));
+    pane.append(form);
+  }
+  if (kind === 'component' && item.type === 'switch') {
+    const toggle = button(`${t.toggleSwitch} · ${item.closed ? t.closed : t.opened}`, () => change(() => { item.closed = !item.closed; }));
+    toggle.setAttribute('aria-pressed', String(item.closed));
+    pane.append(toggle);
+  }
+  if (kind === 'wire') pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
+  if (state.result) {
+    const readings = element('dl', undefined, { className: 'readings' });
+    if (kind === 'wire') {
+      const current = state.result.wireCurrents.get(item.id);
+      readings.append(element('dt', t.current), element('dd', quantity(current, 'A')));
+      if (current === null) pane.append(element('p', t.currentHelp, { className: 'dim' }));
+    } else if (kind === 'junction' || item.type === 'ground') {
+      const key = kind === 'junction' ? junctionKey(item.id) : `${item.id}:g`;
+      readings.append(element('dt', t.voltage), element('dd', quantity(state.result.nodeVolts.get(key), 'V')));
+    } else {
+      const values = state.result.parts.get(item.id);
+      for (const [key, unit] of [['voltage', 'V'], ['current', 'A'], ['power', 'W']]) readings.append(element('dt', t[key]), element('dd', quantity(values?.[key], unit)));
+    }
+    pane.append(readings);
+  } else pane.append(element('p', t.noValues, { className: 'dim' }));
+  pane.append(actions);
+}
+
+function renderProbe() {
+  const { p, n } = state.circuit.probe;
+  $('#probe-positive').textContent = p ?? t.unset;
+  $('#probe-negative').textContent = n ?? t.groundRef;
+  $('#probe-value').textContent = quantity(state.result?.probe, 'V');
+  $('#probe-note').textContent = p === null ? t.noProbe : state.result && state.result.probe === null ? t.indeterminate : '';
+}
+
+function renderStatus() {
+  const { warnings = [] } = state.result ?? {};
+  const status = state.solveError || warnings.length ? 'invalid' : state.simulation;
+  const badge = $('#simulation-state');
+  badge.dataset.state = status;
+  badge.textContent = t[status];
+  const messages = $('#simulation-messages');
+  messages.replaceChildren();
+  if (state.solveError) messages.append(element('p', t.simulationError));
+  else if (warnings.length) {
+    const list = element('ul');
+    for (const warning of warnings) {
+      const message = t[warning.code === 'ground' ? 'groundWarning' : warning.code];
+      list.append(element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? '')));
+    }
+    messages.append(list);
+  } else messages.append(element('p', state.simulation === 'running' ? t.valid : t.startHint));
+}
+
+function update(recalc = true) {
+  if (recalc) reportSimulation();
+  render();
+}
+
+function remember(before) {
+  state.past.push(before);
+  if (state.past.length > 80) state.past.shift();
+  state.future = [];
+}
+
+function change(mutate, { recalc = true } = {}) {
+  const before = record();
+  if (mutate() === false) return false;
+  remember(before);
+  update(recalc);
+  return true;
+}
+
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(record());
+  const previous = from.pop();
+  if (state.circuit.id !== previous.circuit.id) state.camera = circuitBounds(previous.circuit);
+  Object.assign(state, previous, { selection: null, pending: null, tool: null });
+  update();
+}
+
+function chooseTool(tool) {
+  state.tool = state.tool === tool ? null : tool;
+  state.pending = null;
+  render();
+}
+
+function load(circuit, lesson = null) {
+  change(() => {
+    Object.assign(state, { circuit, lesson, selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation: 'ready' });
+  });
+}
+
+function removeSelection() {
+  if (!state.selection) return;
+  const { kind, id } = state.selection;
+  change(() => { erase(state.circuit, kind, id); state.selection = null; state.pending = null; });
+  announce(t.removed);
+}
+
+function choosePin(key) {
+  if (state.tool === 'probe-p' || state.tool === 'probe-n') {
+    const sign = state.tool === 'probe-p' ? 'p' : 'n';
+    change(() => { state.circuit.probe[sign] = key; state.tool = null; });
+    return;
+  }
+  if (state.tool === 'pan') return;
+  if (state.pending === key) {
+    state.pending = null;
+    if (key.startsWith('@')) state.selection = { kind: 'junction', id: key.slice(1) };
+    render();
+  } else if (!state.pending) {
+    state.pending = key;
+    state.tool = 'wire';
+    if (key.startsWith('@')) state.selection = { kind: 'junction', id: key.slice(1) };
+    render();
+  } else {
+    const a = state.pending;
+    if (!change(() => {
+      if (!wire(state.circuit, a, key)) return false;
+      state.selection = { kind: 'wire', id: state.circuit.wires.at(-1).id };
+      state.pending = null;
+      return true;
+    })) { announce(t.duplicateWire); return; }
+    announce(t.linked);
+  }
+}
+
+function selectWire(id, point) {
+  if (state.tool === 'pan') return;
+  if (state.pending) { splitWire(id, point); return; }
+  if (state.tool === 'probe-p' || state.tool === 'probe-n') return;
+  state.selection = { kind: 'wire', id };
+  render();
+}
+
+function splitWire(id, point) {
+  const circuit = state.circuit;
+  const existing = circuit.wires.find(w => w.id === id);
+  if (!existing || circuit.junctions.length >= 300 || circuit.wires.length > (state.pending ? 998 : 999)) { announce(t.limit); return; }
+  const points = layout(circuit);
+  const a = points.get(existing.a), b = points.get(existing.b);
+  const line = route(a, b);
+  const center = point ?? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const location = closestPoint(line, center);
+  const near = (point, target) => Math.hypot(point.x - target.x, point.y - target.y) < 8;
+  const end = near(location, a) ? existing.a : near(location, b) ? existing.b : null;
+  if (end && state.pending) { choosePin(end); return; }
+  if (end) {
+    const [p, q] = line.slice(0, -1).map((start, i) => [start, line[i + 1]]).sort(([l, r], [s, v]) => Math.hypot(s.x - v.x, s.y - v.y) - Math.hypot(l.x - r.x, l.y - r.y))[0];
+    location.x = (p.x + q.x) / 2;
+    location.y = (p.y + q.y) / 2;
+  }
+  const junction = { id: uid(), ...location };
+  const key = junctionKey(junction.id);
+  change(() => {
+    circuit.junctions.push(junction);
+    erase(circuit, 'wire', id);
+    wire(circuit, existing.a, key);
+    wire(circuit, key, existing.b);
+    if (state.pending && state.pending !== existing.a && state.pending !== existing.b) wire(circuit, state.pending, key);
+    state.pending = null;
+    state.selection = { kind: 'junction', id: junction.id };
+  });
+}
+
+function world(clientX, clientY) {
+  return new DOMPoint(clientX, clientY).matrixTransform(board.getScreenCTM().inverse());
+}
+const clampPosition = value => Math.max(-100000, Math.min(100000, value));
+const snap = value => clampPosition(Math.round(value / 10) * 10);
+
+function place(point) {
+  if (state.circuit.components.length >= 200) { announce(t.limit); return; }
+  change(() => {
+    const item = part(state.circuit, state.tool, snap(point.x), snap(point.y));
+    state.circuit.components.push(item);
+    state.selection = { kind: 'component', id: item.id };
+    state.tool = null;
+  });
+  announce(t.placed);
+}
+
+let gesture = null;
+let ignoreClick = false;
+let frame = 0;
+function queueDraw() {
+  if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
+}
+board.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || ![0, 1].includes(event.button)) return;
+  const moving = event.target.closest('[data-component]');
+  const panning = event.button === 1 || state.tool === 'pan';
+  if (!panning && (!moving || state.pending || state.tool?.startsWith('probe'))) return;
+  const component = panning ? null : state.circuit.components.find(c => c.id === moving.dataset.component);
+  const transform = board.getScreenCTM();
+  gesture = { component, x: event.clientX, y: event.clientY, camera: { ...state.camera }, scale: transform.a, active: false, id: event.pointerId };
+  if (component) Object.assign(gesture, { before: record(), originalX: component.x, originalY: component.y });
+});
+board.addEventListener('pointermove', event => {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+  if (!gesture.active && Math.hypot(dx, dy) < 6) return;
+  if (!gesture.active) { board.setPointerCapture(event.pointerId); gesture.active = true; }
+  if (gesture.component) {
+    gesture.component.x = snap(gesture.originalX + dx / gesture.scale);
+    gesture.component.y = snap(gesture.originalY + dy / gesture.scale);
+    state.selection = { kind: 'component', id: gesture.component.id };
+  } else {
+    state.camera.x = gesture.camera.x - dx / gesture.scale;
+    state.camera.y = gesture.camera.y - dy / gesture.scale;
+  }
+  queueDraw();
+});
+function endGesture(event, cancelled = false) {
+  if (!gesture || gesture.id !== event.pointerId) return;
+  if (gesture.active) {
+    if (cancelled) {
+      state.camera = gesture.camera;
+      if (gesture.component) Object.assign(gesture.component, { x: gesture.originalX, y: gesture.originalY });
+    } else if (gesture.component && (gesture.component.x !== gesture.originalX || gesture.component.y !== gesture.originalY)) remember(gesture.before);
+    ignoreClick = !cancelled;
+    window.setTimeout(() => { ignoreClick = false; }, 0);
+    render();
+  }
+  gesture = null;
+}
+window.addEventListener('pointerup', endGesture);
+window.addEventListener('pointercancel', event => endGesture(event, true));
+
+function activateBoard(target, point) {
+  const pin = target.closest('[data-pin]');
+  if (pin) { choosePin(pin.dataset.pin); return; }
+  const component = target.closest('[data-component]');
+  if (component && state.tool !== 'pan') {
+    state.selection = { kind: 'component', id: component.dataset.component };
+    render();
+    return;
+  }
+  const connection = target.closest('[data-wire]');
+  if (connection) { selectWire(connection.dataset.wire, point); return; }
+  if (point && ['battery', 'resistor', 'switch', 'ground'].includes(state.tool)) place(point);
+  else if (state.tool !== 'pan') { state.selection = null; state.pending = null; render(); }
+}
+board.addEventListener('click', event => {
+  if (!ignoreClick) activateBoard(event.target, world(event.clientX, event.clientY));
+});
+board.addEventListener('keydown', event => {
+  if (!['Enter', ' '].includes(event.key) || event.target === board) return;
+  event.preventDefault();
+  const selector = ['pin', 'component', 'wire'].find(key => event.target.dataset[key]);
+  const key = event.target.dataset[selector];
+  activateBoard(event.target, null);
+  if (key) board.querySelector(`[data-${selector}="${CSS.escape(key)}"]`)?.focus();
+});
+
+function zoom(factor, anchor) {
+  const c = state.camera;
+  const size = c.width * factor;
+  if (size < 110 || size > 380000) return;
+  const center = anchor ?? { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+  state.camera = { x: center.x + (c.x - center.x) * factor, y: center.y + (c.y - center.y) * factor, width: size, height: c.height * factor };
+  draw();
+}
+board.addEventListener('wheel', event => {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  zoom(event.deltaY < 0 ? 0.85 : 1.18, world(event.clientX, event.clientY));
+}, { passive: false });
+
+const saveDialog = $('#save-dialog');
+const openDialog = $('#open-dialog');
+const importDialog = $('#import-dialog');
+const exportDialog = $('#export-dialog');
+let toRename = null;
+function openSave(item = null) {
+  toRename = item;
+  $('#save-title').textContent = item ? t.rename : t.saveTitle;
+  $('#save-name').value = item?.name ?? state.circuit.name;
+  $('#save-error').textContent = '';
+  saveDialog.showModal();
+  $('#save-name').select();
+}
+$('#save-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = $('#save-name').value.trim();
+  if (!name) { $('#save-name').focus(); return; }
+  try {
+    const item = saveCircuit(localStorage, { ...(toRename ?? state.circuit), name });
+    if (item.id === state.circuit.id && name !== state.circuit.name) change(() => { state.circuit.name = name; }, { recalc: false });
+    announce(toRename ? t.renamed : t.saved);
+    saveDialog.close();
+    if (openDialog.open) renderSaved();
+  } catch { $('#save-error').textContent = t.storageError; }
+});
+
+function renderSaved() {
+  const target = $('#saved-list');
+  try {
+    const saved = readSaved(localStorage);
+    if (!saved.length) { target.replaceChildren(element('p', t.noSaved)); return; }
+    target.replaceChildren(...saved.map(item => {
+      const row = element('li');
+      const name = element('strong', item.name);
+      const actions = element('div', undefined, { className: 'detail-actions' });
+      actions.append(button(t.open, () => { load(item); openDialog.close(); announce(t.loaded); }), button(t.rename, () => openSave(item)), button(t.remove, () => {
+        try { deleteSaved(localStorage, item.id); announce(t.deleted); renderSaved(); }
+        catch { $('#open-error').textContent = t.storageError; }
+      }));
+      row.append(name, actions);
+      return row;
+    }));
+  } catch { target.replaceChildren(element('p', t.storageError)); }
+}
+
+function loadJson(text) {
+  try { load(importCircuit(text)); importDialog.close(); openDialog.close(); announce(t.loaded); }
+  catch { $('#import-error').textContent = t.invalidJson; }
+}
+$('#import-form').addEventListener('submit', event => { event.preventDefault(); loadJson($('#import-text').value); });
+$('#import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 1_000_000) { $('#import-error').textContent = t.invalidJson; return; }
+  try { loadJson(await file.text()); } catch { $('#import-error').textContent = t.invalidJson; }
+});
+function downloadJson() {
+  const url = URL.createObjectURL(new Blob([exportCircuit(state.circuit)], { type: 'application/json' }));
+  const link = element('a', undefined, { href: url, download: `ecschema-${state.circuit.id}.json` });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const actions = {
+  new: () => load(emptyCircuit(t.untitled)),
+  open: () => { $('#open-error').textContent = ''; renderSaved(); openDialog.showModal(); },
+  save: () => openSave(),
+  undo: () => restore(state.past, state.future),
+  redo: () => restore(state.future, state.past),
+  start: () => { state.simulation = 'running'; update(); },
+  stop: () => { state.simulation = 'stopped'; update(); },
+  reset: () => { state.simulation = 'ready'; update(); },
+  enlarge: () => zoom(0.78),
+  shrink: () => zoom(1.28),
+  fit: () => { state.camera = circuitBounds(state.circuit); draw(); },
+  'clear-probe': () => change(() => { state.circuit.probe = { p: null, n: null }; state.tool = null; }),
+  'delete-selected': removeSelection,
+  import: () => { $('#import-error').textContent = ''; $('#import-text').value = ''; $('#import-file').value = ''; importDialog.showModal(); },
+  export: () => { $('#export-text').value = exportCircuit(state.circuit); exportDialog.showModal(); $('#export-text').select(); },
+  download: downloadJson
+};
+for (const control of document.querySelectorAll('[data-action]')) control.addEventListener('click', () => actions[control.dataset.action]());
+for (const control of document.querySelectorAll('[data-tool]')) control.addEventListener('click', () => chooseTool(control.dataset.tool));
+for (const control of document.querySelectorAll('[data-example]')) {
+  control.addEventListener('click', () => {
+    const slug = control.dataset.example;
+    load(templateCircuit(slug, language), slug);
+    $('#workbench').scrollIntoView({ block: 'start' });
+    announce(t.loaded);
+  });
+}
+$('#language-link').addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  try {
+    const locale = language === 'id' ? 'en' : 'id';
+    const lesson = templates.find(item => item.slug === state.lesson);
+    const draft = copy(state.circuit);
+    if (lesson && draft.name === lesson[language][0]) draft.name = lesson[locale][0];
+    sessionStorage.setItem(handoffKey, JSON.stringify({ locale, circuit: exportCircuit(draft), lesson: state.lesson, simulation: state.simulation }));
+  } catch { /* The destination can still open its default example. */ }
+});
+$('#current-toggle').addEventListener('change', event => { state.showCurrent = event.target.checked; draw(); });
+page.addEventListener('keydown', event => {
+  if (document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+  if (event.key === 'Escape') { state.tool = null; state.pending = null; render(); }
+  if (event.key === 'Delete') removeSelection();
+  if (!(event.ctrlKey || event.metaKey)) return;
+  const key = event.key.toLowerCase();
+  if (key === 'z' || key === 'y') { event.preventDefault(); actions[key === 'y' || event.shiftKey ? 'redo' : 'undo'](); }
+  if (key === 's') { event.preventDefault(); actions.save(); }
+});
+update();

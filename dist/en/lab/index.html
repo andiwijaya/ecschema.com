@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronic Virtual Lab | ECSchema</title><meta name="description" content="Build, simulate, and measure DC circuits in your browser. Start with an Ohm’s law example and explore series, parallel, and voltage dividers.">
+<link rel="canonical" href="https://ecschema.com/en/lab/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/lab/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/lab/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/lab/">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Electronic Virtual Lab"><meta property="og:description" content="Build, simulate, and measure DC circuits in your browser. Start with an Ohm’s law example and explore series, parallel, and voltage dividers."><meta property="og:url" content="https://ecschema.com/en/lab/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/22e3f36d59df/base.css"><link rel="stylesheet" href="/lab-assets/22e3f36d59df/lab.css">
+<script defer src="/lab-assets/22e3f36d59df/analytics.js"></script>
+</head>
+<body class="lab-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/" aria-current="page">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lab-main" id="lab">
+  <div class="lab-intro" id="main-content"><h1>Electronic Virtual Lab</h1><p>Build and measure DC circuits</p></div>
+  <section id="workbench" aria-label="Electronic Virtual Lab">
+    <div class="lab-toolbar" role="group" aria-label="Electronic Virtual Lab">
+      <div class="tool-group"><button class="lab-button " data-action="new" type="button">Build from scratch</button><button class="lab-button " data-action="open" type="button">Open</button><button class="lab-button " data-action="save" type="button">Save</button><button class="lab-button " data-action="undo" type="button">Undo</button><button class="lab-button " data-action="redo" type="button">Redo</button></div>
+      <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
+    </div>
+    <div class="lab-layout">
+      <section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">Components</h2><div class="tool-grid">
+        <button class="tool" data-tool="battery" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h9m0-8v16m5-13v10m0-5h8"/></svg><span>Battery</span></button><button class="tool" data-tool="resistor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h4l2-4 3 8 3-8 3 8 3-4h4"/></svg><span>Resistor</span></button><button class="tool" data-tool="switch" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h6m2-1 8-6m0 7h6"/></svg><span>Switch</span></button><button class="tool" data-tool="ground" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M12 3v12m-8 0h16m-12 3h8m-6 3h4"/></svg><span>Ground</span></button><button class="tool" data-tool="wire" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M3 7h9v12h9"/></svg><span>Wire</span></button><button class="tool" data-tool="probe-p" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M7 20V7h10m-5-4v8m4 8h6"/></svg><span>Probe</span></button>
+      </div></section>
+      <section class="canvas-panel" aria-labelledby="circuit-name">
+        <div class="canvas-header"><h2 id="circuit-name">Ohm’s Law</h2><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Pan</span></button> <button class="lab-button " data-action="enlarge" aria-label="Zoom in" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Zoom out" type="button">−</button><button class="lab-button " data-action="fit" type="button">Fit circuit</button></div></div>
+        <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component, then tap the grid.</p></div>
+        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Tap two terminals to wire them. Tap a wire to select it.</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">Show branch current</label><button class="lab-button " data-action="delete-selected" type="button" hidden>Delete wire</button></div>
+      </section>
+      <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
+        <section><h2 id="inspector-heading">Measurements</h2><div id="component-detail"></div></section>
+        <section><h2>Probe</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+          <dl class="readings"><dt>Positive</dt><dd id="probe-positive"></dd><dt>Negative</dt><dd id="probe-negative"></dd></dl>
+          <div class="detail-actions"><button class="lab-button" data-tool="probe-p" aria-pressed="false" type="button"><span>Set + probe</span></button> <button class="lab-button" data-tool="probe-n" aria-pressed="false" type="button"><span>Set − probe</span></button> <button class="lab-button " data-action="clear-probe" type="button">Clear probes</button></div>
+          <p class="dim" id="probe-note"></p>
+        </section>
+        <section><div class="status-heading"><h2>Simulation</h2><span id="simulation-state" class="status-badge" role="status">Ready</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+      </aside>
+    </div>
+    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Voltage is measured from A to B or + to −. Negative battery power means it supplies power.</p>
+  </section>
+  <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">Learn with six circuits</h2><div class="example-grid"><article class="example-card" data-example-card="ohms-law"><h3>Ohm’s Law</h3><p>Predict how changing resistance changes current and power.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="ohms-law" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=ohms-law" data-title="Ohm’s Law">Share</button> <a href="/en/circuits/ohms-law/">Read the article</a></div></article>
+<article class="example-card" data-example-card="series"><h3>Series circuit</h3><p>Follow the same current through two resistors.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="series" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=series" data-title="Series circuit">Share</button> <a href="/en/circuits/series/">Read the article</a></div></article>
+<article class="example-card" data-example-card="parallel"><h3>Parallel circuit</h3><p>See how current divides between branches.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="parallel" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=parallel" data-title="Parallel circuit">Share</button> <a href="/en/circuits/parallel/">Read the article</a></div></article>
+<article class="example-card" data-example-card="voltage-divider"><h3>Voltage divider</h3><p>Measure 6 V between the midpoint and ground.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="voltage-divider" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=voltage-divider" data-title="Voltage divider">Share</button> <a href="/en/circuits/voltage-divider/">Read the article</a></div></article>
+<article class="example-card" data-example-card="switch"><h3>Switch circuit</h3><p>Open the path and watch the current fall to zero.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="switch" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=switch" data-title="Switch circuit">Share</button> <a href="/en/circuits/switch/">Read the article</a></div></article>
+<article class="example-card" data-example-card="series-parallel"><h3>Series–parallel circuit</h3><p>Track both the total current and the current in each branch.</p><div class="detail-actions"><button class="lab-button" type="button" data-example="series-parallel" aria-pressed="false">Load example</button> <button class="lab-button" type="button" data-share="/en/lab/?circuit=series-parallel" data-title="Series–parallel circuit">Share</button> <a href="/en/circuits/series-parallel/">Read the article</a></div></article></div></section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="save-title">Save circuit locally</h2><form id="save-form"><label for="save-name">Circuit name</label><input id="save-name" maxlength="100" required><p id="save-error" role="alert"></p><div class="detail-actions"><button class="lab-button prominent" type="submit">Save changes</button></div></form>
+</dialog>
+<dialog class="lab-dialog" id="open-dialog" aria-labelledby="open-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="open-title">Open a circuit</h2><div id="saved-list"></div><p id="open-error" role="alert"></p><div class="detail-actions"><button class="lab-button " data-action="import" type="button">Import JSON</button> <button class="lab-button " data-action="export" type="button">Export JSON</button></div>
+</dialog>
+<dialog class="lab-dialog" id="import-dialog" aria-labelledby="import-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="import-title">Import JSON</h2><form id="import-form"><label for="import-text">Paste circuit JSON</label><textarea id="import-text" required maxlength="1000000" spellcheck="false"></textarea><div class="detail-actions"><button class="lab-button prominent" type="submit">Load JSON</button></div></form>
+  <label for="import-file">Choose a local JSON file</label><input type="file" id="import-file" accept=".json,application/json"><p id="import-error" role="alert"></p>
+</dialog>
+<dialog class="lab-dialog" id="export-dialog" aria-labelledby="export-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="export-title">Export JSON</h2><label for="export-text">Circuit JSON</label><textarea id="export-text" readonly spellcheck="false"></textarea>
+  <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Download JSON</button></div>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/22e3f36d59df/lab.mjs"></script>
+</body>
+</html>

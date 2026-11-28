@@ -1,0 +1,99 @@
+export const version = 1;
+export const types = { battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'] };
+export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G' };
+export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
+export const copy = value => structuredClone(value);
+export const uid = () => crypto.randomUUID();
+
+export function emptyCircuit(name) {
+  return { version, id: uid(), name, components: [], junctions: [], wires: [], probe: { p: null, n: null } };
+}
+
+export function part(circuit, type, x, y) {
+  const prefix = prefixes[type];
+  let number = 1;
+  while (circuit.components.some(component => component.id === prefix + number)) number++;
+  const component = { id: prefix + number, type, x, y, rotation: 0 };
+  if (type === 'resistor') component.ohms = 1000;
+  if (type === 'switch') component.closed = true;
+  return component;
+}
+
+export const endpoint = (id, pin) => `${id}:${pin}`;
+export const junctionKey = id => `@${id}`;
+export const endpoints = circuit => [
+  ...circuit.components.flatMap(c => types[c.type].map(pin => endpoint(c.id, pin))),
+  ...circuit.junctions.map(j => junctionKey(j.id))
+];
+
+export function wire(circuit, a, b) {
+  if (a === b || circuit.wires.some(w => (w.a === a && w.b === b) || (w.b === a && w.a === b))) return false;
+  if (circuit.wires.length >= 1000) return false;
+  circuit.wires.push({ id: uid(), a, b });
+  return true;
+}
+
+export function erase(circuit, kind, id) {
+  if (kind === 'wire') { circuit.wires = circuit.wires.filter(w => w.id !== id); return; }
+  const keys = kind === 'junction' ? [junctionKey(id)] : endpoints(circuit).filter(key => key.startsWith(`${id}:`));
+  circuit[kind === 'junction' ? 'junctions' : 'components'] = circuit[kind === 'junction' ? 'junctions' : 'components'].filter(item => item.id !== id);
+  circuit.wires = circuit.wires.filter(w => !keys.includes(w.a) && !keys.includes(w.b));
+  if (keys.includes(circuit.probe.p)) circuit.probe.p = null;
+  if (keys.includes(circuit.probe.n)) circuit.probe.n = null;
+}
+
+const validID = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
+const position = value => Number.isFinite(value) && Math.abs(value) <= 100000;
+const unique = values => new Set(values).size === values.length;
+const validName = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= 100;
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const collection = (value, max) => Array.isArray(value) && value.length <= max && value.every(object);
+
+export function validateCircuit(data) {
+  if (!object(data) || data.version !== version) throw new Error('schema');
+  if (!validID(data.id) || !validName(data.name) || !collection(data.components, 200) || !collection(data.junctions, 300) || !collection(data.wires, 1000)) throw new Error('format');
+  if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
+  if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
+  if (!data.components.every(c => c.type !== 'resistor' || resistanceValid(c.ohms))) throw new Error('resistance');
+  if (!data.components.every(c => c.type !== 'switch' || typeof c.closed === 'boolean')) throw new Error('component');
+  if (!data.junctions.every(j => validID(j.id) && position(j.x) && position(j.y))) throw new Error('junction');
+  const keys = new Set(endpoints(data));
+  if (!data.wires.every(w => validID(w.id) && keys.has(w.a) && keys.has(w.b) && w.a !== w.b)) throw new Error('terminal');
+  if (!unique(data.wires.map(w => [w.a, w.b].sort().join('|')))) throw new Error('duplicate');
+  if (!object(data.probe) || ![data.probe.p, data.probe.n].every(key => key === null || keys.has(key))) throw new Error('terminal');
+  return {
+    version, id: data.id, name: data.name.trim(),
+    components: data.components.map(({ id, type, x, y, rotation, ohms, closed }) => ({ id, type, x, y, rotation, ...(type === 'resistor' ? { ohms } : type === 'switch' ? { closed } : {}) })),
+    junctions: data.junctions.map(({ id, x, y }) => ({ id, x, y })),
+    wires: data.wires.map(({ id, a, b }) => ({ id, a, b })),
+    probe: { p: data.probe.p, n: data.probe.n }
+  };
+}
+
+export function importCircuit(text) {
+  if (typeof text !== 'string' || text.length > 1_000_000) throw new Error('format');
+  let value;
+  try { value = JSON.parse(text); } catch { throw new Error('json'); }
+  return validateCircuit(value);
+}
+
+export const exportCircuit = circuit => JSON.stringify(validateCircuit(circuit), null, 2);
+
+const storageKey = 'ecschema.circuits.v1';
+export function readSaved(storage) {
+  const data = JSON.parse(storage.getItem(storageKey) ?? '[]');
+  if (!Array.isArray(data)) throw new Error('format');
+  return data.flatMap(item => {
+    try { return [validateCircuit(item)]; } catch { return []; }
+  });
+}
+
+export function saveCircuit(storage, circuit) {
+  const clean = validateCircuit(circuit);
+  storage.setItem(storageKey, JSON.stringify([clean, ...readSaved(storage).filter(item => item.id !== clean.id)]));
+  return clean;
+}
+
+export function deleteSaved(storage, id) {
+  storage.setItem(storageKey, JSON.stringify(readSaved(storage).filter(item => item.id !== id)));
+}
