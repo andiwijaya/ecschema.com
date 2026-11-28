@@ -24,6 +24,19 @@ function record(session, mode, red, black) {
 
 const answer = (session, component, kind, ...evidence) => assessDiagnosis(session, { component, kind, evidence });
 
+test('recording a reading again reuses a restored V3 evidence row', () => {
+  const trial = start('series');
+  const id = record(trial, 'voltage', 'R1:a', 'R1:b');
+  delete trial.isolated;
+  assert.ok(!Object.hasOwn(trial.evidence[0], 'isolated'));
+  const items = new Map();
+  const storage = { getItem: key => items.get(key), setItem: (key, value) => items.set(key, value) };
+  saveMission(storage, trial);
+  const { session } = openMission(storage, definition('series'));
+  assert.equal(record(session, 'voltage', 'R1:a', 'R1:b'), id);
+  assert.equal(session.evidence.length, 1);
+});
+
 function verify(session, component) {
   assert.equal(replaceComponent(session, component), 'replaced');
   session.power = true;

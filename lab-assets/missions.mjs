@@ -100,7 +100,8 @@ export function captureEvidence(session, reading) {
   const meter = session.meter;
   if (session.diagnosis || !meter?.red || !meter.black || !validStatus.includes(reading?.status) || meter.port !== meterPort(meter.mode)) return null;
   const { power, feedOpen, switchClosed, isolated } = session;
-  const observation = { ...meter, status: reading.status, value: reading.value, power, feedOpen, switchClosed, isolated };
+  const observation = { ...meter, status: reading.status, value: reading.value, power, feedOpen, switchClosed,
+    ...(session.id === 'led' ? { isolated } : {}) };
   const existing = session.evidence.findIndex(item => Object.entries(observation).every(([key, value]) => item[key] === value));
   if (existing >= 0) return existing;
   session.evidence.push({ ...observation, id: uid() });
