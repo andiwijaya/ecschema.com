@@ -106,8 +106,10 @@ export function scopeView(panel, strip, language, onSettings) {
     setText($('#scope-axis'), `${capture.trigger === null ? t.timeLabels : t.timeOrigin} (${capture.end - capture.start < 1 ? 'ms' : 's'})`);
     $('#scope-clipping').hidden = !scopeChannels.some(key => capture.points.some(point => Math.abs(point[key]) > settings[`${key}Div`] * 4));
     for (const key of scopeChannels) {
-      const measurements = scopeMeasurements(capture.points, key, pulse);
+      const measurements = scopeMeasurements(capture.points, key, pulse, true);
       setText($(`#scope-vpp-${key}`), formatted(measurements.vpp, volts));
+      setText($(`#scope-min-${key}`), formatted(measurements.min, volts));
+      setText($(`#scope-max-${key}`), formatted(measurements.max, volts));
       setText($(`#scope-period-${key}`), formatted(measurements.period, time));
       setText($(`#scope-frequency-${key}`), formatted(measurements.frequency, value => `${number.format(value)} Hz`));
       if (pulse) {
@@ -116,7 +118,10 @@ export function scopeView(panel, strip, language, onSettings) {
       }
       const note = !settings.reference || !settings[key] ? t.probeMissing
         : result?.voltageBetween(settings[key], settings.reference) == null ? t.undefined
-          : measurements.period === null ? pulse && measurements.high !== null ? t.singlePulse : t.insufficient : '';
+          : measurements.period === null
+            ? pulse && measurements.high !== null ? t.singlePulse
+              : measurements.vpp === 0 && capture.points.length > 1 ? t.constant : t.insufficient
+            : '';
       setText($(`#scope-note-${key}`), note);
     }
     const duration = capture.end - capture.start;

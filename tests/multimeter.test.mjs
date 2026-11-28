@@ -32,7 +32,7 @@ function breakFeed(circuit) {
 }
 
 const v1StorageKey = 'ecschema.circuits.v1';
-const currentStorageKey = 'ecschema.circuits.v7';
+const currentStorageKey = 'ecschema.circuits.v8';
 function legacyFixture() {
   const { meter: ignored, ...fixture } = templateCircuit('voltage-divider');
   return { ...fixture, version: 1 };
@@ -156,7 +156,7 @@ test('continuity uses the unrounded inclusive 50 ohm boundary and follows the sw
 test('routes, detach operations and versioned import preserve only valid meter references', () => {
   const legacy = legacyFixture();
   const upgraded = importCircuit(JSON.stringify(legacy));
-  assert.equal(upgraded.version, 7);
+  assert.equal(upgraded.version, 8);
   assert.equal(upgraded.meter, null);
   assert.deepEqual(upgraded.probe, legacy.probe);
   meter(upgraded, 'voltage', '@midpoint', 'G1:g');

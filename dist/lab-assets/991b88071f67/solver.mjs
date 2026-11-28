@@ -144,7 +144,8 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
   const seen = new Set();
   let active = [...junctions, ...channels].map(() => false);
   const local = new Set(nodes);
-  let modes = controllers.map(({ type, pins }) => type === 'opamp' && local.has(pins.plus) && local.has(pins.minus) ? 'linear' : 'output-low');
+  let modes = controllers.map(({ type, pins }) => type === 'regulator' ? 'low-input'
+    : type === 'opamp' && local.has(pins.plus) && local.has(pins.minus) ? 'linear' : 'output-low');
   let dischargeLimits = controllers.map(() => false);
   for (let step = 0; step < 40 + controllers.length; step++) {
     const signature = active.map(Number).join('') + '|' + modes.join(',') + '|' + dischargeLimits.map(Number).join('');
@@ -171,9 +172,9 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
     const linked = controllers.length ? new NodeSets(nodes) : null;
     if (linked) for (const { a, b } of links) linked.join(a, b);
     for (const [i, { type, pins }] of controllers.entries()) {
-      for (const { from, to, gain, dependent, connected, bias } of icBranches(type, modes[i], dischargeLimits[i])) {
-        const a = index.get(pins[from]), b = index.get(pins[to]);
-        add(a, a, gain); add(a, b, -gain); add(b, a, -gain); add(b, b, gain);
+      for (const { from, to, reference = to, gain, dependent, connected, bias } of icBranches(type, modes[i], dischargeLimits[i])) {
+        const a = index.get(pins[from]), b = index.get(pins[to]), r = index.get(pins[reference]);
+        add(a, a, gain); add(a, r, -gain); add(b, a, -gain); add(b, r, gain);
         if (connected) linked.join(pins[from], pins[to]);
         if (bias) { add(a, rhs, -bias); add(b, rhs, bias); }
         if (dependent) {
@@ -192,7 +193,7 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
     for (const channel of channels) next.push((!linked || linked.find(channel.g) === linked.find(channel.s))
       && channelOn(volts(channel.g) - volts(channel.s)));
     const difference = (a, b) => local.has(a) && local.has(b) && linked.find(a) === linked.find(b) ? volts(a) - volts(b) : null;
-    const ic = controllers.map(device => integratedReading(device, difference));
+    const ic = controllers.map((device, i) => integratedReading(device, difference, modes[i]));
     const states = ic.map(reading => reading.region);
     const nextLimits = ic.map(reading => Boolean(reading.dischargeLimited));
     if (next.every((on, i) => on === active[i]) && states.every((mode, i) => mode === modes[i])
@@ -453,11 +454,12 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
       const volts = pin => computed.volts.get(device.pins[pin]);
       const branches = icBranches(device.type, state.region, state.dischargeLimited).filter(branch => branch.connected).map(branch => {
         const command = branch.dependent ? opampGain * (volts('plus') - volts('minus')) : 0;
-        return { ...branch, current: (volts(branch.from) - volts(branch.to) - command) * branch.gain + (branch.bias ?? 0) };
+        return { ...branch, current: (volts(branch.from) - volts(branch.reference ?? branch.to) - command) * branch.gain + (branch.bias ?? 0) };
       });
       return { device, state, branches };
     });
-    const conflicts = controls.filter(item => item.branches.some(branch => branch.from === 'out' && Math.abs(branch.current) > outputCurrentLimit));
+    const conflicts = controls.filter(item => item.device.type !== 'regulator'
+      && item.branches.some(branch => branch.from === 'out' && Math.abs(branch.current) > outputCurrentLimit));
     if (conflicts.length) {
       warnings.push(...conflicts.map(({ device }) => ({ code: 'ic-output-conflict', id: device.id })));
       faults.set(group, 'ic-output-conflict');
@@ -572,7 +574,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     }
   }
   for (const device of controllers) {
-    const { id, terminals, available, pins } = device;
+    const { id, type, terminals, available, pins } = device;
     const reading = icReadings.get(id);
     if (!available) warnings.push({ code: 'ic-supply', id });
     if (!reading || !validNode(pins.low)) {
@@ -584,8 +586,10 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     if (state.region === 'undefined-input') warnings.push({ code: 'ic-input', id });
     const voltage = difference(terminals.out, terminals.low);
     const output = branches.find(branch => branch.from === 'out');
-    const current = output ? -output.current : null;
-    parts.set(id, { ...state, voltage, current, power: voltage === null || current === null ? null : voltage * current });
+    const measured = output ? -output.current : type === 'regulator' ? 0 : null;
+    const current = type === 'regulator' && Math.abs(measured) < currentTolerance ? 0 : measured;
+    const power = voltage === null || current === null ? null : (type === 'regulator' ? state.supply - voltage : voltage) * current;
+    parts.set(id, { ...state, voltage, current, power });
     for (const branch of branches) {
       injectBranch(injection, terminals[branch.from], terminals[branch.to], branch.current);
       if (passiveInjection) injectBranch(passiveInjection, terminals[branch.from], terminals[branch.to], branch.current);

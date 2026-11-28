@@ -1,5 +1,5 @@
 export const waveforms = ['sine', 'square', 'triangle'];
-export const signalLimits = { frequency: [.1, 50], amplitude: [.1, 24], offset: [-24, 24], duty: [5, 95] };
+export const signalLimits = { frequency: [.1, 50], amplitude: [.1, 48], offset: [-24, 24], duty: [5, 95] };
 export const defaultSignal = () => ({ waveform: 'sine', frequency: 10, amplitude: 4, offset: 0, duty: 50 });
 const edgeTolerance = 1e-9;
 

@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 58);
+  assert.equal(pages.length, 68);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +25,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 54);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 64);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -122,6 +122,18 @@ test('V8 exposes its integrated circuits, five lessons and pulse measurements in
     assert.match(html, /featured-example" data-example-card="555-enabled-blink"/);
     for (const key of ['scope-high-ch1', 'scope-duty-ch2', 'ic-controls', 'ic-monitor']) assert.ok(html.includes(`id="${key}"`));
     assert.ok(!read(`${lang}/lab/troubleshooting/index.html`).includes('id="ic-controls"'));
+  }
+});
+
+test('V9 exposes the regulator, scope extrema and the featured supply with related articles', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    assert.match(html, /featured-example" data-example-card="power-supply-12v"/);
+    assert.ok(html.includes('data-tool="regulator"') && html.includes('id="regulator-monitor"'));
+    for (const key of ['scope-min-ch1', 'scope-max-ch1', 'scope-min-ch2', 'scope-max-ch2']) assert.ok(html.includes(`id="${key}"`));
+    const article = read(`${lang}/circuits/power-supply-12v/index.html`);
+    for (const slug of ['rectifier-half-wave', 'rectifier-full-wave']) assert.ok(article.includes(`href="/${lang}/circuits/${slug}/"`));
+    assert.ok(read(`${lang}/circuits/opamp-inverting/index.html`).includes(`href="/${lang}/circuits/opamp-voltage-follower/"`));
   }
 });
 

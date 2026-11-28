@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { icStrings, magneticStrings, meterStrings, scopeStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
 import { integratedTypes } from '../lab-assets/integrated.mjs';
 import { scopeChannels, scopeLeads, timeDivisions, triggerEdges, voltDivisions } from '../lab-assets/scope.mjs';
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
@@ -33,7 +33,7 @@ const eh = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;
 
 const copy = {
   en: {
-    description: 'Simulate electronic circuits in your browser. Explore voltage and current, an oscilloscope, op-amps, logic gates, and a 555 LED blinker.',
+    description: 'Simulate electronic circuits in your browser. Explore a 12 V power supply, rectifiers, op-amp amplifiers, a 555 timer and an oscilloscope.',
     jump: 'Skip to content', language: 'Indonesia', homeTitle: 'Learn electronics by building circuits', headline: 'Build the circuit. Then measure it.',
     homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
     launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Ohm’s law schematic with a 12 V battery, 1 kΩ resistor and 12 mA current',
@@ -45,7 +45,7 @@ const copy = {
     analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
-    description: 'Simulasikan rangkaian elektronika di browser. Pelajari tegangan dan arus, osiloskop, op-amp, gerbang logika, dan LED berkedip dengan 555.',
+    description: 'Simulasikan rangkaian elektronika di browser. Coba catu daya 12 V, penyearah, penguat op-amp, timer 555, dan osiloskop.',
     jump: 'Lewati ke konten', language: 'English', homeTitle: 'Belajar elektronika dengan merakit rangkaian', headline: 'Rakit rangkaiannya. Lalu ukur hasilnya.',
     homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
     launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Skema Hukum Ohm dengan baterai 12 V, resistor 1 kΩ, dan arus 12 mA',
@@ -69,6 +69,7 @@ const symbolPaths = {
   relay: 'M4 1v5a3 2 0 0 1 0 4a3 2 0 0 1 0 4a3 2 0 0 1 0 4v5M16 1v6l5 8v8m-9 0v-8',
   generator: 'M1 12h4m14 0h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0m3 0c2-6 5 6 8 0',
   opamp: 'M1 8h5m-5 9h5M6 4l14 8.5L6 21zm14 8.5h3M8 8h3m-1.5-1.5v3m-1.5 7.5h3',
+  regulator: 'M1 10h4m14 0h4M5 5h14v10H5zm7 10v8m-4-13h8',
   timer555: 'M6 3h12v19H6zm-5 3h5m-5 4h5m-5 4h5m-5 4h5m12-12h5m-5 4h5m-5 4h5m-5 4h5M9 15v-5h5v5',
   not: 'M1 12h4M5 5l12 7-12 7zm12 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 0h2',
   and: 'M1 8h4m-4 8h4M5 4h7a8 8 0 0 1 0 16H5zm15 8h3',
@@ -191,7 +192,7 @@ function lab(lang, troubleshooting = false) {
         ${troubleshooting ? '' : scopeTools(lang)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
-        ${troubleshooting ? '' : relayMonitor(mg) + icMonitor(ic) + scopePanel(lang) + transientPanel(tr)}
+        ${troubleshooting ? '' : relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + scopePanel(lang) + transientPanel(tr)}
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2><div id="component-detail"></div></section>
@@ -281,6 +282,8 @@ function scopePanel(lang) {
     <div class="scope-measurements">${scopeChannels.map(key => `<div class="scope-channel ${key}"><h4>${key.toUpperCase()}</h4>
       <dl><div><dt>Vpp</dt><dd id="scope-vpp-${key}">—</dd></div><div><dt>${eh(t.period)}</dt><dd id="scope-period-${key}">—</dd></div>
       <div><dt>${eh(t.frequency)}</dt><dd id="scope-frequency-${key}">—</dd></div>
+      <div><dt>Vmin</dt><dd id="scope-min-${key}">—</dd></div>
+      <div><dt>Vmax</dt><dd id="scope-max-${key}">—</dd></div>
       <div data-pulse-metric hidden><dt>${eh(t.highWidth)}</dt><dd id="scope-high-${key}">—</dd></div>
       <div data-pulse-metric hidden><dt>${eh(t.dutyCycle)}</dt><dd id="scope-duty-${key}">—</dd></div></dl><p id="scope-note-${key}"></p></div>`).join('')}</div>
     <div class="scope-settings" role="group" aria-label="${eh(t.timing)}">
@@ -293,6 +296,14 @@ function scopePanel(lang) {
     <fieldset class="scope-cursors"><legend>${eh(t.cursors)}</legend>
       ${['A', 'B'].map(key => `<label>${key}<input type="range" min="0" max="1" step="0.001" id="scope-cursor${key}" data-scope-field="cursor${key}"></label>`).join('')}
       <output id="scope-delta" aria-live="polite"></output></fieldset>
+  </section>`;
+}
+
+function regulatorMonitor(t) {
+  return `<section class="relay-monitor regulator-monitor" id="regulator-monitor" aria-labelledby="regulator-title" hidden>
+    <h3 id="regulator-title"></h3><dl>${['status', 'vin', 'vout', 'current', 'loss'].map(key =>
+      `<div><dt>${eh(t[key])}</dt><dd id="regulator-${key}">—</dd></div>`).join('')}</dl>
+    <p>${eh(t.instantaneous)}</p>
   </section>`;
 }
 
@@ -399,9 +410,11 @@ function lessonPage(lang, lesson) {
       const label = Array.isArray(id) ? id[lang === 'id' ? 0 : 1] : id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open');
       return `<tr><th scope="row">${eh(label)}</th>${numbers.map(item => `<td>${eh(lesson.transient && lang === 'id' ? item.replace('.', ',') : item)}</td>`).join('')}</tr>`;
     }).join('')}</tbody></table>
-    ${lesson.timing ? `<h2>${eh(icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
+    ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
+    ${lesson.related?.length ? `<h2>${eh(powerStrings[lang].related)}</h2><ul>${lesson.related.map(slug =>
+      `<li><a href="${articlePath(lang, slug)}">${eh(templates.find(item => item.slug === slug)[lang][0])}</a></li>`).join('')}</ul>` : ''}
   </article>
 </main>
 ${shareDialog(lang)}` });

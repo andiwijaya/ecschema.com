@@ -2,7 +2,7 @@ import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit,
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { icStrings, magneticStrings, meterStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, strings, transientStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
 import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
@@ -28,6 +28,7 @@ const tr = transientStrings[language];
 const sc = scopeStrings[language];
 const mg = magneticStrings[language];
 const ic = icStrings[language];
+const power = powerStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -251,6 +252,7 @@ function renderInstruments() {
   if (troubleshooting) return;
   renderRelayMonitor();
   renderICMonitor();
+  renderRegulatorMonitor();
   renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen, hasTimer(state.circuit));
   if (state.scopeOpen && hasGenerator(state.circuit)) $('#transient-panel').hidden = true;
   else renderChart(state.circuit, transient, state.result);
@@ -260,7 +262,7 @@ const bit = value => value === true ? 'HIGH' : value === false ? 'LOW' : '—';
 const icState = result => ic.states[result?.region] ?? '—';
 
 function renderICMonitor() {
-  const chips = state.circuit.components.filter(item => integratedTypes.includes(item.type));
+  const chips = state.circuit.components.filter(item => item.type !== 'regulator' && integratedTypes.includes(item.type));
   const timer = chips.find(item => item.type === 'timer555');
   const primary = timer ?? chips.find(item => item.id === state.selection?.id) ?? chips[0];
   $('#ic-monitor').hidden = !primary;
@@ -279,6 +281,27 @@ function renderICMonitor() {
     if (visible) meterText(`ic-${key}`, value);
   }
   if (paired) meterText('ic-secondary-label', `${ic.output} · ${paired.id} (${t[paired.type]})`);
+}
+
+function regulatorValues(result) {
+  return {
+    status: power.states[result?.region] ?? '—',
+    vin: quantity(result?.supply, 'V'),
+    vout: quantity(result?.voltage, 'V'),
+    current: quantity(result?.current, 'A'),
+    loss: quantity(result?.power, 'W')
+  };
+}
+
+function renderRegulatorMonitor() {
+  const parts = state.circuit.components.filter(item => item.type === 'regulator');
+  const item = parts.find(item => item.id === state.selection?.id) ?? parts[0];
+  $('#regulator-monitor').hidden = !item;
+  if (!item) return;
+  meterText('regulator-title', `${item.id} · ${t.regulator}`);
+  const result = state.result?.parts.get(item.id);
+  $('#regulator-status').dataset.region = result?.region ?? '';
+  for (const [key, value] of Object.entries(regulatorValues(result))) meterText(`regulator-${key}`, value);
 }
 
 function renderRelayMonitor() {
@@ -308,6 +331,7 @@ function measurements(item, kind) {
     return [[t.voltage, quantity(result?.nodeVolts.get(key), 'V')]];
   }
   const values = result?.parts.get(item.id);
+  if (item.type === 'regulator') return Object.entries(regulatorValues(values)).map(([key, value]) => [power[key], value]);
   if (integratedTypes.includes(item.type)) {
     const refs = icPinNames[item.type] ?? icPinNames.logic;
     const rows = [[t.operatingRegion, icState(values)], [ic.supply, quantity(values?.supply, 'V')], [ic.current, quantity(values?.current, 'A')]];
@@ -519,7 +543,9 @@ function renderInspector() {
   if (kind === 'component' && item.type === 'mosfet') {
     pane.append(element('p', mg.model.replace('{threshold}', quantity(mosfet.threshold, 'V')).replace('{resistance}', `${eventFormat.format(mosfet.onResistance)} Ω`), { className: 'dim' }));
   }
-  if (kind === 'component' && integratedTypes.includes(item.type)) {
+  if (kind === 'component' && item.type === 'regulator') {
+    pane.append(element('p', power.model, { className: 'dim' }));
+  } else if (kind === 'component' && integratedTypes.includes(item.type)) {
     const [low, high] = supplyRanges[item.type] ?? supplyRanges.logic;
     pane.append(element('p', `${ic.supply} ${eventFormat.format(low)}–${eventFormat.format(high)} V`, { className: 'dim' }));
   }

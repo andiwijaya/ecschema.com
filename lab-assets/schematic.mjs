@@ -27,6 +27,7 @@ const pinOffsets = {
   npn: { b: [-48, 0], c: [28, -55, 0, -1], e: [28, 55, 0, 1] },
   pnp: { b: [-48, 0], c: [28, 55, 0, 1], e: [28, -55, 0, -1] },
   opamp: { plus: [-62, -24, -1, 0], minus: [-62, 24, -1, 0], out: [68, 0], high: [0, -67], low: [0, 67] },
+  regulator: { high: [-58, 0], out: [58, 0], low: [0, 60] },
   timer555: {
     reset: [-74, -69, -1, 0], trig: [-74, -23, -1, 0], thr: [-74, 23, -1, 0], ctrl: [-74, 69, -1, 0],
     high: [74, -69, 1, 0], dis: [74, -23, 1, 0], out: [74, 23, 1, 0], low: [74, 69, 1, 0]
@@ -40,6 +41,7 @@ const pinOffsets = {
 
 export const icPinNames = {
   opamp: { plus: '+', minus: '−', out: 'OUT', high: 'V+', low: 'V−' },
+  regulator: { high: 'IN', low: 'GND', out: 'OUT' },
   timer555: { low: '1 GND', trig: '2 TRIG', out: '3 OUT', reset: '4 RESET', ctrl: '5 CTRL', thr: '6 THR', dis: '7 DIS', high: '8 VCC' },
   logic: { a: 'A', b: 'B', out: 'OUT', high: 'VCC', low: 'GND' }
 };
@@ -193,14 +195,14 @@ function drawSymbol(c) {
   } else if (c.type === 'opamp') {
     group.append(path('M -62 -24 H -30 M -62 24 H -30 M -30 -44 L 46 0 L -30 44 Z M 46 0 H 68 M 0 -67 V -27 M 0 67 V 27', 'symbol-path ic-shape'));
     group.append(svg('text', { x: -20, y: -15, class: 'ic-mark' }, '+'), svg('text', { x: -20, y: 24, class: 'ic-mark' }, '−'));
-  } else if (c.type === 'timer555' || logicTypes.includes(c.type)) {
+  } else if (c.type === 'timer555' || c.type === 'regulator' || logicTypes.includes(c.type)) {
     const timer = c.type === 'timer555';
     const halfWidth = timer ? 52 : 34, halfHeight = timer ? 84 : 38;
     group.append(svg('rect', { x: -halfWidth, y: -halfHeight, width: halfWidth * 2, height: halfHeight * 2, rx: 7, class: 'symbol-path ic-shape' }));
     for (const [x, y] of Object.values(pinOffsets[c.type])) {
       group.append(path(x ? `M ${x} ${y} H ${Math.sign(x) * halfWidth}` : `M 0 ${y} V ${Math.sign(y) * halfHeight}`));
     }
-    group.append(svg('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ic-mark' }, timer ? '555' : c.type.toUpperCase()));
+    group.append(svg('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ic-mark' }, timer ? '555' : c.type === 'regulator' ? '12 V' : c.type.toUpperCase()));
   } else if (c.type === 'changeover') {
     const y = c.position === 'charge' ? -28 : 28;
     group.append(path(`M -48 -28 H -20 M -48 28 H -20 M 48 0 H 18 L -20 ${y}`));

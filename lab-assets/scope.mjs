@@ -51,7 +51,7 @@ export function scopeWindow(samples, settings) {
   return { start, end, trigger, points: points.reverse() };
 }
 
-export function scopeMeasurements(points, channel, pulse = false) {
+export function scopeMeasurements(points, channel, pulse = false, extrema = false) {
   let min = Infinity, max = -Infinity;
   for (const point of points) {
     const value = point[channel];
@@ -59,8 +59,10 @@ export function scopeMeasurements(points, channel, pulse = false) {
     min = Math.min(min, value);
     max = Math.max(max, value);
   }
-  const empty = { vpp: min === Infinity ? null : 0, period: null, frequency: null, ...(pulse ? { high: null, duty: null } : {}) };
-  if (max - min < 1e-8) return empty;
+  const bounds = (min, max) => extrema ? { min, max } : {};
+  const empty = { vpp: min === Infinity ? null : 0, period: null, frequency: null,
+    ...bounds(null, null), ...(pulse ? { high: null, duty: null } : {}) };
+  if (max - min < 1e-8) return min === Infinity ? empty : { ...empty, ...bounds(min, max) };
   const level = (min + max) / 2;
   let last = null, start = null, end = null, first = 0;
   let fall = null, width = null, cycleWidth = null;
@@ -80,13 +82,14 @@ export function scopeMeasurements(points, channel, pulse = false) {
     fall = null;
     first = i;
   }
-  if (end === null) return { ...empty, vpp: pulse && width !== null ? max - min : null, ...(pulse ? { high: width } : {}) };
+  if (end === null) return { ...empty, vpp: pulse && width !== null ? max - min : null,
+    ...(pulse && width !== null ? bounds(min, max) : {}), ...(pulse ? { high: width } : {}) };
   let cycleMin = level, cycleMax = level;
   for (const point of points) if (point.time >= start - epsilon && point.time <= end + epsilon && Number.isFinite(point[channel])) {
     cycleMin = Math.min(cycleMin, point[channel]);
     cycleMax = Math.max(cycleMax, point[channel]);
   }
   const period = end - start;
-  return { vpp: cycleMax - cycleMin, period, frequency: 1 / period,
+  return { vpp: cycleMax - cycleMin, period, frequency: 1 / period, ...bounds(cycleMin, cycleMax),
     ...(pulse ? { high: cycleWidth ?? width, duty: cycleWidth === null ? null : cycleWidth / period * 100 } : {}) };
 }

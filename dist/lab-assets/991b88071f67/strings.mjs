@@ -6,7 +6,7 @@ export const strings = {
     diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
     generator: 'Signal generator', inductor: 'Inductor', mosfet: 'N-channel MOSFET', relay: 'Relay',
-    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR',
+    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: '12 V regulator',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
     regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
@@ -35,7 +35,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–7).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–8).', storageError: 'Browser storage is unavailable or full.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -49,7 +49,7 @@ export const strings = {
     diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
     generator: 'Generator sinyal', inductor: 'Induktor', mosfet: 'MOSFET kanal-N', relay: 'Relai',
-    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR',
+    opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: 'Regulator 12 V',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
     regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
@@ -78,7 +78,7 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–7).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–8).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
@@ -196,6 +196,7 @@ export const magneticStrings = {
 
 export const scopeStrings = {
   id: {
+    constant: 'Tegangan konstan pada jendela ini.',
     highWidth: 'Lebar HIGH', dutyCycle: 'Duty cycle', singlePulse: 'Satu pulsa terukur.',
     title: 'Osiloskop', reference: 'Referensi', waveform: 'Bentuk gelombang', sine: 'Sinus', square: 'Kotak', triangle: 'Segitiga',
     frequency: 'Frekuensi', amplitude: 'Amplitudo (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
@@ -207,6 +208,7 @@ export const scopeStrings = {
     timeOrigin: 'Waktu terhadap trigger', timeLabels: 'Waktu simulasi', clipping: 'Kurva melewati skala. Besarkan Volt/div.'
   },
   en: {
+    constant: 'Voltage is constant in this window.',
     highWidth: 'HIGH width', dutyCycle: 'Duty cycle', singlePulse: 'One pulse measured.',
     title: 'Oscilloscope', reference: 'Reference', waveform: 'Waveform', sine: 'Sine', square: 'Square', triangle: 'Triangle',
     frequency: 'Frequency', amplitude: 'Amplitude (Vpp)', offset: 'Offset (V)', duty: 'Duty cycle (%)',
@@ -216,6 +218,23 @@ export const scopeStrings = {
     locked: 'Trigger locked', waiting: 'Waiting for trigger · live trace', held: 'Waiting for trigger · last capture',
     probeMissing: 'Connect a channel and reference probe.', undefined: 'Voltage relative to reference is undefined.', insufficient: 'Not enough cycle data.',
     timeOrigin: 'Time relative to trigger', timeLabels: 'Simulation time', clipping: 'Trace exceeds scale. Increase Volt/div.'
+  }
+};
+
+export const powerStrings = {
+  id: {
+    vin: 'Tegangan masuk', vout: 'Tegangan keluar', current: 'Arus keluar', loss: 'Rugi daya', status: 'Kondisi regulator',
+    states: { regulation: 'Regulasi', dropout: 'Dropout', 'current-limit': 'Pembatas arus', 'low-input': 'Masukan rendah',
+      unpowered: 'Suplai tak valid', 'reverse-blocked': 'Arus balik diblokir', 'undefined-input': 'Tak terdefinisi' },
+    model: 'Model 12 V · headroom 2 V · batas 100 mA', instantaneous: 'DMM menampilkan tegangan sesaat.',
+    timing: 'Riak pada siklus stabil', related: 'Contoh terkait'
+  },
+  en: {
+    vin: 'Input voltage', vout: 'Output voltage', current: 'Output current', loss: 'Power loss', status: 'Regulator state',
+    states: { regulation: 'Regulation', dropout: 'Dropout', 'current-limit': 'Current limit', 'low-input': 'Low input',
+      unpowered: 'Invalid supply', 'reverse-blocked': 'Reverse current blocked', 'undefined-input': 'Undefined' },
+    model: '12 V model · 2 V headroom · 100 mA limit', instantaneous: 'The DMM shows the instantaneous voltage.',
+    timing: 'Steady-state ripple', related: 'Related examples'
   }
 };
 

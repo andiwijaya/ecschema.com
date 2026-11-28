@@ -1,5 +1,7 @@
+import { regulatorBranch, regulatorReading } from './regulator.mjs';
+
 export const logicTypes = ['not', 'and', 'or', 'nand', 'nor', 'xor'];
-export const integratedTypes = ['opamp', 'timer555', ...logicTypes];
+export const integratedTypes = ['opamp', 'timer555', ...logicTypes, 'regulator'];
 export const outputOhms = .05;
 export const outputCurrentLimit = .1;
 export const opampGain = 100000;
@@ -7,6 +9,7 @@ export const supplyRanges = { opamp: [3, 18], timer555: [4.5, 16], logic: [3, 18
 export const initialTimer = () => ({ high: false, armed: true });
 
 export function icBranches(type, region, dischargeLimited = false) {
+  if (type === 'regulator') return [regulatorBranch(region)];
   const drives = ['output-low', 'output-high', 'linear', 'reset-low'].includes(region);
   const branches = [{ from: 'out', to: region === 'output-high' ? 'high' : 'low',
     gain: drives ? 1 / outputOhms : 1e-12, dependent: region === 'linear', connected: drives }];
@@ -36,8 +39,9 @@ export function logicOutput(type, a, b) {
 const band = (value, supply, low, high) => value === null ? null
   : value <= supply * low + 1e-9 ? false : value >= supply * high - 1e-9 ? true : null;
 
-export function integratedReading(device, difference) {
+export function integratedReading(device, difference, previous) {
   const { type, pins: p } = device;
+  if (type === 'regulator') return regulatorReading(p, difference, previous);
   const voltage = node => difference(node, p.low);
   const supply = voltage(p.high);
   const range = supplyRanges[type] ?? supplyRanges.logic;
