@@ -4,6 +4,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { meterStrings, strings } from '../lab-assets/strings.mjs';
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
+import { missionStrings } from '../lab-assets/mission-strings.mjs';
+import { missionText, missions } from '../lab-assets/missions.mjs';
 import { templates } from '../lab-assets/templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -19,6 +21,7 @@ const version = digest.digest('hex').slice(0, 12);
 const labAsset = file => `/lab-assets/${version}/${file}`;
 const pagePath = (lang, suffix = '') => `/${lang}/${suffix}`;
 const labPath = lang => pagePath(lang, 'lab/');
+const troubleshootingPath = lang => pagePath(lang, 'lab/troubleshooting/');
 const lessonsPath = lang => pagePath(lang, 'circuits/');
 const articlePath = (lang, slug) => `${lessonsPath(lang)}${slug}/`;
 const privacyPath = lang => pagePath(lang, 'privacy/');
@@ -130,49 +133,54 @@ function home(lang) {
 ${shareDialog(lang)}` });
 }
 
-function lab(lang) {
+function lab(lang, troubleshooting = false) {
   const t = strings[lang];
   const c = copy[lang];
   const m = meterStrings[lang];
+  const s = missionStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
-  return shell({ lang, path: labPath, title: t.app, description: c.description, bodyClass: 'lab-page', module: 'lab.mjs', current: 'lab', content: `
-<main class="lab-main" id="lab">
-  <div class="lab-intro" id="main-content"><h1>${eh(t.app)}</h1><p>${eh(t.heading)}</p></div>
-  <section id="workbench" aria-label="${eh(t.app)}">
+  return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
+<main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}>
+  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links"><p>${eh(troubleshooting ? s.intro : t.heading)}</p>${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
+  ${troubleshooting ? missionCatalog(lang) : ''}
+  <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ''}>
+    ${troubleshooting ? missionBrief(s) : ''}
     <div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
-      <div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>
+      ${troubleshooting ? `<div class="tool-group">${missionButton('power', s.disconnect)}${missionButton('feed', s.breakFeed)}${missionButton('switch', s.openSwitch, 'hidden')}</div>` : `<div class="tool-group">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>`}
       <div class="tool-group">${controls([['start', t.start, 'prominent'], ['stop', t.stop], ['reset', t.reset]])}</div>
     </div>
+    ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p>${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
-      <section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
+      ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
         ${['battery', 'resistor', 'switch', 'ground', 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
-      </div></section>
+      </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
-        ${meterPanel(lang)}
+        ${meterPanel(lang, troubleshooting)}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
-        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(t.zoomNote)}</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}</div>
+        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
-        <section><h2 id="inspector-heading">${eh(t.inspect)}</h2><div id="component-detail"></div></section>
-        <section><h2>${eh(t.basicProbe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+        <section><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2><div id="component-detail"></div></section>
+        ${troubleshooting ? missionNotebook(s) : `<section><h2>${eh(t.basicProbe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
           <dl class="readings"><dt>${eh(t.positive)}</dt><dd id="probe-positive"></dd><dt>${eh(t.negative)}</dt><dd id="probe-negative"></dd></dl>
           <div class="detail-actions">${toolButton('probe-p', t.selectP)} ${toolButton('probe-n', t.selectN)} ${labButton('clear-probe', t.clearProbe)}</div>
           <p class="dim" id="probe-note"></p>
-        </section>
+        </section>`}
         <section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
       </aside>
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
+    ${troubleshooting ? missionReport(s) : ''}
   </section>
-  <section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
+  ${troubleshooting ? '' : `<section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
     <h2 id="meter-practice-heading">${eh(m.practice)}</h2><p>${eh(m.practiceIntro)}</p>
     <div class="example-grid">${meterLessons.map(lesson => `<article class="example-card"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('')}</div>
   </section>
-  <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">${eh(t.titleExamples)}</h2><div class="example-grid">${exampleCards(lang, true)}</div></section>
+  <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">${eh(t.titleExamples)}</h2><div class="example-grid">${exampleCards(lang, true)}</div></section>`}
 </main>
-${shareDialog(lang)}
+${troubleshooting ? '' : `${shareDialog(lang)}
 <dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">
   ${dialogClose(t.close)}<h2 id="save-title">${eh(t.saveTitle)}</h2><form id="save-form"><label for="save-name">${eh(t.circuitName)}</label><input id="save-name" maxlength="100" required><p id="save-error" role="alert"></p><div class="detail-actions"><button class="lab-button prominent" type="submit">${eh(t.choiceSave)}</button></div></form>
 </dialog>
@@ -186,17 +194,70 @@ ${shareDialog(lang)}
 <dialog class="lab-dialog" id="export-dialog" aria-labelledby="export-title">
   ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
   <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
-</dialog>` });
+</dialog>`}` });
 }
 
-function meterPanel(lang) {
+const missionButton = (action, title, attributes = '') => `<button class="lab-button" type="button" data-mission-action="${action}" ${attributes}>${eh(title)}</button>`;
+
+function missionCatalog(lang) {
+  const copy = missionStrings[lang];
+  return `<section class="examples mission-catalog" id="mission-catalog" aria-labelledby="mission-catalog-title">
+    <h2 id="mission-catalog-title" tabindex="-1">${eh(copy.catalog)}</h2>
+    <div class="example-grid">${missions.map(mission => {
+      const [name, symptom] = missionText(mission, lang);
+      return `<article class="example-card" data-mission-card="${mission.id}"><h3>${eh(name)}</h3><p>${eh(symptom)}</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="${eh(`${copy.start} · ${name}`)}">${eh(copy.start)}</button><span class="mission-completed" hidden>${eh(copy.completed)}</span></div></article>`;
+    }).join('')}</div>
+  </section>`;
+}
+
+function missionBrief(s) {
+  return `<section class="mission-brief lab-panel" aria-labelledby="mission-title">
+    <div class="mission-brief-head"><h2 id="mission-title" tabindex="-1"></h2><span id="mission-stage" role="status"></span></div>
+    <dl><div><dt>${eh(s.symptom)}</dt><dd id="mission-symptom"></dd></div><div><dt>${eh(s.healthy)}</dt><dd id="mission-healthy"></dd></div></dl>
+    <div class="detail-actions">${missionButton('catalog', s.catalogBack)}${missionButton('hint', s.hint)}${missionButton('restart', s.restart)}${missionButton('new', s.newCase, 'hidden')}</div>
+    <p id="mission-hint-text" role="status"></p><p id="mission-storage" role="status" hidden>${eh(s.storageWarning)}</p>
+  </section>`;
+}
+
+function missionNotebook(s) {
+  return `<section class="mission-notebook" id="mission-notebook" aria-labelledby="mission-evidence-heading">
+    <h2 id="mission-evidence-heading">${eh(s.evidence)}</h2>
+    <p class="dim" id="mission-evidence-empty">${eh(s.emptyEvidence)}</p>
+    <ol id="mission-evidence-list"></ol>
+    <p><a href="#mission-meter">${eh(s.investigate)}</a></p>
+    <form id="mission-diagnosis">
+      <p class="dim">${eh(s.chooseEvidence)}</p>
+      <label>${eh(s.component)}<select id="mission-part" required></select></label>
+      <label>${eh(s.fault)}<select id="mission-fault" required><option value="">${eh(s.select)}</option>${Object.entries(s.kinds).map(([key, title]) => `<option value="${key}">${eh(title)}</option>`).join('')}</select></label>
+      <button class="lab-button prominent" type="submit">${eh(s.diagnose)}</button>
+    </form>
+    <form id="mission-repair" hidden>
+      <h3>${eh(s.repair)}</h3>
+      <div id="mission-replacement-controls"><label>${eh(s.replacement)}<select id="mission-replacement" required></select></label>
+      <button class="lab-button prominent" type="submit">${eh(s.replace)}</button></div>
+      <p class="dim">${eh(s.repairReady)}</p>
+      ${missionButton('verify', s.verify, 'disabled')}
+    </form>
+    <p id="mission-feedback" role="status"></p>
+  </section>`;
+}
+
+function missionReport(s) {
+  return `<section class="mission-review lab-panel" id="mission-review" aria-labelledby="mission-review-heading" hidden>
+    <h2 id="mission-review-heading" tabindex="-1">${eh(s.review)}</h2><p id="mission-review-diagnosis"></p>
+    <table><thead><tr><th scope="col">${eh(s.quantity)}</th><th scope="col">${eh(s.before)}</th><th scope="col">${eh(s.after)}</th></tr></thead><tbody id="mission-review-values"></tbody></table>
+  </section>`;
+}
+
+function meterPanel(lang, troubleshooting) {
   const m = meterStrings[lang];
+  const s = missionStrings[lang];
   const lead = (key, choose, remove) => `<div class="meter-lead meter-lead-${key}">
     <span class="meter-lead-point" id="meter-${key}-point"></span>
     ${toolButton(`meter-${key}`, choose)}
     <button class="lab-button meter-detach" data-action="meter-remove-${key}" type="button" aria-label="${eh(remove)}" title="${eh(remove)}"><span aria-hidden="true">×</span></button>
   </div>`;
-  return `<div class="meter-dock">
+  return `<div class="meter-dock"${troubleshooting ? ' id="mission-meter"' : ''}>
     <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button></div>
     <section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}" hidden>
       <div class="meter-settings">
@@ -207,9 +268,10 @@ function meterPanel(lang) {
       </div>
       <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>${eh(m.soundError)}</p>
       <div class="meter-leads">${lead('red', m.placeRed, m.removeRed)} ${lead('black', m.placeBlack, m.removeBlack)}</div>
-      <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">${eh(m.practiceLink)}</a></div>
+      <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="${troubleshooting ? '#mission-notebook' : '#meter-practice'}">${eh(troubleshooting ? s.evidence : m.practiceLink)}</a></div>
     </section>
     <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="${eh(m.reading)}" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+    ${troubleshooting ? `<div class="mission-record">${missionButton('record', s.record, 'disabled')}<span id="mission-record-note" role="status"></span></div>` : ''}
   </div>`;
 }
 
@@ -253,11 +315,12 @@ const pages = new Map([['/', home('en')]]);
 for (const lang of ['en', 'id']) {
   pages.set(pagePath(lang), home(lang));
   pages.set(labPath(lang), lab(lang));
+  pages.set(troubleshootingPath(lang), lab(lang, true));
   pages.set(lessonsPath(lang), lessonIndex(lang));
   pages.set(privacyPath(lang), privacy(lang));
   for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
 }
-const pageFamilies = [pagePath, labPath, lessonsPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
+const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}

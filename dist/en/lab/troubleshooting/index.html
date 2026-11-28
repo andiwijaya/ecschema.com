@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting missions | ECSchema</title><meta name="description" content="Use a multimeter to diagnose a fault, then repair and test the circuit.">
+<link rel="canonical" href="https://ecschema.com/en/lab/troubleshooting/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/lab/troubleshooting/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/lab/troubleshooting/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/lab/troubleshooting/">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Troubleshooting missions"><meta property="og:description" content="Use a multimeter to diagnose a fault, then repair and test the circuit."><meta property="og:url" content="https://ecschema.com/en/lab/troubleshooting/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/a633e955793d/base.css"><link rel="stylesheet" href="/lab-assets/a633e955793d/lab.css">
+<script defer src="/lab-assets/a633e955793d/analytics.js"></script>
+</head>
+<body class="lab-page mission-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/troubleshooting/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lab-main" id="lab" data-troubleshooting>
+  <div class="lab-intro" id="main-content"><h1>Troubleshooting missions</h1><div class="lab-intro-links"><p>Use a multimeter to diagnose a fault, then repair and test the circuit.</p><a class="lab-link " href="/en/lab/">Open free lab</a></div></div>
+  <section class="examples mission-catalog" id="mission-catalog" aria-labelledby="mission-catalog-title">
+    <h2 id="mission-catalog-title" tabindex="-1">Choose a mission</h2>
+    <div class="example-grid"><article class="example-card" data-mission-card="series"><h3>Series circuit stopped</h3><p>The circuit current fell to zero with the battery connected.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Series circuit stopped">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="switch"><h3>Switch circuit does not respond</h3><p>Current stays at zero when the switch is commanded closed.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Switch circuit does not respond">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="resistance"><h3>Current lower than expected</h3><p>Current still flows, but the reading is about half the target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Current lower than expected">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="divider"><h3>Voltage divider output at 0 V</h3><p>The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Voltage divider output at 0 V">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article></div>
+  </section>
+  <section id="workbench" aria-label="Troubleshooting missions" hidden>
+    <section class="mission-brief lab-panel" aria-labelledby="mission-title">
+    <div class="mission-brief-head"><h2 id="mission-title" tabindex="-1"></h2><span id="mission-stage" role="status"></span></div>
+    <dl><div><dt>Symptom</dt><dd id="mission-symptom"></dd></div><div><dt>Expected when healthy</dt><dd id="mission-healthy"></dd></div></dl>
+    <div class="detail-actions"><button class="lab-button" type="button" data-mission-action="catalog" >Mission list</button><button class="lab-button" type="button" data-mission-action="hint" >Show hint</button><button class="lab-button" type="button" data-mission-action="restart" >Retry mission</button><button class="lab-button" type="button" data-mission-action="new" hidden>New case</button></div>
+    <p id="mission-hint-text" role="status"></p><p id="mission-storage" role="status" hidden>Progress could not be saved because browser storage is unavailable.</p>
+  </section>
+    <div class="lab-toolbar" role="group" aria-label="Electronic Virtual Lab">
+      <div class="tool-group"><button class="lab-button" type="button" data-mission-action="power" >Disconnect supply</button><button class="lab-button" type="button" data-mission-action="feed" >Open current path</button><button class="lab-button" type="button" data-mission-action="switch" hidden>Open S1</button></div>
+      <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
+    </div>
+    <div class="mission-setup"><p id="mission-setup-status" role="status"></p><p>For total current, connect the supply, open the current path, and set the meter to DC current with A/mA. Put the leads on the top-left junction and R1 terminal A.</p></div>
+    <div class="lab-layout">
+      
+      <section class="canvas-panel" aria-labelledby="circuit-name">
+        <div class="canvas-header"><h2 id="circuit-name">Ohm’s Law</h2><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Pan</span></button> <button class="lab-button " data-action="enlarge" aria-label="Zoom in" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Zoom out" type="button">−</button><button class="lab-button " data-action="fit" type="button">Fit circuit</button></div></div>
+        <div class="meter-dock" id="mission-meter">
+    <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">Multimeter</button></div>
+    <section class="meter-panel" id="meter-panel" aria-label="Multimeter" hidden>
+      <div class="meter-settings">
+        <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option></select></label>
+        <label for="meter-port">Red probe port<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
+        <span class="meter-com">Black probe in COM</span>
+        <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>Buzzer</button>
+      </div>
+      <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>Audio is unavailable. Use the continuity indicator.</p>
+      <div class="meter-leads"><div class="meter-lead meter-lead-red">
+    <span class="meter-lead-point" id="meter-red-point"></span>
+    <button class="lab-button" data-tool="meter-red" aria-pressed="false" type="button"><span>Place red probe</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-red" type="button" aria-label="Disconnect red probe" title="Disconnect red probe"><span aria-hidden="true">×</span></button>
+  </div> <div class="meter-lead meter-lead-black">
+    <span class="meter-lead-point" id="meter-black-point"></span>
+    <button class="lab-button" data-tool="meter-black" aria-pressed="false" type="button"><span>Place black probe</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-black" type="button" aria-label="Disconnect black probe" title="Disconnect black probe"><span aria-hidden="true">×</span></button>
+  </div></div>
+      <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#mission-notebook">Measurement evidence</a></div>
+    </section>
+    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+    <div class="mission-record"><button class="lab-button" type="button" data-mission-action="record" disabled>Record reading</button><span id="mission-record-note" role="status"></span></div>
+  </div>
+        <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component, then tap the grid.</p></div>
+        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Select a lead on the meter, then tap a terminal or junction.</span></div>
+      </section>
+      <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
+        <section><h2 id="inspector-heading">Selected component</h2><div id="component-detail"></div></section>
+        <section class="mission-notebook" id="mission-notebook" aria-labelledby="mission-evidence-heading">
+    <h2 id="mission-evidence-heading">Measurement evidence</h2>
+    <p class="dim" id="mission-evidence-empty">Record a reading from the multimeter to use as evidence.</p>
+    <ol id="mission-evidence-list"></ol>
+    <p><a href="#mission-meter">Back to the multimeter</a></p>
+    <form id="mission-diagnosis">
+      <p class="dim">Check the readings that support your diagnosis.</p>
+      <label>Component<select id="mission-part" required></select></label>
+      <label>Fault type<select id="mission-fault" required><option value="">Select</option><option value="resistor-open">Open resistor</option><option value="resistor-short">Shorted resistor</option><option value="resistor-drift">Resistor value drift</option><option value="switch-open">Switch stuck open</option></select></label>
+      <button class="lab-button prominent" type="submit">Submit diagnosis</button>
+    </form>
+    <form id="mission-repair" hidden>
+      <h3>Repair</h3>
+      <div id="mission-replacement-controls"><label>Replacement component<select id="mission-replacement" required></select></label>
+      <button class="lab-button prominent" type="submit">Replace component</button></div>
+      <p class="dim">Reconnect the supply and close the current path before verifying. Disconnect one lead if the meter is still connected as an ammeter.</p>
+      <button class="lab-button" type="button" data-mission-action="verify" disabled>Verify repair</button>
+    </form>
+    <p id="mission-feedback" role="status"></p>
+  </section>
+        <section><div class="status-heading"><h2>Simulation</h2><span id="simulation-state" class="status-badge" role="status">Ready</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+      </aside>
+    </div>
+    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Voltage is measured from A to B or + to −. Negative battery power means it supplies power.</p>
+    <section class="mission-review lab-panel" id="mission-review" aria-labelledby="mission-review-heading" hidden>
+    <h2 id="mission-review-heading" tabindex="-1">Mission result</h2><p id="mission-review-diagnosis"></p>
+    <table><thead><tr><th scope="col">Measurement</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="mission-review-values"></tbody></table>
+  </section>
+  </section>
+  
+</main>
+
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/a633e955793d/lab.mjs"></script>
+</body>
+</html>

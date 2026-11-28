@@ -5,14 +5,18 @@ import { templateCircuit, templates } from './templates.mjs';
 import { meterStrings, strings } from './strings.mjs';
 import { meterLessonCircuit, meterLessons } from './meter-lessons.mjs';
 import { ContinuityBuzzer } from './meter-audio.mjs';
+import { initializeMissions } from './mission-ui.mjs';
+import { missionStrings } from './mission-strings.mjs';
 import './share.mjs';
 
 const $ = selector => document.querySelector(selector);
 const page = $('#lab');
+const troubleshooting = page.hasAttribute('data-troubleshooting');
 const board = $('#schematic');
 const language = document.documentElement.lang;
 const t = strings[language];
 const m = meterStrings[language];
+const s = missionStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -23,16 +27,18 @@ const state = {
   meterOpen: false, soundEnabled: false, soundUnavailable: false
 };
 const buzzer = new ContinuityBuzzer(window.AudioContext ?? window.webkitAudioContext);
-try {
-  const handoff = JSON.parse(sessionStorage.getItem(handoffKey) ?? 'null');
-  sessionStorage.removeItem(handoffKey);
-  if (handoff?.locale === language) {
-    state.circuit = importCircuit(handoff.circuit);
-    state.lesson = handoff.lesson;
-    state.simulation = handoff.simulation;
-    state.meterOpen = handoff.meterOpen ?? Boolean(state.circuit.meter);
-  }
-} catch { /* A damaged or unavailable session draft does not block the lab. */ }
+if (!troubleshooting) {
+  try {
+    const handoff = JSON.parse(sessionStorage.getItem(handoffKey) ?? 'null');
+    sessionStorage.removeItem(handoffKey);
+    if (handoff?.locale === language) {
+      state.circuit = importCircuit(handoff.circuit);
+      state.lesson = handoff.lesson;
+      state.simulation = handoff.simulation;
+      state.meterOpen = handoff.meterOpen ?? Boolean(state.circuit.meter);
+    }
+  } catch { /* A damaged or unavailable session draft does not block the lab. */ }
+}
 state.camera = circuitBounds(state.circuit);
 
 function element(tag, content, properties = {}) {
@@ -64,7 +70,7 @@ function reportSimulation() {
   if (state.simulation === 'running') {
     try {
       const start = performance.now();
-      state.result = solve(state.circuit);
+      state.result = solve(state.circuit, mission?.defect());
       board.dataset.solveMs = (performance.now() - start).toFixed(3);
     } catch (error) {
       state.solveError = true;
@@ -75,26 +81,29 @@ function reportSimulation() {
 
 function render() {
   $('#circuit-name').textContent = state.circuit.name;
-  $('[data-action=undo]').disabled = !state.past.length;
-  $('[data-action=redo]').disabled = !state.future.length;
+  if (!troubleshooting) {
+    $('[data-action=undo]').disabled = !state.past.length;
+    $('[data-action=redo]').disabled = !state.future.length;
+    $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
+  }
   $('[data-action=start]').disabled = state.simulation === 'running';
   $('[data-action=stop]').disabled = state.simulation !== 'running';
-  $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
   for (const control of document.querySelectorAll('[data-tool]')) {
     control.setAttribute('aria-pressed', String(control.dataset.tool === state.tool || (control.dataset.tool === 'wire' && Boolean(state.pending))));
   }
   for (const card of document.querySelectorAll('[data-example-card]')) card.classList.toggle('current', card.dataset.exampleCard === state.lesson);
   for (const control of document.querySelectorAll('[data-example]')) control.setAttribute('aria-pressed', String(control.dataset.example === state.lesson));
   const note = state.pending ? t.pending : activeMeterLead() || ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
-    : state.tool && state.tool !== 'pan' ? t.place : t.zoomNote;
+    : state.tool && state.tool !== 'pan' ? t.place : troubleshooting ? s.boardHelp : t.zoomNote;
   $('#canvas-instruction').textContent = note;
   $('#blank-board').hidden = Boolean(state.circuit.components.length || state.circuit.junctions.length);
   board.dataset.tool = state.tool ?? '';
   draw();
   renderInspector();
-  renderProbe();
+  if (!troubleshooting) renderProbe();
   renderMeter();
   renderStatus();
+  mission?.render();
 }
 
 function draw() { viewOf(board, state.circuit, state, state.result, t, language); }
@@ -102,6 +111,11 @@ function draw() { viewOf(board, state.circuit, state, state.result, t, language)
 function renderInspector() {
   const pane = $('#component-detail');
   const item = selectedItem();
+  if (troubleshooting) {
+    const nominal = item?.type === 'resistor' ? quantity(item.ohms, 'Ω') : item?.type === 'battery' ? '12 V' : '';
+    pane.replaceChildren(element('p', item ? [item.id, t[item.type], nominal].filter(Boolean).join(' · ') : s.partHint, { className: 'dim' }));
+    return;
+  }
   if (!item) { pane.replaceChildren(element('p', t.noSelection, { className: 'dim' })); return; }
   const kind = state.selection.kind;
   const name = kind === 'component' ? `${item.id} · ${t[item.type]}` : kind === 'wire' ? t.wire : t.junction;
@@ -220,6 +234,7 @@ function setMeter(key, value) {
     state.circuit.meter = { ...meter, [key]: value };
     if (activeMeterLead()) state.tool = null;
   });
+  mission?.updateMeter();
 }
 
 let audioRequest = 0;
@@ -268,9 +283,9 @@ function remember(before) {
 }
 
 function change(mutate, { recalc = true } = {}) {
-  const before = record();
+  const before = troubleshooting ? null : record();
   if (mutate() === false) return false;
-  remember(before);
+  if (before) remember(before);
   update(recalc);
   return true;
 }
@@ -306,6 +321,7 @@ function removeSelection() {
 function choosePin(key) {
   const lead = activeMeterLead();
   if (lead) { setMeter(lead, key); return; }
+  if (troubleshooting) return;
   if (state.tool === 'probe-p' || state.tool === 'probe-n') {
     const sign = state.tool === 'probe-p' ? 'p' : 'n';
     change(() => { state.circuit.probe[sign] = key; state.tool = null; });
@@ -334,6 +350,7 @@ function choosePin(key) {
 }
 
 function selectWire(id, point) {
+  if (troubleshooting) return;
   if (state.tool === 'pan') return;
   if (state.pending) { splitWire(id, point); return; }
   if (activeMeterLead() || state.tool?.startsWith('probe')) return;
@@ -398,6 +415,7 @@ board.addEventListener('pointerdown', event => {
   if (!event.isPrimary || ![0, 1].includes(event.button)) return;
   const moving = event.target.closest('[data-component]');
   const panning = event.button === 1 || state.tool === 'pan';
+  if (troubleshooting && !panning) return;
   if (!panning && (!moving || state.pending || activeMeterLead() || state.tool?.startsWith('probe'))) return;
   const component = panning ? null : state.circuit.components.find(c => c.id === moving.dataset.component);
   const transform = board.getScreenCTM();
@@ -493,7 +511,7 @@ function openSave(item = null) {
   saveDialog.showModal();
   $('#save-name').select();
 }
-$('#save-form').addEventListener('submit', event => {
+$('#save-form')?.addEventListener('submit', event => {
   event.preventDefault();
   const name = $('#save-name').value.trim();
   if (!name) { $('#save-name').focus(); return; }
@@ -531,8 +549,8 @@ function loadJson(text) {
   try { load(importCircuit(text)); importDialog.close(); openDialog.close(); announce(t.loaded); }
   catch { $('#import-error').textContent = t.invalidJson; }
 }
-$('#import-form').addEventListener('submit', event => { event.preventDefault(); loadJson($('#import-text').value); });
-$('#import-file').addEventListener('change', async event => {
+$('#import-form')?.addEventListener('submit', event => { event.preventDefault(); loadJson($('#import-text').value); });
+$('#import-file')?.addEventListener('change', async event => {
   const file = event.target.files[0];
   if (!file) return;
   if (file.size > 1_000_000) { $('#import-error').textContent = t.invalidJson; return; }
@@ -594,6 +612,7 @@ for (const control of document.querySelectorAll('[data-example]')) {
   });
 }
 $('#language-link').addEventListener('click', event => {
+  if (troubleshooting) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   try {
     const locale = language === 'id' ? 'en' : 'id';
@@ -605,14 +624,23 @@ $('#language-link').addEventListener('click', event => {
     sessionStorage.setItem(handoffKey, JSON.stringify({ locale, circuit: exportCircuit(draft), lesson: state.lesson, simulation: state.simulation, meterOpen: state.meterOpen }));
   } catch { /* The destination can still open its default example. */ }
 });
-$('#current-toggle').addEventListener('change', event => { state.showCurrent = event.target.checked; draw(); });
+$('#current-toggle')?.addEventListener('change', event => { state.showCurrent = event.target.checked; draw(); });
 page.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
   if (event.key === 'Escape') { state.tool = null; state.pending = null; render(); }
+  if (troubleshooting) return;
   if (event.key === 'Delete') removeSelection();
   if (!(event.ctrlKey || event.metaKey)) return;
   const key = event.key.toLowerCase();
   if (key === 'z' || key === 'y') { event.preventDefault(); actions[key === 'y' || event.shiftKey ? 'redo' : 'undo'](); }
   if (key === 's') { event.preventDefault(); actions.save(); }
 });
+
+const mission = troubleshooting ? initializeMissions({ language, state, quantity, applyCircuit(circuit, fresh) {
+  if (circuit) state.circuit = circuit;
+  if (fresh) Object.assign(state, { camera: circuitBounds(circuit), selection: null, tool: null, pending: null, meterOpen: true, simulation: 'running' });
+  if (!circuit) state.simulation = 'ready';
+  update();
+} }) : null;
+mission?.restore();
 update();

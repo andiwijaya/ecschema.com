@@ -11,20 +11,23 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Electronic Virtual Lab"><meta property="og:description" content="Build, simulate, and measure DC circuits in your browser. Start with an Ohm’s law example and explore series, parallel, and voltage dividers."><meta property="og:url" content="https://ecschema.com/en/lab/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3a7cd96a8fbc/base.css"><link rel="stylesheet" href="/lab-assets/3a7cd96a8fbc/lab.css">
-<script defer src="/lab-assets/3a7cd96a8fbc/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/a633e955793d/base.css"><link rel="stylesheet" href="/lab-assets/a633e955793d/lab.css">
+<script defer src="/lab-assets/a633e955793d/analytics.js"></script>
 </head>
 <body class="lab-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/" aria-current="page">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
 
 <main class="lab-main" id="lab">
-  <div class="lab-intro" id="main-content"><h1>Electronic Virtual Lab</h1><p>Build and measure DC circuits</p></div>
+  <div class="lab-intro" id="main-content"><h1>Electronic Virtual Lab</h1><div class="lab-intro-links"><p>Build and measure DC circuits</p><a class="lab-link " href="/en/lab/troubleshooting/">Troubleshooting missions</a></div></div>
+  
   <section id="workbench" aria-label="Electronic Virtual Lab">
+    
     <div class="lab-toolbar" role="group" aria-label="Electronic Virtual Lab">
       <div class="tool-group"><button class="lab-button " data-action="new" type="button">Build from scratch</button><button class="lab-button " data-action="open" type="button">Open</button><button class="lab-button " data-action="save" type="button">Save</button><button type="button" class="lab-button history-button" data-action="undo" aria-label="Undo" title="Undo"><span class="wide-label">Undo</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Redo" title="Redo"><span class="wide-label">Redo</span><span class="compact-label" aria-hidden="true">↷</span></button></div>
       <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
     </div>
+    
     <div class="lab-layout">
       <section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">Components</h2><div class="tool-grid">
         <button class="tool" data-tool="battery" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h9m0-8v16m5-13v10m0-5h8"/></svg><span>Battery</span></button><button class="tool" data-tool="resistor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h4l2-4 3 8 3-8 3 8 3-4h4"/></svg><span>Resistor</span></button><button class="tool" data-tool="switch" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h6m2-1 8-6m0 7h6"/></svg><span>Switch</span></button><button class="tool" data-tool="ground" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M12 3v12m-8 0h16m-12 3h8m-6 3h4"/></svg><span>Ground</span></button><button class="tool" data-tool="wire" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M3 7h9v12h9"/></svg><span>Wire</span></button><button class="tool" data-tool="probe-p" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M7 20V7h10m-5-4v8m4 8h6"/></svg><span>Probe</span></button>
@@ -53,6 +56,7 @@
       <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">View exercises</a></div>
     </section>
     <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+    
   </div>
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component, then tap the grid.</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Tap two terminals to wire them. Tap a wire to select it.</span><label class="canvas-keys"><input id="current-toggle" type="checkbox">Show branch current</label><button class="lab-button " data-action="delete-selected" type="button" hidden>Delete wire</button></div>
@@ -68,6 +72,7 @@
       </aside>
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Voltage is measured from A to B or + to −. Negative battery power means it supplies power.</p>
+    
   </section>
   <section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
     <h2 id="meter-practice-heading">Multimeter practice</h2><p>Load a circuit, start the simulation, and place the probes as described.</p>
@@ -101,6 +106,6 @@
   <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Download JSON</button></div>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/3a7cd96a8fbc/lab.mjs"></script>
+<script type="module" src="/lab-assets/a633e955793d/lab.mjs"></script>
 </body>
 </html>

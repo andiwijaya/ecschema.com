@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(path, output), 'utf8');
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 22);
+  assert.equal(pages.length, 24);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -25,7 +25,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 18);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 20);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -51,6 +51,20 @@ test('both lab pages expose the DMM controls and all four exercises', () => {
     assert.match(html, /<output id="meter-value" aria-label="[^"]+" aria-live="polite"/);
     assert.ok(html.includes('<option value="v-ohm">V/Ω</option><option value="amp">A/mA</option>'));
     assert.ok(html.includes('data-tool="meter-red"') && html.includes('data-tool="meter-black"'));
+  }
+});
+
+test('both languages link to the mission catalog with a separate workbench', () => {
+  for (const lang of ['id', 'en']) {
+    const path = `/${lang}/lab/troubleshooting/`;
+    assert.ok(read(`${lang}/lab/index.html`).includes(`href="${path}"`));
+    const html = read(`${path.slice(1)}index.html`);
+    for (const id of ['series', 'switch', 'resistance', 'divider']) assert.ok(html.includes(`data-mission-card="${id}"`));
+    assert.ok(html.includes('data-mission-action="record"'));
+    assert.ok(html.includes('id="mission-diagnosis"'));
+    assert.ok(!html.includes('id="save-dialog"'));
+    assert.ok(!html.includes('id="current-toggle"'));
+    assert.ok(read('sitemap.xml').includes(`<loc>${site}${path}</loc>`));
   }
 });
 

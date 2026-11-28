@@ -1,4 +1,4 @@
-import { endpoint, endpoints, meterPort, validateCircuit } from './model.mjs';
+import { endpoint, endpoints, meterPort, resistanceValid, validateCircuit } from './model.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -150,8 +150,20 @@ function bridgeCurrents(graph, injection, allowed) {
   return currents;
 }
 
-export function solve(input) {
+export function solve(input, defect = null) {
   const circuit = validateCircuit(input);
+  const broken = defect && circuit.components.find(c => c.id === defect.component);
+  if (defect) {
+    const valid = broken?.type === 'resistor'
+      ? ['resistor-open', 'resistor-short'].includes(defect.kind) || (defect.kind === 'resistor-drift' && resistanceValid(defect.ohms))
+      : broken?.type === 'switch' && defect.kind === 'switch-open';
+    if (!valid) throw new Error('fault');
+  }
+  const openResistor = defect?.kind === 'resistor-open' ? broken.id : null;
+  const shortResistor = defect?.kind === 'resistor-short' ? broken.id : null;
+  const switches = circuit.components.filter(c => c.type === 'switch').map(c => ({
+    ...c, closed: c.closed && !(defect?.kind === 'switch-open' && c.id === broken.id)
+  }));
   const meter = circuit.meter;
   const complete = meter?.red != null && meter.black != null;
   const isAmmeter = complete && meter.mode === 'current' && meter.port === meterPort(meter.mode);
@@ -162,8 +174,9 @@ export function solve(input) {
   const joins = [
     ...circuit.wires.map(w => ({ ...w, id: `w:${w.id}` })),
     ...grounds.map(c => ({ id: `g:${c.id}`, a: endpoint(c.id, 'g'), b: groundKey })),
-    ...circuit.components.filter(c => c.type === 'switch' && c.closed).map(c => ({ id: `s:${c.id}`, a: endpoint(c.id, 'a'), b: endpoint(c.id, 'b') }))
+    ...switches.filter(c => c.closed).map(c => ({ id: `s:${c.id}`, a: endpoint(c.id, 'a'), b: endpoint(c.id, 'b') }))
   ];
+  if (shortResistor) joins.push({ id: `f:${shortResistor}`, a: endpoint(shortResistor, 'a'), b: endpoint(shortResistor, 'b') });
   if (isAmmeter) joins.push({ id: meterEdge, a: meter.red, b: meter.black });
   for (const edge of joins) {
     net.join(edge.a, edge.b);
@@ -173,12 +186,13 @@ export function solve(input) {
   const pinNodes = new Map(keys.map(key => [key, net.find(key)]));
   const islands = new NodeSets([...new Set(pinNodes.values())]);
   const groups = new Map();
-  const electrical = circuit.components.filter(c => c.type === 'battery' || c.type === 'resistor').map(c => {
+  const electrical = circuit.components.filter(c => c.type === 'battery' || (c.type === 'resistor' && c.id !== openResistor && c.id !== shortResistor)).map(c => {
     const pa = endpoint(c.id, c.type === 'battery' ? 'p' : 'a');
     const pb = endpoint(c.id, c.type === 'battery' ? 'n' : 'b');
     const a = pinNodes.get(pa), b = pinNodes.get(pb);
     islands.join(a, b);
-    return { ...c, a, b, pa, pb };
+    const ohms = defect?.kind === 'resistor-drift' && c.id === broken.id ? defect.ohms : c.ohms;
+    return { ...c, ohms, a, b, pa, pb };
   });
   for (const node of pinNodes.values()) {
     const group = islands.find(node);
@@ -232,7 +246,9 @@ export function solve(input) {
     if (type === 'resistor' && resistorInjection) injectBranch(resistorInjection, pa, pb, current);
   }
   const calculated = bridgeCurrents(ideal, injection, key => relative.has(net.find(key)) && !badNets.has(net.find(key)));
-  for (const c of circuit.components.filter(item => item.type === 'switch')) {
+  if (openResistor) parts.set(openResistor, { voltage: difference(endpoint(openResistor, 'a'), endpoint(openResistor, 'b')), current: 0, power: 0 });
+  if (shortResistor) parts.set(shortResistor, { voltage: difference(endpoint(shortResistor, 'a'), endpoint(shortResistor, 'b')), current: calculated.get(`f:${shortResistor}`) ?? null, power: 0 });
+  for (const c of switches) {
     parts.set(c.id, {
       voltage: difference(endpoint(c.id, 'a'), endpoint(c.id, 'b')),
       current: c.closed ? calculated.get(`s:${c.id}`) ?? null : 0,

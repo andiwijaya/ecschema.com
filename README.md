@@ -4,6 +4,7 @@ ECSchema is a bilingual, static electronics lab for building, simulating and mea
 
 - `/id/` and `/en/` are the respective homepages.
 - `/id/lab/` and `/en/lab/` open a ready-to-run Ohm’s Law example. Add `?circuit=voltage-divider` to open a particular example.
+- `/id/lab/troubleshooting/` and `/en/lab/troubleshooting/` open four missions for measuring, diagnosing and repairing hidden circuit faults. Mission progress is stored locally, separately from saved circuits.
 - `/id/circuits/` and `/en/circuits/` link to the six localized articles.
 
 ## Build and test
@@ -22,4 +23,4 @@ Circuits are stored locally and can be imported or exported as versioned JSON. T
 
 The V2 multimeter measures DC voltage, DC current, resistance, and continuity. Circuit schema 2 stores the meter mode, port and probe placement. V1 saves and JSON files still open with the original probe configuration.
 
-See the [V2 specification](PRD_V2_MULTIMETER.md) and [V2 checklist](CHECKLIST_V2_MULTIMETER.md) for verification evidence. The [V1 checklist](CHECKLIST.md) records the original release.
+See the [V3 troubleshooting checklist](CHECKLIST_V3_TROUBLESHOOTING.md), the [V2 specification](PRD_V2_MULTIMETER.md) and [V2 checklist](CHECKLIST_V2_MULTIMETER.md) for verification evidence. The [V1 checklist](CHECKLIST.md) records the original release.

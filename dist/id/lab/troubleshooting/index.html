@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misi troubleshooting | ECSchema</title><meta name="description" content="Gunakan multimeter untuk mencari penyebab gangguan, lalu perbaiki dan uji rangkaiannya.">
+<link rel="canonical" href="https://ecschema.com/id/lab/troubleshooting/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/lab/troubleshooting/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/lab/troubleshooting/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/lab/troubleshooting/">
+
+<meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Misi troubleshooting"><meta property="og:description" content="Gunakan multimeter untuk mencari penyebab gangguan, lalu perbaiki dan uji rangkaiannya."><meta property="og:url" content="https://ecschema.com/id/lab/troubleshooting/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/a633e955793d/base.css"><link rel="stylesheet" href="/lab-assets/a633e955793d/lab.css">
+<script defer src="/lab-assets/a633e955793d/analytics.js"></script>
+</head>
+<body class="lab-page mission-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/lab/troubleshooting/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lab-main" id="lab" data-troubleshooting>
+  <div class="lab-intro" id="main-content"><h1>Misi troubleshooting</h1><div class="lab-intro-links"><p>Gunakan multimeter untuk mencari penyebab gangguan, lalu perbaiki dan uji rangkaiannya.</p><a class="lab-link " href="/id/lab/">Ke lab bebas</a></div></div>
+  <section class="examples mission-catalog" id="mission-catalog" aria-labelledby="mission-catalog-title">
+    <h2 id="mission-catalog-title" tabindex="-1">Pilih misi</h2>
+    <div class="example-grid"><article class="example-card" data-mission-card="series"><h3>Rangkaian seri terhenti</h3><p>Arus rangkaian turun ke nol ketika baterai tersambung.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Mulai misi · Rangkaian seri terhenti">Mulai misi</button><span class="mission-completed" hidden>Selesai</span></div></article><article class="example-card" data-mission-card="switch"><h3>Rangkaian sakelar tidak merespons</h3><p>Arus tetap nol walau perintah sakelar sudah tertutup.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Mulai misi · Rangkaian sakelar tidak merespons">Mulai misi</button><span class="mission-completed" hidden>Selesai</span></div></article><article class="example-card" data-mission-card="resistance"><h3>Arus lebih rendah dari perkiraan</h3><p>Rangkaian masih mengalirkan arus, tetapi hanya sekitar setengah dari target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Mulai misi · Arus lebih rendah dari perkiraan">Mulai misi</button><span class="mission-completed" hidden>Selesai</span></div></article><article class="example-card" data-mission-card="divider"><h3>Keluaran pembagi tegangan 0 V</h3><p>Titik tengah terbaca 0 V. Dugaan awal mencakup gangguan pada sisi suplai atau sisi ground.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Mulai misi · Keluaran pembagi tegangan 0 V">Mulai misi</button><span class="mission-completed" hidden>Selesai</span></div></article></div>
+  </section>
+  <section id="workbench" aria-label="Misi troubleshooting" hidden>
+    <section class="mission-brief lab-panel" aria-labelledby="mission-title">
+    <div class="mission-brief-head"><h2 id="mission-title" tabindex="-1"></h2><span id="mission-stage" role="status"></span></div>
+    <dl><div><dt>Gejala</dt><dd id="mission-symptom"></dd></div><div><dt>Kondisi sehat</dt><dd id="mission-healthy"></dd></div></dl>
+    <div class="detail-actions"><button class="lab-button" type="button" data-mission-action="catalog" >Daftar misi</button><button class="lab-button" type="button" data-mission-action="hint" >Lihat petunjuk</button><button class="lab-button" type="button" data-mission-action="restart" >Ulangi misi</button><button class="lab-button" type="button" data-mission-action="new" hidden>Kasus baru</button></div>
+    <p id="mission-hint-text" role="status"></p><p id="mission-storage" role="status" hidden>Progres belum tersimpan karena penyimpanan browser tidak tersedia.</p>
+  </section>
+    <div class="lab-toolbar" role="group" aria-label="Lab Virtual Elektronika">
+      <div class="tool-group"><button class="lab-button" type="button" data-mission-action="power" >Putus suplai</button><button class="lab-button" type="button" data-mission-action="feed" >Buka jalur arus</button><button class="lab-button" type="button" data-mission-action="switch" hidden>Buka S1</button></div>
+      <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Jalankan</button><button class="lab-button " data-action="stop" type="button">Hentikan</button><button class="lab-button " data-action="reset" type="button">Reset pembacaan</button></div>
+    </div>
+    <div class="mission-setup"><p id="mission-setup-status" role="status"></p><p>Untuk arus total, sambungkan suplai, buka jalur arus, lalu pasang DMM mode Arus DC dengan port A/mA di pojok kiri atas dan terminal A R1.</p></div>
+    <div class="lab-layout">
+      
+      <section class="canvas-panel" aria-labelledby="circuit-name">
+        <div class="canvas-header"><h2 id="circuit-name">Hukum Ohm</h2><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Geser kanvas</span></button> <button class="lab-button " data-action="enlarge" aria-label="Perbesar" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Perkecil" type="button">−</button><button class="lab-button " data-action="fit" type="button">Paskan rangkaian</button></div></div>
+        <div class="meter-dock" id="mission-meter">
+    <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">Multimeter</button></div>
+    <section class="meter-panel" id="meter-panel" aria-label="Multimeter" hidden>
+      <div class="meter-settings">
+        <label for="meter-mode">Mode pengukuran<select id="meter-mode"><option value="voltage">Tegangan DC</option><option value="current">Arus DC</option><option value="resistance">Resistansi</option><option value="continuity">Kontinuitas</option></select></label>
+        <label for="meter-port">Port probe merah<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
+        <span class="meter-com">Probe hitam di COM</span>
+        <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>Buzzer</button>
+      </div>
+      <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>Audio tidak tersedia. Gunakan indikator kontinuitas.</p>
+      <div class="meter-leads"><div class="meter-lead meter-lead-red">
+    <span class="meter-lead-point" id="meter-red-point"></span>
+    <button class="lab-button" data-tool="meter-red" aria-pressed="false" type="button"><span>Pasang probe merah</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-red" type="button" aria-label="Lepas probe merah" title="Lepas probe merah"><span aria-hidden="true">×</span></button>
+  </div> <div class="meter-lead meter-lead-black">
+    <span class="meter-lead-point" id="meter-black-point"></span>
+    <button class="lab-button" data-tool="meter-black" aria-pressed="false" type="button"><span>Pasang probe hitam</span></button>
+    <button class="lab-button meter-detach" data-action="meter-remove-black" type="button" aria-label="Lepas probe hitam" title="Lepas probe hitam"><span aria-hidden="true">×</span></button>
+  </div></div>
+      <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#mission-notebook">Bukti pengukuran</a></div>
+    </section>
+    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Pembacaan multimeter" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+    <div class="mission-record"><button class="lab-button" type="button" data-mission-action="record" disabled>Catat pembacaan</button><span id="mission-record-note" role="status"></span></div>
+  </div>
+        <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Pilih komponen, lalu ketuk kisi.</p></div>
+        <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Pilih probe dari multimeter, lalu ketuk terminal atau titik sambung.</span></div>
+      </section>
+      <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
+        <section><h2 id="inspector-heading">Komponen terpilih</h2><div id="component-detail"></div></section>
+        <section class="mission-notebook" id="mission-notebook" aria-labelledby="mission-evidence-heading">
+    <h2 id="mission-evidence-heading">Bukti pengukuran</h2>
+    <p class="dim" id="mission-evidence-empty">Catat hasil dari multimeter untuk dipakai sebagai bukti.</p>
+    <ol id="mission-evidence-list"></ol>
+    <p><a href="#mission-meter">Kembali ke multimeter</a></p>
+    <form id="mission-diagnosis">
+      <p class="dim">Centang pembacaan yang mendukung diagnosis.</p>
+      <label>Komponen<select id="mission-part" required></select></label>
+      <label>Jenis kerusakan<select id="mission-fault" required><option value="">Pilih</option><option value="resistor-open">Resistor putus</option><option value="resistor-short">Resistor korslet</option><option value="resistor-drift">Nilai resistor melenceng</option><option value="switch-open">Sakelar macet terbuka</option></select></label>
+      <button class="lab-button prominent" type="submit">Ajukan diagnosis</button>
+    </form>
+    <form id="mission-repair" hidden>
+      <h3>Perbaikan</h3>
+      <div id="mission-replacement-controls"><label>Komponen pengganti<select id="mission-replacement" required></select></label>
+      <button class="lab-button prominent" type="submit">Ganti komponen</button></div>
+      <p class="dim">Sambungkan suplai dan tutup jalur arus sebelum menguji. Lepas salah satu probe jika DMM masih terpasang sebagai amperemeter.</p>
+      <button class="lab-button" type="button" data-mission-action="verify" disabled>Uji hasil perbaikan</button>
+    </form>
+    <p id="mission-feedback" role="status"></p>
+  </section>
+        <section><div class="status-heading"><h2>Simulasi</h2><span id="simulation-state" class="status-badge" role="status">Siap</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+      </aside>
+    </div>
+    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Tegangan diukur dari A ke B atau + ke −. Daya baterai negatif berarti baterai memasok daya.</p>
+    <section class="mission-review lab-panel" id="mission-review" aria-labelledby="mission-review-heading" hidden>
+    <h2 id="mission-review-heading" tabindex="-1">Hasil misi</h2><p id="mission-review-diagnosis"></p>
+    <table><thead><tr><th scope="col">Pengukuran</th><th scope="col">Sebelum</th><th scope="col">Sesudah</th></tr></thead><tbody id="mission-review-values"></tbody></table>
+  </section>
+  </section>
+  
+</main>
+
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/a633e955793d/lab.mjs"></script>
+</body>
+</html>
