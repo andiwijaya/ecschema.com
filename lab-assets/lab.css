@@ -63,15 +63,14 @@
 
 .compact-label{display:none}@media(max-width:670px){.history-button .wide-label{display:none}.history-button .compact-label{display:inline;font-size:1.12rem}.history-button{min-width:36px}}
 
-.meter-strip {
-  display: flex;
+.meter-dock {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 8px 12px;
   border-bottom: 1px solid #315555;
   background: #122e30;
 }
+.meter-strip { grid-area: 1 / 1; padding: 8px 12px; }
 .canvas-panel .meter-toggle {
   background: #d9f1e7;
   border-color: #86bfb0;
@@ -79,8 +78,9 @@
 }
 .canvas-panel .meter-toggle[aria-expanded=true] { background: #b7e5d4; }
 .meter-summary {
-  flex: 1 1 180px;
+  grid-area: 1 / 2;
   min-width: 0;
+  padding: 6px 12px 6px 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -100,12 +100,14 @@
   font: 500 clamp(1.12rem, 2vw, 1.45rem)/1.18 var(--lab-mono);
 }
 #meter-status { font-size: .86rem; color: #d1e6df; overflow-wrap: anywhere; }
+#meter-status:empty { display: none; }
 .meter-summary[data-status=connected] #meter-status { color: #c2ffd9; font-weight: 750; }
 .meter-summary:is([data-status=short],[data-status=conflict],[data-status=powered],[data-status=wrong-port]) #meter-status { color: #ffd39a; }
 .meter-summary[data-sounding=true] #meter-value { border-color: #9ef3b8; }
 .meter-panel {
+  grid-area: 2 / 1 / 3 / -1;
   padding: 10px 12px 8px;
-  border-bottom: 1px solid #315555;
+  border-top: 1px solid #315555;
   background: #193638;
 }
 .meter-settings { display: flex; align-items: end; flex-wrap: wrap; gap: 7px 10px; }
@@ -174,9 +176,10 @@
   .meter-practice .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 670px) {
+  .meter-dock { display: flex; flex-direction: column; align-items: stretch; }
   .meter-strip, .meter-panel { padding-inline: 8px; }
-  .meter-summary { gap: 2px 7px; }
-  #meter-status { width: 100%; }
+  .meter-summary { gap: 3px 8px; padding: 6px 8px; border-top: 1px solid #315555; }
+  #meter-status { flex: 1 1 130px; }
   .meter-settings { gap: 5px 7px; }
   .meter-settings label { font-size: .8rem; }
   .meter-settings select { min-height: 41px; font-size: .9rem; }
@@ -186,6 +189,7 @@
   .meter-lead { padding: 4px; }
   .meter-lead .lab-button { min-height: 44px; }
   .meter-lead .meter-detach { width: 38px; }
+  .meter-pin-label { font-size: 18px; }
 }
 @media (max-width: 370px) {
   .meter-practice .example-grid { grid-template-columns: 1fr; }

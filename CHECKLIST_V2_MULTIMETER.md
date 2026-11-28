@@ -15,24 +15,24 @@ Centang tiap butir setelah implementasi dan verifikasi terkait selesai. Catat bu
 
 ## 1. Panel, probe, dan model data
 
-- [ ] Tambahkan satu panel DMM per rangkaian dengan empat mode, port COM, V/Ω, A/mA, dan tampilan satuan otomatis.
-- [ ] Pasang dan lepas probe merah serta hitam pada terminal atau titik sambung yang sah. Tampilkan probe aktif dan lokasi tiap ujung.
-- [ ] Uji port keliru, probe kurang, titik terhapus, titik yang sama, perubahan mode, dan pembacaan saat simulasi berhenti.
-- [ ] Hubungkan pemasangan probe dan konfigurasi DMM ke undo, redo, simpan lokal, ganti bahasa, dan JSON skema 2.
+- [x] Tambahkan satu panel DMM per rangkaian dengan empat mode, port COM, V/Ω, A/mA, dan tampilan satuan otomatis.
+- [x] Pasang dan lepas probe merah serta hitam pada terminal atau titik sambung yang sah. Tampilkan probe aktif dan lokasi tiap ujung.
+- [x] Uji port keliru, probe kurang, titik terhapus, titik yang sama, perubahan mode, dan pembacaan saat simulasi berhenti.
+- [x] Hubungkan pemasangan probe dan konfigurasi DMM ke undo, redo, simpan lokal, ganti bahasa, dan JSON skema 2.
 - [x] Buka simpanan dan JSON V1 dengan probe lama utuh serta DMM kosong. Uji JSON V1/V2 yang rusak dan pemulihan jika migrasi penyimpanan gagal.
 
 ## 2. Tegangan DC
 
 - [x] Hubungkan pembacaan DMM ke beda potensial antartitik dari solver. Verifikasi pemasangan tidak mengubah arus rangkaian.
 - [x] Uji `12 V`, `−12 V`, dan `6 V` pada contoh yang sesuai. Uji beda potensial terdefinisi dalam satu pulau mengambang dan pembacaan tak tentu antarpulau.
-- [ ] Verifikasi pemasangan probe paralel dan pembaruan hasil saat resistor atau sakelar diubah dari UI.
+- [x] Verifikasi pemasangan probe paralel dan pembaruan hasil saat resistor atau sakelar diubah dari UI.
 
 ## 3. Arus DC
 
 - [x] Integrasikan DMM sebagai cabang ideal dengan jatuh tegangan 0 V saat mode, port, dan kedua titik valid.
-- [ ] Verifikasi alur putus satu kabel, pasang DMM secara seri, ukur `12 mA`, tukar probe untuk `−12 mA`, dan buka sakelar untuk `0 A`.
+- [x] Verifikasi alur putus satu kabel, pasang DMM secara seri, ukur `12 mA`, tukar probe untuk `−12 mA`, dan buka sakelar untuk `0 A`.
 - [x] Uji jembatan langsung antara terminal baterai, sumber ideal konflik, dan jalur ideal paralel yang membuat arus DMM tak dapat ditentukan.
-- [ ] Verifikasi perubahan mode atau pelepasan probe benar-benar melepas cabang DMM. Uji ulang topologi, peringatan, dan KCL setelah perubahan.
+- [x] Verifikasi perubahan mode atau pelepasan probe benar-benar melepas cabang DMM. Uji ulang topologi, peringatan, dan KCL setelah perubahan.
 
 ## 4. Resistansi
 
@@ -45,17 +45,17 @@ Centang tiap butir setelah implementasi dan verifikasi terkait selesai. Catat bu
 
 - [x] Gunakan perhitungan resistansi yang sama untuk status kontinuitas dan di layar.
 - [x] Uji ambang dengan `49 Ω`, `50 Ω`, dan `51 Ω`, serta kabel, sakelar terbuka, dan sakelar tertutup.
-- [ ] Uji pesan pada jaringan yang masih terhubung ke suplai. Verifikasi buzzer mengikuti izin suara, mode, status simulasi, dan hasil pengukuran.
-- [ ] Verifikasi indikator visual tetap berfungsi dengan suara dimatikan.
+- [x] Uji pesan pada jaringan yang masih terhubung ke suplai. Verifikasi buzzer mengikuti izin suara, mode, status simulasi, dan hasil pengukuran.
+- [x] Verifikasi indikator visual tetap berfungsi dengan suara dimatikan.
 
 ## 6. Latihan, aksesibilitas, dan regresi
 
-- [ ] Tambahkan latihan pemasangan dan pengukuran untuk empat mode dalam Bahasa Indonesia dan Inggris.
-- [ ] QA browser internal pada desktop dan viewport HP. Uji dua ketukan probe, pemasangan seri, pembacaan panel, fokus keyboard, dan status tanpa mengandalkan warna.
-- [ ] Verifikasi ulang enam contoh V1, probe dasar, arus cabang, pemasangan dan pelepasan kabel, penyimpanan lokal, dan tautan Bagikan.
-- [ ] Uji putaran simpan dan JSON lewat fixture atau teks tanpa dialog unggah dan unduh yang meminta persetujuan.
-- [ ] Ukur kalkulasi DMM pada rangkaian tipikal dengan sedikitnya 50 komponen. Catat waktu, ukuran rangkaian, dan lingkungan uji.
-- [ ] Jalankan suite numerik, kasus negatif, tes integrasi, pemeriksaan sintaks, build, dan inspeksi console browser.
+- [x] Tambahkan latihan pemasangan dan pengukuran untuk empat mode dalam Bahasa Indonesia dan Inggris.
+- [x] QA browser internal pada desktop dan viewport HP. Uji dua ketukan probe, pemasangan seri, pembacaan panel, fokus keyboard, dan status tanpa mengandalkan warna.
+- [x] Verifikasi ulang enam contoh V1, probe dasar, arus cabang, pemasangan dan pelepasan kabel, penyimpanan lokal, dan tautan Bagikan.
+- [x] Uji putaran simpan dan JSON lewat fixture atau teks tanpa dialog unggah dan unduh yang meminta persetujuan.
+- [x] Ukur kalkulasi DMM pada rangkaian tipikal dengan sedikitnya 50 komponen. Catat waktu, ukuran rangkaian, dan lingkungan uji.
+- [x] Jalankan suite numerik, kasus negatif, tes integrasi, pemeriksaan sintaks, build, dan inspeksi console browser.
 
 ## 7. Preview dan rilis
 
@@ -69,3 +69,6 @@ Centang tiap butir setelah implementasi dan verifikasi terkait selesai. Catat bu
 - 28 November 2026 WIB. PRD dan checklist disusun dari roadmap produk serta model rangkaian dan solver V1 di repo.
 - Baseline produksi `744eabe` menampilkan 12 V, 12 mA, dan 144 mW dari contoh Hukum Ohm melalui browser internal. Build V1 dan 18 tes regresi lulus sebelum perubahan V2.
 - Build V2 menghasilkan 22 halaman. Suite awal V2 lulus 33 tes, termasuk empat mode, latihan bilingual, batas kontinuitas, data lama, dan siklus hidup buzzer.
+- Browser internal memverifikasi tegangan ±12 V, arus seri ±12 mA dan 0 A setelah sakelar dibuka, resistansi paralel 500 Ω, serta kontinuitas 0 Ω dan `OL` pada sakelar. Uji juga memverifikasi pesan port keliru, korslet tanpa angka arus, status putus suplai, dan mulai serta berhentinya Web Audio berdasarkan status rangkaian.
+- Fixture 62 komponen di browser desktop 1265 × 720 menggunakan 60 resistor seri 1 kΩ dan 2 kΩ berselang-seling, sebuah baterai, dan ground. Mode resistansi dengan baterai terpisah membaca 90 kΩ dengan waktu 2,3 ms, 2,4 ms, dan 1,9 ms. Mode arus dengan baterai terhubung melalui DMM membaca 133,33 µA dengan waktu 1,5 ms, 1,8 ms, dan 1,1 ms.
+- QA penyimpanan memakai simpan lokal dan putaran JSON melalui teks. QA HP memakai viewport 375 × 844 pada browser internal. HP fisik, audio dari pengeras suara fisik, serta dialog unggah dan unduh sistem operasi berada di luar verifikasi ini.

@@ -2,7 +2,7 @@ export const strings = {
   en: {
     app: 'Electronic Virtual Lab', circuits: 'Circuit examples', heading: 'Build and measure DC circuits', article: 'Read the article', share: 'Share',
     new: 'Build from scratch', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', start: 'Start', stop: 'Stop', reset: 'Reset readings',
-    parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe',
+    parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
     chooseProbe: 'Tap a terminal or junction for the selected probe.', placed: 'Component placed.', linked: 'Wire connected.', removed: 'Selection removed.',
     duplicateWire: 'These points already have a direct wire, or the circuit has reached its wire limit.', limit: 'The circuit has reached its component or junction limit.',
@@ -29,7 +29,7 @@ export const strings = {
   id: {
     app: 'Lab Virtual Elektronika', circuits: 'Contoh rangkaian', heading: 'Rakit dan ukur rangkaian DC', article: 'Baca artikel', share: 'Bagikan',
     new: 'Rakit dari nol', open: 'Buka', save: 'Simpan', undo: 'Urungkan', redo: 'Ulangi', start: 'Jalankan', stop: 'Hentikan', reset: 'Reset pembacaan',
-    parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe',
+    parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
     chooseProbe: 'Ketuk terminal atau titik sambung untuk probe aktif.', placed: 'Komponen ditambahkan.', linked: 'Kabel tersambung.', removed: 'Pilihan dihapus.',
     duplicateWire: 'Kedua titik sudah terhubung langsung, atau jumlah kabel sudah mencapai batas.', limit: 'Jumlah komponen atau titik sambung sudah mencapai batas.',

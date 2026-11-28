@@ -156,7 +156,7 @@ function lab(lang) {
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">${eh(t.inspect)}</h2><div id="component-detail"></div></section>
-        <section><h2>${eh(t.voltprobe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+        <section><h2>${eh(t.basicProbe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
           <dl class="readings"><dt>${eh(t.positive)}</dt><dd id="probe-positive"></dd><dt>${eh(t.negative)}</dt><dd id="probe-negative"></dd></dl>
           <div class="detail-actions">${toolButton('probe-p', t.selectP)} ${toolButton('probe-n', t.selectN)} ${labButton('clear-probe', t.clearProbe)}</div>
           <p class="dim" id="probe-note"></p>
@@ -196,21 +196,21 @@ function meterPanel(lang) {
     ${toolButton(`meter-${key}`, choose)}
     <button class="lab-button meter-detach" data-action="meter-remove-${key}" type="button" aria-label="${eh(remove)}" title="${eh(remove)}"><span aria-hidden="true">×</span></button>
   </div>`;
-  return `<div class="meter-strip">
-    <button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button>
+  return `<div class="meter-dock">
+    <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button></div>
+    <section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}" hidden>
+      <div class="meter-settings">
+        <label for="meter-mode">${eh(m.mode)}<select id="meter-mode">${Object.entries(m.modes).map(([mode, title]) => `<option value="${mode}">${eh(title)}</option>`).join('')}</select></label>
+        <label for="meter-port">${eh(m.redPort)}<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
+        <span class="meter-com">${eh(m.com)}</span>
+        <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>${eh(m.sound)}</button>
+      </div>
+      <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>${eh(m.soundError)}</p>
+      <div class="meter-leads">${lead('red', m.placeRed, m.removeRed)} ${lead('black', m.placeBlack, m.removeBlack)}</div>
+      <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">${eh(m.practiceLink)}</a></div>
+    </section>
     <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="${eh(m.reading)}" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
-  </div>
-  <section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}" hidden>
-    <div class="meter-settings">
-      <label for="meter-mode">${eh(m.mode)}<select id="meter-mode">${Object.entries(m.modes).map(([mode, title]) => `<option value="${mode}">${eh(title)}</option>`).join('')}</select></label>
-      <label for="meter-port">${eh(m.redPort)}<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
-      <span class="meter-com">${eh(m.com)}</span>
-      <button class="lab-button" type="button" data-action="meter-sound" aria-pressed="false" hidden>${eh(m.sound)}</button>
-    </div>
-    <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>${eh(m.soundError)}</p>
-    <div class="meter-leads">${lead('red', m.placeRed, m.removeRed)} ${lead('black', m.placeBlack, m.removeBlack)}</div>
-    <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">${eh(m.practiceLink)}</a></div>
-  </section>`;
+  </div>`;
 }
 
 function lessonIndex(lang) {
