@@ -186,7 +186,7 @@ function lab(lang, troubleshooting = false) {
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
 <main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}>
-  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links"><p>${eh(troubleshooting ? s.intro : t.heading)}</p>${troubleshooting ? '' : callToAction(tutorialPath(lang), tutorial[lang].title)}${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
+  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links"><p>${eh(troubleshooting ? s.intro : t.heading)}</p>${troubleshooting ? '' : callToAction(tutorialPath(lang), tutorial[lang].navLink)}${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
   ${troubleshooting ? missionCatalog(lang) : ''}
   <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ''}>
     ${troubleshooting ? missionBrief(s) : ''}
