@@ -59,7 +59,10 @@ const draftKey = id => `${state.circuit.id}:${id}`;
 const sketchBoard = () => state.circuit.components.find(item => item.id === sketchBoardId && Object.hasOwn(boards, item.type));
 const microSwitch = () => hasBoards(state.circuit) ? state.circuit.components.find(item => item.type === 'switch' && item.id === 'S1') : null;
 const isTransient = () => !troubleshooting && usesTime(state.circuit);
-const clockFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+const clockFormat = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const clockText = $('#transient-clock')?.firstChild;
+const clockRefreshMilliseconds = 500;
+let displayedClockMilliseconds = 0;
 const eventFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
 const renderChart = troubleshooting ? null : transientChart($('#transient-panel'), language);
 const renderScope = troubleshooting ? null : scopeView($('#scope-panel'), $('.scope-tools'), language, (key, value, live) => {
@@ -156,7 +159,7 @@ function advanceTime(milliseconds) {
       if (cells[index] && cells[index].textContent !== reading) cells[index].textContent = reading;
     }
   }
-  updateTimeControls();
+  updateTimeControls({ tick: true });
   renderProbe();
   renderMeter();
   renderStatus();
@@ -255,7 +258,7 @@ function loadPathLabel(position) {
   return tr[position];
 }
 
-function updateTimeControls() {
+function updateTimeControls({ tick = false } = {}) {
   const active = isTransient();
   const running = state.simulation === 'running';
   const start = $('[data-action=start]'), pause = $('[data-action=stop]');
@@ -295,7 +298,13 @@ function updateTimeControls() {
       control.setAttribute('aria-pressed', String(selector.position === position));
     }
   }
-  meterText('transient-clock', `${clockFormat.format(transient.elapsed / 1000)} s`);
+  // Keep the display steady between samples and show the exact time on user actions.
+  const elapsed = transient.elapsed;
+  if (!tick || !running || elapsed - displayedClockMilliseconds >= clockRefreshMilliseconds) {
+    displayedClockMilliseconds = elapsed;
+    const text = `${clockFormat.format(elapsed / 1000)} s`;
+    if (clockText.data !== text) clockText.data = text;
+  }
 }
 
 function render() {
