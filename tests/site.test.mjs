@@ -112,6 +112,24 @@ test('both lab pages expose five DMM modes and exercises and all new component c
   }
 });
 
+test('the free lab links each responsive workspace toggle to a panel and keeps circuit actions unique', () => {
+  for (const lang of ['id', 'en']) {
+    const lab = read(`${lang}/lab/index.html`);
+    assert.match(lab, /<section id="workbench"[^>]* data-workspace>/);
+    assert.match(lab, /<link rel="stylesheet" href="[^"]+\/workspace\.css">/);
+    for (const panel of ['controls', 'parts', 'inspector']) {
+      assert.ok(lab.includes(`data-workspace-toggle="${panel}" aria-controls="workspace-${panel}"`));
+      assert.equal(lab.split(`id="workspace-${panel}"`).length, 2);
+    }
+    for (const action of ['new', 'start', 'stop', 'save', 'reset', 'delete-selected']) {
+      assert.equal(lab.split(`data-action="${action}"`).length, 2);
+    }
+    assert.match(lab, /href="#workspace-results"/);
+    assert.match(lab, /id="workspace-results"[\s\S]*id="scope-panel"/);
+    assert.doesNotMatch(read(`${lang}/lab/troubleshooting/index.html`), /data-workspace|workspace\.css/);
+  }
+});
+
 test('both languages link to the mission catalog with a separate workbench', () => {
   for (const lang of ['id', 'en']) {
     const path = `/${lang}/lab/troubleshooting/`;

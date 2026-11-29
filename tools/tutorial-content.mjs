@@ -22,11 +22,11 @@ export const tutorial = {
         ['Pilih R1 pada skema. Di panel Pengukuran, masukkan 2 dengan satuan kΩ, lalu pilih Terapkan.', 'Mulai dari 1 kΩ, arusnya 12 mA. Pada 2 kΩ, hasilnya 6 mA. Baca arus di panel R1.'],
         [['resistor', 'Panel R1 menampilkan 2 kΩ dan arus 6 mA setelah diterapkan.']]],
       ['rakit-dari-nol', 'Rakit dari nol dan coba lepas kabel',
-        ['Pilih Rakit dari nol. Pilih Baterai, Resistor, dan Ground dari panel Komponen, lalu ketuk kisi untuk menempatkannya satu per satu.', 'Pilih Kabel. Ketuk positif B1 lalu salah satu terminal R1. Sambungkan ujung lain R1 ke negatif B1 dan hubungkan negatif B1 ke ground. Pilih Jalankan.', 'Ketuk badan kabel untuk memilihnya, lalu pilih Hapus kabel di bawah skema. Pasang lagi dengan mengetuk dua terminal yang tadi dihubungkan.'],
+        ['Buka Kontrol, lalu pilih Rakit dari nol. Buka Komponen, pilih Baterai, lalu ketuk kisi. Ulangi untuk Resistor dan Ground. Di HP, panel Komponen menutup setiap kali kamu memilih alat.', 'Buka Komponen dan pilih Kabel. Ketuk positif B1 lalu salah satu terminal R1. Sambungkan ujung lain R1 ke negatif B1 dan hubungkan negatif B1 ke ground. Pilih Jalankan.', 'Ketuk badan kabel untuk memilihnya, lalu pilih Hapus kabel di bawah skema. Pasang lagi dengan mengetuk dua terminal yang tadi dihubungkan.'],
         [['wire-start', 'Terminal pertama dipilih sebelum menyambungkannya ke R1.'], ['wire-remove', 'Kabel terpilih dan tombol Hapus kabel di bawah skema.'],
           ['wire-done', 'Rangkaian dengan baterai, resistor, dan ground setelah kabel dipasang kembali.']]],
       ['simpan-rangkaian', 'Simpan rangkaian dan lanjut latihan',
-        ['Pilih Simpan, beri nama rangkaian, lalu pilih Simpan perubahan.', 'Gunakan Buka untuk memuat kembali rangkaian dari browser ini. Lanjutkan ke latihan multimeter untuk mencoba pengukuran lain.'],
+        ['Di Kontrol, pilih Simpan, beri nama rangkaian, lalu pilih Simpan perubahan.', 'Pilih Buka di panel Kontrol untuk memuat kembali rangkaian dari browser ini. Lanjutkan ke latihan multimeter untuk mencoba pengukuran lain.'],
         [['save', 'Dialog Simpan rangkaian lokal dengan kolom nama dan tombol Simpan perubahan.'],
           ['saved', 'Dialog Buka menampilkan rangkaian yang sudah disimpan di browser.']]]
     ]
@@ -54,11 +54,11 @@ export const tutorial = {
         ['Select R1 on the schematic. Enter 2 with kΩ as the unit in Measurements, then select Apply.', 'Read the current in the R1 panel. It changes from 12 mA at 1 kΩ to 6 mA at 2 kΩ.'],
         [['resistor', 'The R1 panel shows 2 kΩ and 6 mA after applying the change.']]],
       ['build-from-scratch', 'Build from scratch and remove a wire',
-        ['Select Build from scratch. Choose Battery, Resistor, and Ground from Components, then tap the grid to place them one by one.', 'Select Wire. Tap B1 positive, then either R1 terminal. Connect the other R1 terminal to B1 negative and connect B1 negative to ground. Select Start.', 'Tap the body of a wire to select it, then select Delete wire below the schematic. Reconnect it by tapping the same two terminals.'],
+        ['Open Controls and select Build from scratch. Open Components, select Battery, and tap the grid. Repeat for Resistor and Ground. On phones, Components closes after each tool selection.', 'Open Components and select Wire. Tap B1 positive, then either R1 terminal. Connect the other R1 terminal to B1 negative and connect B1 negative to ground. Select Start.', 'Tap the body of a wire to select it, then select Delete wire below the schematic. Reconnect it by tapping the same two terminals.'],
         [['wire-start', 'The first terminal is selected before connecting it to R1.'], ['wire-remove', 'A wire is selected and its Delete wire control is visible below the schematic.'],
           ['wire-done', 'The battery, resistor, and ground after reconnecting the wire.']]],
       ['save-the-circuit', 'Save your circuit and keep practicing',
-        ['Select Save, name the circuit, and select Save changes.', 'Use Open to load it again from this browser. Continue to multimeter practice for other measurements.'],
+        ['In Controls, select Save, name the circuit, and select Save changes.', 'Select Open in Controls to load it again from this browser. Continue to multimeter practice for other measurements.'],
         [['save', 'The local save dialog with the circuit name field and Save changes button.'],
           ['saved', 'The Open dialog lists circuits saved in this browser.']]]
     ]

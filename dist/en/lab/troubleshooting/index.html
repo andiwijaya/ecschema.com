@@ -12,8 +12,9 @@
 <meta property="og:title" content="Troubleshooting missions"><meta property="og:description" content="Use a multimeter to diagnose a fault, then repair and test the circuit."><meta property="og:url" content="https://ecschema.com/en/lab/troubleshooting/"><meta property="og:locale" content="en_US">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/5b37ebfe40d7/base.css"><link rel="stylesheet" href="/lab-assets/5b37ebfe40d7/lab.css">
-<script defer src="/lab-assets/5b37ebfe40d7/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/6747b10f61a2/base.css"><link rel="stylesheet" href="/lab-assets/6747b10f61a2/lab.css">
+
+<script defer src="/lab-assets/6747b10f61a2/analytics.js"></script>
 </head>
 <body class="lab-page mission-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -36,7 +37,6 @@
       <div class="tool-group"><button class="lab-button" type="button" data-mission-action="power" >Disconnect supply</button><button class="lab-button" type="button" data-mission-action="feed" >Open current path</button><button class="lab-button" type="button" data-mission-action="switch" hidden>Open S1</button><button class="lab-button" type="button" data-mission-action="isolate" hidden>Lift LED cathode lead</button></div>
       <div class="tool-group"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
     </div>
-    
     <div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">For total current, connect the supply, open the current path, and set the meter to DC current with A/mA. Put the leads on the top-left junction and R1 terminal A.</p></div>
     <div class="lab-layout">
       
@@ -66,10 +66,8 @@
     <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
     <div class="mission-record"><button class="lab-button" type="button" data-mission-action="record" disabled>Record reading</button><span id="mission-record-note" role="status"></span></div>
   </div>
-        
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component, then tap the grid.</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">Select a lead on the meter, then tap a terminal or junction.</span></div>
-        
       </section>
       <aside class="lab-panel inspector" aria-labelledby="inspector-heading">
         <section><h2 id="inspector-heading">Selected component</h2><div id="component-detail"></div></section>
@@ -107,6 +105,6 @@
 </main>
 
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/5b37ebfe40d7/lab.mjs"></script>
+<script type="module" src="/lab-assets/6747b10f61a2/lab.mjs"></script>
 </body>
 </html>

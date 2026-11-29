@@ -16,11 +16,13 @@ import { initializeMissions } from './mission-ui.mjs';
 import { missionStrings } from './mission-strings.mjs';
 import { boardLimit, boardPinLabel, boards, compileBoard, hasBoards } from './boards.mjs';
 import { bjtTypes } from './semiconductors.mjs';
+import { initializeWorkspace } from './workspace.mjs';
 import './share.mjs';
 
 const $ = selector => document.querySelector(selector);
 const page = $('#lab');
 const troubleshooting = page.hasAttribute('data-troubleshooting');
+const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'));
 const board = $('#schematic');
 const language = document.documentElement.lang;
 const t = strings[language];
@@ -1079,6 +1081,7 @@ function activateBoard(target, point) {
   if (component && state.tool !== 'pan') {
     state.selection = { kind: 'component', id: component.dataset.component };
     render();
+    if (!state.tool) workspace?.inspect();
     return;
   }
   const connection = target.closest('[data-wire]');
@@ -1300,7 +1303,7 @@ $('#language-link').addEventListener('click', event => {
 });
 $('#current-toggle')?.addEventListener('change', event => { state.showCurrent = event.target.checked; draw(); });
 page.addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+  if (event.defaultPrevented || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
   if (event.key === 'Escape') { state.tool = null; state.pending = null; render(); }
   if (troubleshooting) return;
   if (event.key === 'Delete') removeSelection();

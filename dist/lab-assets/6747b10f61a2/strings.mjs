@@ -312,3 +312,8 @@ export const icStrings = {
     states: { 'output-high': 'HIGH', 'output-low': 'LOW', 'reset-low': 'LOW (reset)', linear: 'Linear', unpowered: 'Check supply', 'undefined-input': 'Undefined' }
   }
 };
+export const workspaceStrings = {
+  en: { panels: 'Workspace panels', controls: 'Controls', focus: 'Focus canvas', results: 'Simulation results', back: 'Back to canvas' },
+  id: { panels: 'Panel ruang kerja', controls: 'Kontrol', focus: 'Fokus kanvas', results: 'Hasil simulasi', back: 'Kembali ke kanvas' }
+};
+
