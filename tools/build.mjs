@@ -503,6 +503,7 @@ ${shareDialog(lang)}` });
 function tutorialPage(lang) {
   const t = strings[lang];
   const guide = tutorial[lang];
+  const isPhoneShot = shot => shot === 'parts' || shot === 'meter-phone' || shot.startsWith('wire-');
   const start = `<a class="lab-link prominent" href="${ohmsLab(lang)}" data-analytics-event="tutorial_lab_open">${eh(guide.cta)}</a>`;
   return shell({ lang, path: tutorialPath, title: guide.title, description: guide.intro, module: 'share.mjs', current: 'article',
     shareImage: { ...tutorialShot(lang, 'meter'), alt: lang === 'id' ? 'Multimeter lab mengukur tegangan resistor sebesar 12 V.' : 'The lab multimeter measures 12 V across a resistor.' }, content: `
@@ -517,8 +518,8 @@ function tutorialPage(lang) {
   <section class="tutorial-step" id="${id}" aria-labelledby="${id}-heading">
     <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
     <ol class="tutorial-instructions">${instructions.map(instruction => `<li>${eh(instruction)}</li>`).join('')}</ol>
-    <div class="tutorial-figures${figures.length === 3 ? ' tutorial-figures-phones' : ''}">
-      ${figures.map(([shot, caption]) => `<figure${/phone|wire-/.test(shot) ? ' class="tutorial-phone"' : ''}>${screenshot(tutorialShot(lang, shot), caption)}<figcaption>${eh(caption)}</figcaption></figure>`).join('')}
+    <div class="tutorial-figures${figures.every(([shot]) => isPhoneShot(shot)) ? ' tutorial-figures-phones' : ''}">
+      ${figures.map(([shot, caption]) => `<figure${isPhoneShot(shot) ? ' class="tutorial-phone"' : ''}>${screenshot(tutorialShot(lang, shot), caption)}<figcaption>${eh(caption)}</figcaption></figure>`).join('')}
     </div>
   </section>`).join('')}
   <div class="tutorial-next detail-actions">${start} ${callToAction(`${labPath(lang)}#meter-practice`, guide.meter)} ${callToAction(articlePath(lang, 'ohms-law'), guide.article)}</div>

@@ -160,7 +160,7 @@
 .tutorial-figures img { display:block; width:auto; max-width:100%; height:auto; border:1px solid #c8d8d5; border-radius:9px; }
 .tutorial-figures figcaption { color:#405b5c; font-size:.86rem; margin:6px 0 0; }
 .tutorial-figures .tutorial-phone { width:min(100%,300px); }
-.tutorial-figures-phones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tutorial-figures-phones { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:620px; }
 .tutorial-next { margin-top:18px; flex-wrap:wrap; }
 @media (max-width:1160px) { .tutorial-promo { margin-left:18px; margin-right:18px; } }
 @media (max-width:670px) {

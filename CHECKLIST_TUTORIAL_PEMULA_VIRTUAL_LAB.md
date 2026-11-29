@@ -65,3 +65,8 @@ Panduan ini membantu pengunjung baru menjalankan Hukum Ohm, mengukur tegangan, m
 - Browser internal memverifikasi promo di beranda, CTA ke contoh Hukum Ohm, Bagikan dengan URL bahasa aktif, Escape untuk menutup dialog, pengalih bahasa, dan tata letak tanpa luapan horizontal pada desktop dan HP. Hasil lab mencapai **12 V** dan arus **12 → 6 mA** pada perubahan **1 → 2 kΩ**. Rangkaian rakitan kembali membaca **12 mA** setelah kabel dihapus dan dipasang lagi. Simpan dan buka diuji lewat penyimpanan lokal.
 - **118 tes otomatis lulus**, termasuk dua kondisi penyalinan tautan, dua event sebelum navigasi, persetujuan sebelum dan sesudah diberikan, pencabutan, dan pencegahan pengiriman dari preview. Browser internal juga memverifikasi tag produksi termuat setelah izin dan absen setelah preferensi dipulihkan ke **Hanya yang esensial**.
 - Pada **08.32–08.35 WIB**, [GA4 Realtime](https://analytics.google.com/analytics/web/?hl=id#/a404972286p566092390/realtime/overview) menampilkan satu kunjungan ke setiap panduan dan masing-masing **dua** event `tutorial_promo_click` dan `tutorial_lab_open`. Detail `tutorial_lab_open` menampilkan `tutorial_locale=en` dan `tutorial_locale=id` masing-masing satu kali.
+
+## Pembaruan tangkapan ruang kerja
+
+- Seluruh gambar diambil ulang dari [lab produksi dengan tata letak baru](https://github.com/andiwijaya/ecschema.com/commit/6f43d17d9558cfe380e4f7b625a69a088d331084). Tiap panduan memuat lima tangkapan desktop dan lima tangkapan HP 390 × 844.
+- Tangkapan HP menambahkan panel Komponen saat terbuka dan memperlihatkan pilihan Kabel, terminal pertama, tombol hapus, dan hasil penyambungan ulang. Pengambilan gambar mengonfirmasi bacaan **12 V** dan perubahan arus **12 → 6 mA** pada contoh Hukum Ohm.

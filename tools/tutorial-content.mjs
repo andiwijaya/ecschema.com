@@ -13,7 +13,7 @@ export const tutorial = {
     steps: [
       ['jalankan-contoh', 'Jalankan contoh pertama',
         ['Buka contoh Hukum Ohm lewat tombol di atas.', 'Kenali B1, baterai 12 V, dan R1, resistor 1 kΩ.', 'Pilih Jalankan. Pilih R1 di skema untuk melihat arus 12 mA pada panel Pengukuran.'],
-        [['start', 'Tombol Jalankan di atas skema Hukum Ohm.']]],
+        [['start', 'Tombol Jalankan di bilah atas dan skema Hukum Ohm di tengah ruang kerja.']]],
       ['ukur-tegangan', 'Ukur tegangan dengan multimeter',
         ['Buka Multimeter dan pilih Tegangan DC. Gunakan port V/Ω untuk probe merah dan COM untuk probe hitam.', 'Pilih Pasang probe merah lalu ketuk terminal R1 yang menuju positif B1. Pilih Pasang probe hitam lalu ketuk ujung R1 yang menuju negatif B1.', 'Periksa hasil 12 V pada layar multimeter.'],
         [['meter', 'Probe merah dan hitam terpasang pada kedua ujung R1. Multimeter membaca 12 V.'],
@@ -23,7 +23,8 @@ export const tutorial = {
         [['resistor', 'Panel R1 menampilkan 2 kΩ dan arus 6 mA setelah diterapkan.']]],
       ['rakit-dari-nol', 'Rakit dari nol dan coba lepas kabel',
         ['Buka Kontrol, lalu pilih Rakit dari nol. Buka Komponen, pilih Baterai, lalu ketuk kisi. Ulangi untuk Resistor dan Ground. Di HP, panel Komponen menutup setiap kali kamu memilih alat.', 'Buka Komponen dan pilih Kabel. Ketuk positif B1 lalu salah satu terminal R1. Sambungkan ujung lain R1 ke negatif B1 dan hubungkan negatif B1 ke ground. Pilih Jalankan.', 'Ketuk badan kabel untuk memilihnya, lalu pilih Hapus kabel di bawah skema. Pasang lagi dengan mengetuk dua terminal yang tadi dihubungkan.'],
-        [['wire-start', 'Terminal pertama dipilih sebelum menyambungkannya ke R1.'], ['wire-remove', 'Kabel terpilih dan tombol Hapus kabel di bawah skema.'],
+        [['parts', 'Panel Komponen di HP. Pilih Kabel untuk menutup panel dan kembali ke kanvas.'],
+          ['wire-start', 'Terminal pertama dipilih sebelum menyambungkannya ke R1.'], ['wire-remove', 'Kabel terpilih dan tombol Hapus kabel di bawah skema.'],
           ['wire-done', 'Rangkaian dengan baterai, resistor, dan ground setelah kabel dipasang kembali.']]],
       ['simpan-rangkaian', 'Simpan rangkaian dan lanjut latihan',
         ['Di Kontrol, pilih Simpan, beri nama rangkaian, lalu pilih Simpan perubahan.', 'Pilih Buka di panel Kontrol untuk memuat kembali rangkaian dari browser ini. Lanjutkan ke latihan multimeter untuk mencoba pengukuran lain.'],
@@ -45,7 +46,7 @@ export const tutorial = {
     steps: [
       ['run-the-example', 'Run your first example',
         ['Open the Ohm’s law example using the button above.', 'Find B1, the 12 V battery, and R1, the 1 kΩ resistor.', 'Select Start. Select R1 on the schematic to see 12 mA in the Measurements panel.'],
-        [['start', 'The Start button above the Ohm’s law schematic.']]],
+        [['start', 'The Start button in the top bar and the Ohm’s law schematic in the workspace.']]],
       ['measure-voltage', 'Measure voltage with the multimeter',
         ['Open Multimeter and select DC voltage. Use V/Ω for the red probe and COM for the black probe.', 'Select Place red probe and tap the R1 lead connected to B1 positive. Select Place black probe and tap the lead connected to B1 negative.', 'Check that the multimeter reads 12 V.'],
         [['meter', 'The red and black probes are attached across R1 and the multimeter reads 12 V.'],
@@ -55,7 +56,8 @@ export const tutorial = {
         [['resistor', 'The R1 panel shows 2 kΩ and 6 mA after applying the change.']]],
       ['build-from-scratch', 'Build from scratch and remove a wire',
         ['Open Controls and select Build from scratch. Open Components, select Battery, and tap the grid. Repeat for Resistor and Ground. On phones, Components closes after each tool selection.', 'Open Components and select Wire. Tap B1 positive, then either R1 terminal. Connect the other R1 terminal to B1 negative and connect B1 negative to ground. Select Start.', 'Tap the body of a wire to select it, then select Delete wire below the schematic. Reconnect it by tapping the same two terminals.'],
-        [['wire-start', 'The first terminal is selected before connecting it to R1.'], ['wire-remove', 'A wire is selected and its Delete wire control is visible below the schematic.'],
+        [['parts', 'Components on a phone. Select Wire to close the panel and return to the canvas.'],
+          ['wire-start', 'The first terminal is selected before connecting it to R1.'], ['wire-remove', 'A wire is selected and its Delete wire control is visible below the schematic.'],
           ['wire-done', 'The battery, resistor, and ground after reconnecting the wire.']]],
       ['save-the-circuit', 'Save your circuit and keep practicing',
         ['In Controls, select Save, name the circuit, and select Save changes.', 'Select Open in Controls to load it again from this browser. Continue to multimeter practice for other measurements.'],
@@ -66,15 +68,16 @@ export const tutorial = {
 };
 
 const screenshotSizes = {
-  start: [1237, 679],
-  meter: [787, 671],
-  'meter-phone': [373, 643],
-  resistor: [286, 237],
-  'wire-start': [373, { id: 554, en: 522 }],
-  'wire-remove': [373, { id: 580, en: 526 }],
-  'wire-done': [373, { id: 554, en: 522 }],
-  save: [527, { id: 221, en: 222 }],
-  saved: [527, { id: 334, en: 242 }]
+  start: [1259, 633],
+  meter: [798, 509],
+  'meter-phone': [373, { id: 845, en: 819 }],
+  resistor: [253, 236],
+  parts: [373, 548],
+  'wire-start': [373, { id: 695, en: 669 }],
+  'wire-remove': [373, { id: 699, en: 673 }],
+  'wire-done': [373, { id: 699, en: 673 }],
+  save: [525, 220],
+  saved: [525, 332]
 };
 
 export function tutorialImage(lang, shot) {

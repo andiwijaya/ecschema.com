@@ -56,7 +56,7 @@ test('bilingual sitemap, article share and example deep links agree', () => {
 });
 
 test('the bilingual beginner’s guide links the homepage, Ohm’s law and the lab with shareable URLs', () => {
-  const filenames = ['start', 'meter', 'meter-phone', 'resistor', 'wire-start', 'wire-remove', 'wire-done', 'save', 'saved'];
+  const filenames = ['start', 'meter', 'meter-phone', 'resistor', 'parts', 'wire-start', 'wire-remove', 'wire-done', 'save', 'saved'];
   const sitemap = read('sitemap.xml');
   for (const lang of ['id', 'en']) {
     const path = `/${lang}/tutorial/`;
@@ -78,6 +78,8 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
     assert.ok(guide.includes(`<link rel="canonical" href="${site}${path}">`));
     assert.ok(guide.includes(`<meta property="og:url" content="${site}${path}">`));
     assert.match(guide, new RegExp(`property="og:image" content="${site}/lab-assets/[a-f0-9]+/tutorial-${lang}-meter\\.jpg"`));
+    assert.ok(home.match(new RegExp(`class="tutorial-promo"[\\s\\S]*?tutorial-${lang}-meter\\.jpg" width="798" height="509"`)));
+    assert.match(guide, /class="tutorial-figures tutorial-figures-phones"/);
     assert.doesNotMatch(guide, /noindex/);
     for (const [locale, route] of [['id', 'id'], ['en', 'en'], ['x-default', 'en']]) {
       assert.ok(guide.includes(`hreflang="${locale}" href="${site}/${route}/tutorial/"`));
