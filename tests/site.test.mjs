@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { layout, route, closestPoint } from '../lab-assets/schematic.mjs';
 import { templateCircuit, templates } from '../lab-assets/templates.mjs';
+import { tutorialImage } from '../tools/tutorial-content.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
@@ -78,7 +79,8 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
     assert.ok(guide.includes(`<link rel="canonical" href="${site}${path}">`));
     assert.ok(guide.includes(`<meta property="og:url" content="${site}${path}">`));
     assert.match(guide, new RegExp(`property="og:image" content="${site}/lab-assets/[a-f0-9]+/tutorial-${lang}-meter\\.jpg"`));
-    assert.ok(home.match(new RegExp(`class="tutorial-promo"[\\s\\S]*?tutorial-${lang}-meter\\.jpg" width="798" height="509"`)));
+    const { width: promoWidth, height: promoHeight } = tutorialImage(lang, 'meter');
+    assert.match(home, new RegExp(`class="tutorial-promo"[\\s\\S]*?tutorial-${lang}-meter\\.jpg" width="${promoWidth}" height="${promoHeight}"`));
     assert.match(guide, /class="tutorial-figures tutorial-figures-phones"/);
     assert.doesNotMatch(guide, /noindex/);
     for (const [locale, route] of [['id', 'id'], ['en', 'en'], ['x-default', 'en']]) {

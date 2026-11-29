@@ -68,19 +68,19 @@ export const tutorial = {
 };
 
 const screenshotSizes = {
-  start: [1259, 633],
-  meter: [798, 509],
-  'meter-phone': [373, { id: 845, en: 819 }],
-  resistor: [253, 236],
-  parts: [373, 548],
-  'wire-start': [373, { id: 695, en: 669 }],
-  'wire-remove': [373, { id: 699, en: 673 }],
-  'wire-done': [373, { id: 699, en: 673 }],
-  save: [525, 220],
-  saved: [525, 332]
+  start: [1268, 702],
+  meter: [1268, 701],
+  'meter-phone': [386, 842],
+  resistor: [246, 273],
+  parts: [384, 841],
+  'wire-start': [382, 752],
+  'wire-remove': [382, 756],
+  'wire-done': [382, 756],
+  save: [518, 214],
+  saved: [518, 236]
 };
 
 export function tutorialImage(lang, shot) {
   const [width, height] = screenshotSizes[shot];
-  return { file: `tutorial-${lang}-${shot}.jpg`, width, height: typeof height === 'number' ? height : height[lang] };
+  return { file: `tutorial-${lang}-${shot}.jpg`, width, height };
 }

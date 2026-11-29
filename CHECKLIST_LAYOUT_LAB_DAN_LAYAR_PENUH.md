@@ -1,6 +1,6 @@
 # Checklist pembaruan layout dan layar penuh Virtual Lab ECSchema
 
-**Status** — Layout, alat ukur, katalog, dan Layar penuh tayang. Tangkapan layar panduan masih terbuka.
+**Status** — Layout, alat ukur, katalog, dan Layar penuh tayang. Tangkapan layar kedua panduan sudah diperbarui.
 
 [Lab Indonesia](https://ecschema.com/id/lab/) · [Lab Inggris](https://ecschema.com/en/lab/) · [Latihan resistansi](https://ecschema.com/en/lab/#meter-practice-resistance)
 
@@ -52,7 +52,7 @@ Gunakan checklist ini untuk melacak perbaikan layout di kedua bahasa. Centang bu
 - [x] Rakit rangkaian dari nol di HP. Pasang, lepas, dan sambung ulang kabel dengan mengetuk terminal. Pastikan membuka panel atau berpindah mode tampilan menjaga pekerjaan di kanvas.
 - [x] Uji simulasi berjalan dan bacaan alat ukur saat masuk dan keluar Layar penuh. Catat ukuran kanvas sebelum dan sesudah pada desktop serta HP.
 - [x] Uji navigasi keyboard dan akses sentuh. Periksa fokus saat panel dibuka atau ditutup dan pastikan tombol keluar selalu bisa dijangkau.
-- [ ] Perbarui screenshot Panduan Pemula Indonesia dan Inggris yang memperlihatkan kontrol atau letak panel yang berubah.
+- [x] Perbarui screenshot Panduan Pemula Indonesia dan Inggris yang memperlihatkan kontrol atau letak panel yang berubah.
 - [x] Saat rilis diminta, catat commit, fingerprint build, hasil tes, dan verifikasi ulang alur utama di domain produksi.
 
 ## Bukti dan catatan
@@ -64,4 +64,5 @@ Gunakan checklist ini untuk melacak perbaikan layout di kedua bahasa. Centang bu
 - Pada HP 320 × 700, kanvas latihan resistansi bertambah dari **287 × 392** menjadi **319 × 443 px**. Pada lanskap 844 × 390, kanvas mengisi **843 × 251 px** dan bacaan tetap **500 Ω**. Browser internal menerapkan mode isi viewport.
 - Di HP 390 × 844, panel menutup saat memilih probe dan petunjuk warna probe tetap terlihat. Uji merakit tiga komponen, memasang tiga kabel, melepas satu kabel, dan menyambungkannya kembali berhasil. Status port keliru terlihat saat panel ditutup.
 - Latihan menampilkan nilai **500 Ω**, **12 mA**, **0 Ω**, dan **0,7 V**. Probe osiloskop berhasil dilepas dan dipasang kembali. Pencarian dan tautan Panduan membuka katalog, perpindahan tab lewat panah berhasil, Bagikan menampilkan URL contoh, dan Escape mengembalikan fokus ke tombol pembuka.
-- Teks Panduan Pemula sudah mengikuti menu Alat ukur dan Detail. Gambar panduan masih menunggu pembaruan. Renderer lokal tidak dapat menghasilkan gambar di lingkungan ini, dan pemeriksaan otomatis menolak akses clipboard karena berpotensi berisi data pribadi. Uji produksi selesai tanpa pengambilalihan desktop maupun alur unggah atau unduh.
+- Panduan Pemula Indonesia dan Inggris masing-masing memakai 10 tangkapan layar baru dari build lab. Gambar menampilkan tata letak desktop 1280 × 800 dan HP 390 × 844, termasuk panel Alat ukur, Detail, Komponen, pemasangan kabel, serta dialog Simpan dan Buka dengan rangkaian contoh. Proses menggunakan renderer offline dengan profil sementara.
+- Build pembaruan tangkapan layar `e05187600752` lulus **124 tes otomatis**. Setiap JPEG berukuran kurang dari 100 KB. [Panduan Pemula Indonesia](https://ecschema.com/id/tutorial/) · [Beginner’s Guide](https://ecschema.com/en/tutorial/)
