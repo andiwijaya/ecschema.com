@@ -15,7 +15,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
   };
   const rails = (volts, x = 85, w = 735, y = 425) => {
     const high = join('vcc', x, 64), low = join('return', x, y);
-    const ground = part('ground', w, y + 30);
+    const ground = part('ground', w, y + 58);
     const earth = join('ground', w, y);
     line(low, earth, `${ground}:g`);
     if (volts) power(volts, x, Math.round((64 + y) / 2), high, low);
@@ -37,7 +37,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     line(feed, `${rc}:a`);
     line(`${rc}:b`, collector, `${q}:c`);
     if (withLed) {
-      const dx = 66;
+      const dx = label === 'q1' ? -66 : 66;
       const ledFeed = tapped(`led-feed-${label}`, x + dx, 64, feed);
       const rl = resistor(1000, x + dx, 131);
       const led = part('led', x + dx, 235, { rotation: 90 });
@@ -62,8 +62,8 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     const astable = slug === 'bjt-astable';
     const { high, low, earth } = rails(5, 75, 735, 466);
     const q1 = part('npn', 290, 340), q2 = part('npn', 590, 340);
-    const c1 = collectorLoad(q1, high, 318, 285, 'q1', true);
-    const c2 = collectorLoad(q2, high, 618, 285, 'q2', true);
+    const c1 = collectorLoad(q1, high, 318, 260, 'q1', true);
+    const c2 = collectorLoad(q2, high, 618, 260, 'q2', true);
     const b1 = join('base-q1', 192, 340), b2 = join('base-q2', 502, 340);
     line(b1, `${q1}:b`);
     line(b2, `${q2}:b`);
@@ -74,7 +74,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
       line(from, `${id}:a`);
       line(`${id}:b`, to);
     };
-    cross(428, 285, c1, b2);
+    cross(428, 260, c1, b2);
     const returnRight = join('feedback-right', 721, 378), returnLeft = join('feedback-left', 192, 378);
     line(c2, returnRight);
     line(returnLeft, b1);

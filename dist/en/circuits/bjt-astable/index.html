@@ -11,8 +11,8 @@
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Two-transistor oscillator"><meta property="og:description" content="Blink two LEDs alternately with NPN transistors and cross-coupled capacitors."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-astable/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
-<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/9bffc728344d/base.css"><link rel="stylesheet" href="/lab-assets/9bffc728344d/lab.css">
+<script defer src="/lab-assets/9bffc728344d/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -24,7 +24,7 @@
     <h2>How the circuit works</h2><p>Q1 and Q2 use a 5 V DC supply. C1 couples the Q1 collector to the Q2 base. C2 couples the Q2 collector to the Q1 base. When one collector falls, the capacitor drives the opposite base downward. A 33 kΩ resistor then charges that capacitor until the other transistor conducts. Each LED lights when its collector is low.</p>
     
     <h2>Pulse timing</h2><table><tbody><tr><th scope="row">C1/C2 10 µF</th><td>≈ 495 ms · 2.02 Hz</td></tr><tr><th scope="row">C1 20 µF / C2 10 µF</th><td>≈ 740 ms · CH1 31%, CH2 66% HIGH</td></tr><tr><th scope="row">C1/C2 20 µF</th><td>≈ 990 ms · balanced pulse widths</td></tr></tbody></table>
-    <h2>Try it in the lab</h2><p>Start with the trigger switch closed. Select Step once, then Release trigger and Run. Measure both collectors relative to GND. Change C1 from 10 µF to 20 µF, repeat the trigger sequence, and compare HIGH widths. Change C2 to 20 µF to restore symmetry. Probe a base or collector to trace the cycle.</p>
+    <h2>Try it in the lab</h2><p>Start with the trigger switch closed. Select Step once, then Release trigger and Run. Wait for the scope trigger to lock before comparing the steady periods at both collectors. Change C1 from 10 µF to 20 µF, repeat the trigger sequence, and compare HIGH widths. Change C2 to 20 µF to restore symmetry. Probe a base or collector to trace the cycle.</p>
     <h2>Related examples</h2><ul><li><a href="/en/circuits/bjt-common-emitter/">Common-emitter transistor amplifier</a></li><li><a href="/en/circuits/npn-switch/">NPN low-side switch</a></li><li><a href="/en/circuits/bjt-discrete-logic/">Discrete transistor NOT, NAND, and NOR gates</a></li><li><a href="/en/circuits/bjt-emitter-follower/">Emitter-follower transistor buffer</a></li><li><a href="/en/circuits/bjt-constant-current/">Constant-current transistor LED driver</a></li><li><a href="/en/circuits/bjt-zener-regulator/">Transistor and Zener voltage regulator</a></li><li><a href="/en/circuits/bjt-level-shifter/">5 V to 3.3 V transistor level shifter</a></li><li><a href="/en/circuits/bjt-latch/">Two-transistor one-bit latch</a></li><li><a href="/en/circuits/bjt-schmitt-trigger/">Two-transistor Schmitt trigger</a></li><li><a href="/en/circuits/555-enabled-blink/">555 LED blinker with an enable switch</a></li><li><a href="/en/circuits/arduino-enabled-blink/">Arduino LED blink with an enable button</a></li></ul>
   </article>
 </main>
@@ -35,6 +35,6 @@
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+<script type="module" src="/lab-assets/9bffc728344d/share.mjs"></script>
 </body>
 </html>
