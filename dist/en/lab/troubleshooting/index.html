@@ -12,19 +12,20 @@
 <meta property="og:title" content="Troubleshooting missions"><meta property="og:description" content="Use a multimeter to diagnose a fault, then repair and test the circuit."><meta property="og:url" content="https://ecschema.com/en/lab/troubleshooting/"><meta property="og:locale" content="en_US">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f906f7f985e6/base.css"><link rel="stylesheet" href="/lab-assets/f906f7f985e6/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/base.css"><link rel="stylesheet" href="/lab-assets/2eeb1a458001/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/site-search.css">
 
-<script defer src="/lab-assets/f906f7f985e6/analytics.js"></script>
+<script defer src="/lab-assets/2eeb1a458001/analytics.js"></script>
 </head>
 <body class="lab-page mission-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/troubleshooting/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/troubleshooting/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Search</span></button></header>
 
 <main class="lab-main" id="lab" data-troubleshooting>
   <div class="lab-intro" id="main-content"><h1>Troubleshooting missions</h1><div class="lab-intro-links"><p>Use a multimeter to diagnose a fault, then repair and test the circuit.</p><a class="lab-link " href="/en/lab/">Open free lab</a></div></div>
   <section class="examples mission-catalog" id="mission-catalog" aria-labelledby="mission-catalog-title">
     <h2 id="mission-catalog-title" tabindex="-1">Choose a mission</h2>
-    <div class="example-grid"><article class="example-card" data-mission-card="series"><h3>Series circuit stopped</h3><p>The circuit current fell to zero with the battery connected.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Series circuit stopped">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="switch"><h3>Switch circuit does not respond</h3><p>Current stays at zero when the switch is commanded closed.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Switch circuit does not respond">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="resistance"><h3>Current lower than expected</h3><p>Current still flows, but the reading is about half the target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Current lower than expected">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="divider"><h3>Voltage divider output at 0 V</h3><p>The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Voltage divider output at 0 V">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" data-mission-card="led"><h3>LED stays dark</h3><p>The LED stays dark with power connected. Check its connections and condition.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · LED stays dark">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article></div>
+    <div class="example-grid"><article class="example-card" id="mission-series" data-mission-card="series"><h3>Series circuit stopped</h3><p>The circuit current fell to zero with the battery connected.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Series circuit stopped">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" id="mission-switch" data-mission-card="switch"><h3>Switch circuit does not respond</h3><p>Current stays at zero when the switch is commanded closed.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Switch circuit does not respond">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" id="mission-resistance" data-mission-card="resistance"><h3>Current lower than expected</h3><p>Current still flows, but the reading is about half the target.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Current lower than expected">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" id="mission-divider" data-mission-card="divider"><h3>Voltage divider output at 0 V</h3><p>The midpoint reads 0 V. A fault on either side of the divider could explain the symptom.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · Voltage divider output at 0 V">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article><article class="example-card" id="mission-led" data-mission-card="led"><h3>LED stays dark</h3><p>The LED stays dark with power connected. Check its connections and condition.</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="Start mission · LED stays dark">Start mission</button><span class="mission-completed" hidden>Completed</span></div></article></div>
   </section>
   <section id="workbench" aria-label="Troubleshooting missions" hidden>
     <section class="mission-brief lab-panel" aria-labelledby="mission-title">
@@ -105,7 +106,18 @@
 </main>
 
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/f906f7f985e6/lab.mjs"></script>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Ohm’s law, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/2eeb1a458001/site-search.mjs"></script>
+<script type="module" src="/lab-assets/2eeb1a458001/lab.mjs"></script>
 
 </body>
 </html>

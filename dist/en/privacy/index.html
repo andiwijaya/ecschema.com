@@ -12,19 +12,31 @@
 <meta property="og:title" content="Privacy"><meta property="og:description" content="Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data."><meta property="og:url" content="https://ecschema.com/en/privacy/"><meta property="og:locale" content="en_US">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f906f7f985e6/base.css"><link rel="stylesheet" href="/lab-assets/f906f7f985e6/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/base.css"><link rel="stylesheet" href="/lab-assets/2eeb1a458001/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/site-search.css">
 
-<script defer src="/lab-assets/f906f7f985e6/analytics.js"></script>
+<script defer src="/lab-assets/2eeb1a458001/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/privacy/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/privacy/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Search</span></button></header>
 
 <main id="main-content" class="lesson-main">
   <div class="lesson-hero"><h1>Privacy</h1></div>
   <article class="lab-panel lesson-content"><p>Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.</p><p>If you allow Analytics, Google Analytics measures page visits and clicks that open the beginner’s guide or its lab exercise. You can change your choice using the Analytics preferences button.</p><p><a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a></p></article>
 </main>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Ohm’s law, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/2eeb1a458001/site-search.mjs"></script>
 
 
 </body>

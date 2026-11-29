@@ -12,13 +12,14 @@
 <meta property="og:title" content="Electronic Virtual Lab"><meta property="og:description" content="Simulate electronics in your browser. Build a two-transistor oscillator, measure amplifiers and power supplies, and run Arduino or ESP32 sketches."><meta property="og:url" content="https://ecschema.com/en/lab/"><meta property="og:locale" content="en_US">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f906f7f985e6/base.css"><link rel="stylesheet" href="/lab-assets/f906f7f985e6/lab.css">
-<link rel="stylesheet" href="/lab-assets/f906f7f985e6/workspace.css">
-<script defer src="/lab-assets/f906f7f985e6/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/base.css"><link rel="stylesheet" href="/lab-assets/2eeb1a458001/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/site-search.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/workspace.css">
+<script defer src="/lab-assets/2eeb1a458001/analytics.js"></script>
 </head>
 <body class="lab-page workbench-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/" aria-current="page">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/" aria-current="page">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/lab/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Search</span></button></header>
 
 <main class="lab-main" id="lab">
   <div class="lab-intro" id="main-content"><h1>Electronic Virtual Lab</h1><div class="lab-intro-links"><a class="lab-link " href="/en/tutorial/">Beginner’s Guide</a><a class="lab-link " href="/en/lab/troubleshooting/">Troubleshooting missions</a></div></div>
@@ -197,7 +198,7 @@
       </div>
     </div>
     <p class="example-shelf-intro">Load a circuit, start the simulation, and place the probes as described.</p>
-    <div class="example-shelf-items" id="meter-practice-items" role="region" aria-labelledby="meter-practice-heading" tabindex="0"><article class="example-card"><h3>Measure a 12 V battery</h3><p>Choose DC voltage and use V/Ω. Tap B1 + with the red probe and B1 − with COM. Swap the leads to see −12 V.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="voltage" type="button" aria-label="Load exercise · Measure a 12 V battery">Load exercise</button></div></article><article class="example-card"><h3>Measure 12 mA in series</h3><p>Remove the horizontal wire between the top-left corner and R1 terminal A. Choose DC current and A/mA. Put red on the corner and COM on R1 terminal A. Open S1 to see the current fall to zero.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="current" type="button" aria-label="Load exercise · Measure 12 mA in series">Load exercise</button></div></article><article class="example-card"><h3>Measure two resistors in parallel</h3><p>The battery is disconnected. Choose Resistance and use V/Ω. Put the probes on terminals A and B of R1. The two 1 kΩ resistors together measure 500 Ω.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="resistance" type="button" aria-label="Load exercise · Measure two resistors in parallel">Load exercise</button></div></article><article class="example-card"><h3>Test switch continuity</h3><p>Choose Continuity and use V/Ω. Attach the probes to S1 terminals A and B. Toggle S1 and compare 0 Ω when closed with OL when open.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="continuity" type="button" aria-label="Load exercise · Test switch continuity">Load exercise</button></div></article><article class="example-card"><h3>Test a silicon diode in both directions</h3><p>The supply and the cathode wire are removed. Choose Diode test and V/Ω. Put the red lead on D1 anode and COM on cathode. Swap the leads to compare about 0.7 V with OL.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="diode" type="button" aria-label="Load exercise · Test a silicon diode in both directions">Load exercise</button></div></article></div>
+    <div class="example-shelf-items" id="meter-practice-items" role="region" aria-labelledby="meter-practice-heading" tabindex="0"><article class="example-card" id="meter-practice-voltage"><h3>Measure a 12 V battery</h3><p>Choose DC voltage and use V/Ω. Tap B1 + with the red probe and B1 − with COM. Swap the leads to see −12 V.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="voltage" type="button" aria-label="Load exercise · Measure a 12 V battery">Load exercise</button></div></article><article class="example-card" id="meter-practice-current"><h3>Measure 12 mA in series</h3><p>Remove the horizontal wire between the top-left corner and R1 terminal A. Choose DC current and A/mA. Put red on the corner and COM on R1 terminal A. Open S1 to see the current fall to zero.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="current" type="button" aria-label="Load exercise · Measure 12 mA in series">Load exercise</button></div></article><article class="example-card" id="meter-practice-resistance"><h3>Measure two resistors in parallel</h3><p>The battery is disconnected. Choose Resistance and use V/Ω. Put the probes on terminals A and B of R1. The two 1 kΩ resistors together measure 500 Ω.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="resistance" type="button" aria-label="Load exercise · Measure two resistors in parallel">Load exercise</button></div></article><article class="example-card" id="meter-practice-continuity"><h3>Test switch continuity</h3><p>Choose Continuity and use V/Ω. Attach the probes to S1 terminals A and B. Toggle S1 and compare 0 Ω when closed with OL when open.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="continuity" type="button" aria-label="Load exercise · Test switch continuity">Load exercise</button></div></article><article class="example-card" id="meter-practice-diode"><h3>Test a silicon diode in both directions</h3><p>The supply and the cathode wire are removed. Choose Diode test and V/Ω. Put the red lead on D1 anode and COM on cathode. Swap the leads to compare about 0.7 V with OL.</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="diode" type="button" aria-label="Load exercise · Test a silicon diode in both directions">Load exercise</button></div></article></div>
   </section>
   <section class="example-shelf" id="examples" aria-labelledby="examples-heading" data-example-shelf>
     <div class="example-shelf-heading">
@@ -271,7 +272,18 @@
   <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Download JSON</button></div>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/f906f7f985e6/lab.mjs"></script>
-<script type="module" src="/lab-assets/f906f7f985e6/example-shelf.mjs"></script>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Ohm’s law, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/2eeb1a458001/site-search.mjs"></script>
+<script type="module" src="/lab-assets/2eeb1a458001/lab.mjs"></script>
+<script type="module" src="/lab-assets/2eeb1a458001/example-shelf.mjs"></script>
 </body>
 </html>

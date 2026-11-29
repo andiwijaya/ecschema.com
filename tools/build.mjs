@@ -20,9 +20,6 @@ const sourceAssets = resolve(root, 'lab-assets');
 const assets = [];
 for (const file of (await readdir(sourceAssets)).sort()) assets.push([file, await readFile(join(sourceAssets, file))]);
 assets.push(['base.css', await readFile(join(root, 'styles.css'))]);
-const digest = createHash('sha256');
-for (const [file, bytes] of assets) digest.update(file).update(bytes);
-const version = digest.digest('hex').slice(0, 12);
 const labAsset = file => `/lab-assets/${version}/${file}`;
 const tutorialShot = (lang, shot) => {
   const { file, width, height } = tutorialImage(lang, shot);
@@ -101,6 +98,24 @@ const shareButton = (url, label, title) => `<button class="lab-button" type="but
 const dialogClose = label => `<form method="dialog"><button class="lab-button dialog-close">${eh(label)}</button></form>`;
 const scriptTag = file => `<script type="module" src="${labAsset(file)}"></script>`;
 const alternateEntries = (lang, path) => ['en', 'id'].map(locale => ({ locale, url: origin + path(locale) })).concat({ locale: 'x-default', url: origin + path('en') });
+const searchCopy = {
+  id: { button: 'Cari', title: 'Cari di ECSchema', input: 'Kata kunci', placeholder: 'Hukum Ohm, ESP32, multimeter…' },
+  en: { button: 'Search', title: 'Search ECSchema', input: 'Search terms', placeholder: 'Ohm’s law, ESP32, multimeter…' }
+};
+
+function searchDialog(lang) {
+  const s = searchCopy[lang];
+  return `<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">${eh(s.title)}</h2>${dialogClose(strings[lang].close)}</div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">${eh(s.input)}</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.placeholder)}" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>`;
+}
 
 function shareDialog(lang) {
   const c = copy[lang];
@@ -130,14 +145,17 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
 ${shareImage ? `<meta property="og:image" content="${eh(origin + shareImage.src)}"><meta property="og:image:width" content="${shareImage.width}"><meta property="og:image:height" content="${shareImage.height}"><meta property="og:image:alt" content="${eh(shareImage.alt)}">` : ''}
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
+<link rel="stylesheet" href="${labAsset('site-search.css')}">
 ${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}">` : ''}
 <script defer src="${labAsset('analytics.js')}"></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main-content">${eh(c.jump)}</a>
-<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div></header>
+<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>
 ${content}
 <footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>
+${searchDialog(lang)}
+${scriptTag('site-search.mjs')}
 ${module ? scriptTag(module) : ''}
 ${current === 'home' || current === 'lab' ? scriptTag('example-shelf.mjs') : ''}
 </body>
@@ -276,7 +294,7 @@ function lab(lang, troubleshooting = false) {
   </section>
   ${troubleshooting ? '' : `
   ${exampleShelf({ lang, id: 'meter-practice', title: m.practice, description: m.practiceIntro,
-    cards: meterLessons.map(lesson => `<article class="example-card"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })}
+    cards: meterLessons.map(lesson => `<article class="example-card" id="meter-practice-${lesson.mode}"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })}
   ${exampleShelf({ lang, id: 'examples', title: t.titleExamples, cards: exampleCards(lang, true) })}`}
 </main>
 ${troubleshooting ? '' : `${shareDialog(lang)}
@@ -410,7 +428,7 @@ function missionCatalog(lang) {
     <h2 id="mission-catalog-title" tabindex="-1">${eh(copy.catalog)}</h2>
     <div class="example-grid">${missions.map(mission => {
       const [name, symptom] = missionText(mission, lang);
-      return `<article class="example-card" data-mission-card="${mission.id}"><h3>${eh(name)}</h3><p>${eh(symptom)}</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="${eh(`${copy.start} · ${name}`)}">${eh(copy.start)}</button><span class="mission-completed" hidden>${eh(copy.completed)}</span></div></article>`;
+      return `<article class="example-card" id="mission-${mission.id}" data-mission-card="${mission.id}"><h3>${eh(name)}</h3><p>${eh(symptom)}</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="${eh(`${copy.start} · ${name}`)}">${eh(copy.start)}</button><span class="mission-completed" hidden>${eh(copy.completed)}</span></div></article>`;
     }).join('')}</div>
   </section>`;
 }
@@ -551,6 +569,54 @@ function privacy(lang) {
   <article class="lab-panel lesson-content"><p>${eh(c.privacyText)}</p><p>${eh(c.analyticsText)}</p><p><a href="https://policies.google.com/technologies/partner-sites">${eh(c.analyticsLink)}</a></p></article>
 </main>` });
 }
+
+function searchEntries(lang) {
+  const c = copy[lang];
+  const t = strings[lang];
+  const m = meterStrings[lang];
+  const missionCopy = missionStrings[lang];
+  const guide = tutorial[lang];
+  const entries = [];
+  const add = (key, kind, url, title, description, extra = []) =>
+    entries.push({ key, kind, lang, url, title, description, body: extra.flat(Infinity).filter(Boolean).join(' ') });
+  add('home', 'page', pagePath(lang), c.homeTitle, c.homeText, [c.headline, c.practiceText, c.description]);
+  add('lab', 'page', labPath(lang), t.app, t.heading, [
+    t.new, t.open, t.save, t.import, t.export, t.parts, t.wire, t.fit, t.signHelp,
+    t.battery, t.resistor, t.capacitor, t.inductor, t.generator, t.diode, t.zener, t.led,
+    t.switch, t.changeover, t.relay, t.ground, t.npn, t.pnp, t.mosfet,
+    ...integratedTypes.map(type => t[type]), ...boardTypes.map(type => t[type]),
+    m.title, m.practice, Object.values(m.modes), scopeStrings[lang].title, sketchStrings[lang].editor, workspaceStrings[lang].focus
+  ]);
+  add('articles', 'page', lessonsPath(lang), c.articleIndex, c.listDescription);
+  add('troubleshooting', 'page', troubleshootingPath(lang), missionCopy.title, missionCopy.intro, [missionCopy.catalog]);
+  add('tutorial', 'guide', tutorialPath(lang), guide.title, guide.intro, [guide.cta]);
+  add('privacy', 'page', privacyPath(lang), c.privacy, c.privacyText, [c.analyticsText, c.preference]);
+  for (const [number, [id, title, instructions, figures]] of guide.steps.entries()) {
+    add(`guide:${number}`, 'guide', `${tutorialPath(lang)}#${id}`, title, instructions[0], [
+      guide.title, instructions.slice(1), figures.map(([, caption]) => caption)
+    ]);
+  }
+  for (const lesson of templates) {
+    const [title, description, explanation, experiment] = lesson[lang];
+    const alias = lesson.slug === 'power-supply-12v' ? 'adaptor adapter 12 volt' : '';
+    add(`article:${lesson.slug}`, 'article', articlePath(lang, lesson.slug), title, description, [explanation, experiment, lesson.readings, lesson.timing?.[lang], alias]);
+    add(`example:${lesson.slug}`, 'example', `${labPath(lang)}?circuit=${lesson.slug}`, title, description, [experiment, lesson.slug, alias]);
+  }
+  for (const lesson of meterLessons) {
+    const { title, step } = lesson[lang];
+    add(`meter:${lesson.mode}`, 'exercise', `${labPath(lang)}#meter-practice-${lesson.mode}`, title, step, [m.practice, m.modes[lesson.mode]]);
+  }
+  for (const mission of missions) {
+    const [title, symptom, healthy] = missionText(mission, lang);
+    add(`mission:${mission.id}`, 'mission', `${troubleshootingPath(lang)}#mission-${mission.id}`, title, symptom, [missionCopy.title, healthy]);
+  }
+  return entries;
+}
+
+assets.push(['search-index.json', Buffer.from(JSON.stringify(['en', 'id'].flatMap(searchEntries)))]);
+const digest = createHash('sha256');
+for (const [file, bytes] of assets) digest.update(file).update(bytes);
+const version = digest.digest('hex').slice(0, 12);
 
 const pages = new Map([['/', home('en')]]);
 for (const lang of ['en', 'id']) {

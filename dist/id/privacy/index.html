@@ -12,19 +12,31 @@
 <meta property="og:title" content="Privasi"><meta property="og:description" content="File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs."><meta property="og:url" content="https://ecschema.com/id/privacy/"><meta property="og:locale" content="id_ID">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f906f7f985e6/base.css"><link rel="stylesheet" href="/lab-assets/f906f7f985e6/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/base.css"><link rel="stylesheet" href="/lab-assets/2eeb1a458001/lab.css">
+<link rel="stylesheet" href="/lab-assets/2eeb1a458001/site-search.css">
 
-<script defer src="/lab-assets/f906f7f985e6/analytics.js"></script>
+<script defer src="/lab-assets/2eeb1a458001/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
-<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/privacy/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/privacy/" id="language-link" hreflang="en" lang="en">English</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Cari di ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Cari</span></button></header>
 
 <main id="main-content" class="lesson-main">
   <div class="lesson-hero"><h1>Privasi</h1></div>
   <article class="lab-panel lesson-content"><p>File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.</p><p>Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik yang membuka panduan pemula atau latihan labnya. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.</p><p><a href="https://policies.google.com/technologies/partner-sites">Cara Google menggunakan informasi dari situs yang menggunakan layanannya</a></p></article>
 </main>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Hukum Ohm, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/2eeb1a458001/site-search.mjs"></script>
 
 
 </body>
