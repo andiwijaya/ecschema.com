@@ -70,3 +70,7 @@
   .site-search-label { display: none; }
   .site-search-dialog { position: fixed; inset: 7dvh 0 auto; margin: 0 auto; max-height: 86dvh; }
 }
+@media (max-width: 360px) {
+  .site-search-heading h2 { font-size: 1.08rem; }
+  .site-search-heading .dialog-close { min-height: 44px; padding-inline: 9px; font-size: .84rem !important; }
+}

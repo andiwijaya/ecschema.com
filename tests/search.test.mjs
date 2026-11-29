@@ -45,6 +45,8 @@ test('queries normalize electronics units and prioritize a fitting localized res
   assert.ok(ohm.some(entry => entry.url === '/id/lab/?circuit=ohms-law'));
   assert.equal(new Set(ohm.map(entry => entry.key)).size, ohm.length);
   assert.equal(findMatches(search, 'Ohm’s law', 'en')[0].lang, 'en');
+  assert.equal(findMatches(search, 'transistor', 'id').find(entry => entry.key === 'article:bjt-zener-regulator').lang, 'id');
+  assert.equal(findMatches(search, 'voltage regulator', 'id').find(entry => entry.key === 'article:bjt-zener-regulator').lang, 'en');
   assert.ok(findMatches(search, 'adaptor 12v', 'id').some(entry => entry.url === '/id/circuits/power-supply-12v/'));
   assert.ok(findMatches(search, 'ESP32', 'id').slice(0, 5).some(entry => entry.lang === 'id' && entry.kind === 'example'));
 });

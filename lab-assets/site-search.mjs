@@ -91,6 +91,11 @@ trigger.addEventListener('click', () => {
   update();
 });
 dialog.addEventListener('close', () => { revision++; });
+dialog.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.isComposing) return;
+  event.preventDefault();
+  dialog.close();
+});
 input.addEventListener('input', update);
 input.addEventListener('keydown', event => {
   if (event.key !== 'ArrowDown' || event.isComposing) return;

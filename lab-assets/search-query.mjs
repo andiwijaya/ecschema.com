@@ -43,8 +43,12 @@ export function findMatches(index, input, locale) {
     const scores = terms.map(term => wordScore(fields, term));
     if (scores.includes(0)) continue;
     const phrase = title === query ? 44 : title.startsWith(query) ? 24 : title.includes(query) ? 15 : description.includes(query) ? 5 : 0;
-    const score = phrase + scores.reduce((sum, next) => sum + next, 0) + (entry.lang === locale ? 1 : 0);
-    if (score > (best.get(entry.key)?.score ?? 0)) best.set(entry.key, { entry, score });
+    const local = entry.lang === locale;
+    const score = phrase + scores.reduce((sum, next) => sum + next, 0) + Number(local);
+    const previous = best.get(entry.key);
+    if (!previous || (local && !previous.local) || (local === previous.local && score > previous.score)) {
+      best.set(entry.key, { entry, score, local });
+    }
   }
   return [...best.values()].sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, locale)).map(({ entry }) => entry);
 }
