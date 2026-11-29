@@ -64,9 +64,10 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     const q1 = part('npn', 290, 340), q2 = part('npn', 590, 340);
     const c1 = collectorLoad(q1, high, 318, 260, 'q1', true);
     const c2 = collectorLoad(q2, high, 618, 260, 'q2', true);
-    const b1 = join('base-q1', 192, 340), b2 = join('base-q2', 502, astable ? 315 : 340);
+    const b1 = join('base-q1', 192, 340);
+    const b2 = astable ? `${q2}:b` : join('base-q2', 502, 340);
     line(b1, `${q1}:b`);
-    line(b2, `${q2}:b`);
+    if (!astable) line(b2, `${q2}:b`);
     line(`${q1}:e`, tapped('emitter-q1', 318, 466, low));
     line(`${q2}:e`, tapped('emitter-q2', 618, 466, earth));
     const cross = (x, y, from, to, rotation = 0) => {
@@ -80,11 +81,10 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     line(returnLeft, b1);
     cross(429, 378, returnRight, returnLeft, 180);
     if (astable) {
-      for (const [n, x, base] of [[1, 192, b1], [2, 540, b2]]) {
+      for (const [n, x, base] of [[1, 192, b1], [2, 550, b2]]) {
         const bias = resistor(33000, x, 150);
         line(tapped(`bias-${n}`, x, 64, high), `${bias}:a`);
-        if (n === 2) line(`${bias}:b`, join('bias-return-q2', x, 315), base);
-        else line(`${bias}:b`, base);
+        line(`${bias}:b`, base);
       }
     }
     const reset = part('switch', 141, 399, { rotation: 90, closed: true });
