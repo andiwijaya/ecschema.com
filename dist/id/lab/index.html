@@ -11,8 +11,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Lab Virtual Elektronika"><meta property="og:description" content="Simulasikan elektronika di browser. Jalankan sketch Arduino Uno dan ESP32, ukur PWM, dan pelajari catu daya, penguat, serta osiloskop."><meta property="og:url" content="https://ecschema.com/id/lab/"><meta property="og:locale" content="id_ID">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f63ee8c99c42/base.css"><link rel="stylesheet" href="/lab-assets/f63ee8c99c42/lab.css">
-<script defer src="/lab-assets/f63ee8c99c42/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/e7945201fe32/base.css"><link rel="stylesheet" href="/lab-assets/e7945201fe32/lab.css">
+<script defer src="/lab-assets/e7945201fe32/analytics.js"></script>
 </head>
 <body class="lab-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -91,7 +91,7 @@
       <textarea id="sketch-source" rows="12" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
       <div class="sketch-actions"><button class="lab-button prominent" data-action="sketch-apply" type="button">Terapkan sketch</button><button class="lab-button " data-action="sketch-jump" type="button" hidden>Ke baris</button><output id="sketch-changes"></output></div>
       <p id="sketch-error" role="status"></p>
-      <details class="sketch-help"><summary>API Arduino yang didukung</summary><p>Gunakan setup(), loop(), variabel, fungsi bantuan, if/else, dan while. GPIO memakai pinMode(), digitalRead(), dan digitalWrite(). Waktu memakai millis() dan delay(). ADC dan PWM 8 bit memakai analogRead() dan analogWrite(). Impor pustaka dan fitur di luar cakupan ini menampilkan diagnostik.</p><p>Board mendapat suplai dari USB virtual. Resistansi seri keluaran GPIO 25 Ω. Uno memakai logika 5 V dan ADC 10 bit. ESP32 memakai logika 3,3 V dan ADC 12 bit dengan skala penuh model 3,1 V. Pembacaan memakai model ideal.</p>
+      <details class="sketch-help"><summary>API Arduino yang didukung</summary><p>Gunakan setup(), loop(), variabel, fungsi bantuan, if/else, dan while. GPIO memakai pinMode(), digitalRead(), dan digitalWrite(). Waktu memakai millis() dan delay(). ADC dan PWM 8 bit memakai analogRead() dan analogWrite(). Impor pustaka dan fitur di luar cakupan ini menampilkan diagnostik.</p><p>Board mendapat suplai dari USB virtual. Resistansi seri keluaran GPIO 25 Ω. Uno memakai logika 5 V dan ADC 10 bit. ESP32 memakai logika 3,3 V dan ADC 12 bit dengan skala penuh model 3,1 V. Setelah loop() selesai, pemanggilan berikutnya dijadwalkan 5 ms kemudian pada jam simulasi. Pembacaan pin dan ADC memakai model ideal.</p>
         <a href="https://docs.arduino.cc/learn/programming/reference/">Referensi bahasa Arduino</a> · <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">Referensi pin ESP32</a>
       </details>
     </details>
@@ -220,6 +220,6 @@
   <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Unduh JSON</button></div>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
-<script type="module" src="/lab-assets/f63ee8c99c42/lab.mjs"></script>
+<script type="module" src="/lab-assets/e7945201fe32/lab.mjs"></script>
 </body>
 </html>

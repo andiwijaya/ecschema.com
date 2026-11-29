@@ -83,10 +83,10 @@ export const boardTemplates = [
   {
     slug: 'arduino-enabled-blink', type: 'micro-blink', transient: true, instrument: true, featured: true,
     id: ['LED berkedip dengan Arduino dan tombol izin', 'Ubah interval pada sketch Arduino Uno lalu ukur periode LED di osiloskop.',
-      'D2 memakai INPUT_PULLUP. Tombol yang ditekan menyambungkan D2 ke GND. Selama izin aktif, sketch mengubah D9 setiap 250 ms dengan millis(). Resistor 330 Ω membatasi arus LED. CH1 membaca D9 dan CH2 membaca D2 terhadap GND.',
+      'Arduino Uno memakai logika 5 V dan suplai USB virtual. D2 memakai INPUT_PULLUP. Tombol yang ditekan menyambungkan D2 ke GND. Selama izin aktif, sketch mengubah D9 setiap 250 ms dengan millis(). Waktu sketch dan osiloskop berasal dari jam simulasi. Resistor 330 Ω membatasi arus LED. CH1 membaca D9 dan CH2 membaca D2 terhadap GND.',
       'Pilih Jalankan, lalu Tekan. Setelah dua siklus, baca periode sekitar 500 ms dan duty cycle 50% pada CH1. Lepas tombol saat LED menyala dan periksa pesan OFF di Serial Monitor. Jeda dan ubah INTERVAL ke 500. Terapkan sketch, jalankan ulang, dan bandingkan dengan periode baru sekitar 1 s.'],
     en: ['Arduino LED blink with an enable button', 'Edit the Arduino Uno sketch and measure the LED blink period on the oscilloscope.',
-      'D2 uses INPUT_PULLUP. Pressing the button connects D2 to GND. While enabled, the sketch toggles D9 every 250 ms using millis(). A 330 Ω resistor limits LED current. CH1 reads D9 and CH2 reads D2 relative to GND.',
+      'The Arduino Uno uses 5 V logic and virtual USB power. D2 uses INPUT_PULLUP. Pressing the button connects D2 to GND. While enabled, the sketch toggles D9 every 250 ms using millis(). The sketch and oscilloscope use the simulation clock. A 330 Ω resistor limits LED current. CH1 reads D9 and CH2 reads D2 relative to GND.',
       'Select Run, then Press. After two cycles, read a period near 500 ms and a 50% duty cycle on CH1. Release the button while the LED is on and check the OFF message in Serial Monitor. Pause and change INTERVAL to 500. Apply the sketch, run it again, and compare with the new period near 1 s.'],
     timing: { id: [['Interval 250 ms', '500 ms · 2 Hz · 50%'], ['Interval 500 ms', '1 s · 1 Hz · 50%']],
       en: [['250 ms interval', '500 ms · 2 Hz · 50%'], ['500 ms interval', '1 s · 1 Hz · 50%']] },

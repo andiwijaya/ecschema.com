@@ -11,8 +11,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Electronic Virtual Lab"><meta property="og:description" content="Simulate electronics in your browser. Run Arduino Uno and ESP32 sketches, measure PWM, and explore power supplies, amplifiers, and oscilloscopes."><meta property="og:url" content="https://ecschema.com/en/lab/"><meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f63ee8c99c42/base.css"><link rel="stylesheet" href="/lab-assets/f63ee8c99c42/lab.css">
-<script defer src="/lab-assets/f63ee8c99c42/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/e7945201fe32/base.css"><link rel="stylesheet" href="/lab-assets/e7945201fe32/lab.css">
+<script defer src="/lab-assets/e7945201fe32/analytics.js"></script>
 </head>
 <body class="lab-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -91,7 +91,7 @@
       <textarea id="sketch-source" rows="12" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
       <div class="sketch-actions"><button class="lab-button prominent" data-action="sketch-apply" type="button">Apply sketch</button><button class="lab-button " data-action="sketch-jump" type="button" hidden>Go to line</button><output id="sketch-changes"></output></div>
       <p id="sketch-error" role="status"></p>
-      <details class="sketch-help"><summary>Supported Arduino API</summary><p>Use setup(), loop(), variables, helper functions, if/else, and while. GPIO uses pinMode(), digitalRead(), and digitalWrite(). Timing uses millis() and delay(). ADC and 8-bit PWM use analogRead() and analogWrite(). Library imports and features outside this subset produce a diagnostic.</p><p>Virtual USB powers the board. GPIO outputs use 25 Ω series resistance. Uno uses 5 V logic and a 10-bit ADC. ESP32 uses 3.3 V logic and a 12-bit ADC modeled with a 3.1 V full scale. Readings are idealized.</p>
+      <details class="sketch-help"><summary>Supported Arduino API</summary><p>Use setup(), loop(), variables, helper functions, if/else, and while. GPIO uses pinMode(), digitalRead(), and digitalWrite(). Timing uses millis() and delay(). ADC and 8-bit PWM use analogRead() and analogWrite(). Library imports and features outside this subset produce a diagnostic.</p><p>Virtual USB powers the board. GPIO outputs use 25 Ω series resistance. Uno uses 5 V logic and a 10-bit ADC. ESP32 uses 3.3 V logic and a 12-bit ADC modeled with a 3.1 V full scale. After loop() returns, it runs again 5 ms later on the simulation clock. Pin and ADC readings use an idealized model.</p>
         <a href="https://docs.arduino.cc/learn/programming/reference/">Arduino language reference</a> · <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">ESP32 pin reference</a>
       </details>
     </details>
@@ -220,6 +220,6 @@
   <div class="detail-actions"><button class="lab-button prominent" data-action="download" type="button">Download JSON</button></div>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
-<script type="module" src="/lab-assets/f63ee8c99c42/lab.mjs"></script>
+<script type="module" src="/lab-assets/e7945201fe32/lab.mjs"></script>
 </body>
 </html>

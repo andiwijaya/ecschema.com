@@ -11,8 +11,8 @@
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="LED berkedip dengan Arduino dan tombol izin"><meta property="og:description" content="Ubah interval pada sketch Arduino Uno lalu ukur periode LED di osiloskop."><meta property="og:url" content="https://ecschema.com/id/circuits/arduino-enabled-blink/"><meta property="og:locale" content="id_ID">
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/f63ee8c99c42/base.css"><link rel="stylesheet" href="/lab-assets/f63ee8c99c42/lab.css">
-<script defer src="/lab-assets/f63ee8c99c42/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/e7945201fe32/base.css"><link rel="stylesheet" href="/lab-assets/e7945201fe32/lab.css">
+<script defer src="/lab-assets/e7945201fe32/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -21,7 +21,7 @@
 <main class="lesson-main" id="main-content">
   <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>LED berkedip dengan Arduino dan tombol izin</h1><p>Ubah interval pada sketch Arduino Uno lalu ukur periode LED di osiloskop.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=arduino-enabled-blink">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/arduino-enabled-blink/" data-title="LED berkedip dengan Arduino dan tombol izin">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
-    <h2>Cara kerja rangkaian</h2><p>D2 memakai INPUT_PULLUP. Tombol yang ditekan menyambungkan D2 ke GND. Selama izin aktif, sketch mengubah D9 setiap 250 ms dengan millis(). Resistor 330 Ω membatasi arus LED. CH1 membaca D9 dan CH2 membaca D2 terhadap GND.</p>
+    <h2>Cara kerja rangkaian</h2><p>Arduino Uno memakai logika 5 V dan suplai USB virtual. D2 memakai INPUT_PULLUP. Tombol yang ditekan menyambungkan D2 ke GND. Selama izin aktif, sketch mengubah D9 setiap 250 ms dengan millis(). Waktu sketch dan osiloskop berasal dari jam simulasi. Resistor 330 Ω membatasi arus LED. CH1 membaca D9 dan CH2 membaca D2 terhadap GND.</p>
     
     <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">Interval 250 ms</th><td>500 ms · 2 Hz · 50%</td></tr><tr><th scope="row">Interval 500 ms</th><td>1 s · 1 Hz · 50%</td></tr></tbody></table>
     <h2>Coba di lab</h2><p>Pilih Jalankan, lalu Tekan. Setelah dua siklus, baca periode sekitar 500 ms dan duty cycle 50% pada CH1. Lepas tombol saat LED menyala dan periksa pesan OFF di Serial Monitor. Jeda dan ubah INTERVAL ke 500. Terapkan sketch, jalankan ulang, dan bandingkan dengan periode baru sekitar 1 s.</p>
@@ -35,6 +35,6 @@
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
-<script type="module" src="/lab-assets/f63ee8c99c42/share.mjs"></script>
+<script type="module" src="/lab-assets/e7945201fe32/share.mjs"></script>
 </body>
 </html>
