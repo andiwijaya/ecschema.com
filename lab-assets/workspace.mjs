@@ -183,6 +183,9 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     if (!target) return;
     practice.select(id === 'examples' ? 'circuit-examples-tab' : 'meter-exercises-tab');
     openPractice('instant');
+    // Align native fragment scrolling with the start of the catalog.
+    const offset = target.getBoundingClientRect().top - practicePanel.getBoundingClientRect().top;
+    target.style.scrollMarginBlockStart = `${offset + (saved ? 0 : ribbon.offsetHeight)}px`;
     const row = target.closest('.example-shelf-items');
     if (row) row.scrollBy({ left: target.getBoundingClientRect().left - row.getBoundingClientRect().left, behavior: 'instant' });
   }
