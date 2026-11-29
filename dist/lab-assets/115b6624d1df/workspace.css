@@ -123,10 +123,10 @@
   font-size: .8rem;
   overflow-wrap: anywhere;
 }
-.workspace-controls .transient-controls label { justify-content: space-between; flex-wrap: wrap; gap: 2px 5px; }
+.workspace-controls #transient-controls > label { display: grid; gap: 2px; }
 .workspace-controls .transient-controls .tool-group { margin-top: 4px; }
 .workspace-controls .transient-controls .lab-button { min-height: 33px; font-size: .78rem; padding: 4px 7px; }
-.workspace-controls .transient-clock { font-size: .84rem; min-width: 0; }
+.workspace-controls .transient-clock { font-size: .84rem; min-width: 0; text-align: start; white-space: nowrap; }
 .workspace-left .tool-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .workspace-left .tool { grid-template-columns: 25px minmax(0, 1fr); min-height: 38px; padding: 3px 6px; font-size: .8rem !important; }
 .workspace-left .tool svg { width: 23px; }
