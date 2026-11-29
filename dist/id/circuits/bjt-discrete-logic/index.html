@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerbang NOT, NAND, dan NOR dari transistor | ECSchema</title><meta name="description" content="Uji tiga gerbang logika yang dirakit dengan NPN dan resistor.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-discrete-logic/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Gerbang NOT, NAND, dan NOR dari transistor"><meta property="og:description" content="Uji tiga gerbang logika yang dirakit dengan NPN dan resistor."><meta property="og:url" content="https://ecschema.com/id/circuits/bjt-discrete-logic/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/bjt-discrete-logic/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Gerbang NOT, NAND, dan NOR dari transistor</h1><p>Uji tiga gerbang logika yang dirakit dengan NPN dan resistor.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-discrete-logic">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/bjt-discrete-logic/" data-title="Gerbang NOT, NAND, dan NOR dari transistor">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>NOT memakai satu transistor, NAND memakai dua transistor seri, dan NOR memakai dua transistor paralel. Resistor pull-up membuat keluaran naik saat lintasan ke GND terbuka.</p>
+    
+    <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">A B · 00</th><td>NOT 1 · NAND 1 · NOR 1</td></tr><tr><th scope="row">01</th><td>1 · 1 · 0</td></tr><tr><th scope="row">10</th><td>0 · 1 · 0</td></tr><tr><th scope="row">11</th><td>0 · 0 · 0</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Coba 00, 01, 10, dan 11 lewat tombol A dan B. Probe sederhana membaca NOT(A), CH1 membaca NAND, dan CH2 membaca NOR. Keluaran HIGH mendekati 5 V. Keluaran LOW sekitar 0,20 V, atau 0,40 V untuk NAND dengan dua transistor aktif.</p>
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/logic-truth-table/">Tabel kebenaran gerbang logika</a></li><li><a href="/id/circuits/npn-switch/">Sakelar NPN di sisi ground</a></li><li><a href="/id/circuits/bjt-level-shifter/">Pengubah level logika 5 V ke 3,3 V</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

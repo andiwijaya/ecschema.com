@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transistor and Zener voltage regulator | ECSchema</title><meta name="description" content="Test a discrete regulator under heavier load or a lower input voltage.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/bjt-zener-regulator/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-zener-regulator/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-zener-regulator/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-zener-regulator/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Transistor and Zener voltage regulator"><meta property="og:description" content="Test a discrete regulator under heavier load or a lower input voltage."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-zener-regulator/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/bjt-zener-regulator/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Transistor and Zener voltage regulator</h1><p>Test a discrete regulator under heavier load or a lower input voltage.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-zener-regulator">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/bjt-zener-regulator/" data-title="Transistor and Zener voltage regulator">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>Reverse-biased ZD1 provides a nominal 5.1 V reference. Q1 supplies load current and outputs the base voltage minus the base–emitter drop. At 9 V with a 470 Ω load, the output is about 4.40 V.</p>
+    <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">Q1 E · 470 Ω</th><td>≈ 4.402 V</td><td>≈ 9.37 mA</td><td>—</td></tr><tr><th scope="row">ZD1 · K−A</th><td>≈ 5.106 V</td><td>≈ 5.63 mA</td><td>≈ 28.8 mW</td></tr></tbody></table>
+    
+    <h2>Try it in the lab</h2><p>Open the DMM to read the Q1 emitter. Select ZD1 to see anode-to-cathode voltage and reverse breakdown. Change the load to 100 Ω, then lower the input to 4.8 V and observe the output drop.</p>
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/power-supply-12v/">12 V DC power supply</a></li><li><a href="/en/circuits/bjt-constant-current/">Constant-current transistor LED driver</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

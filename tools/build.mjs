@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings } from '../lab-assets/strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings } from '../lab-assets/strings.mjs';
 import { integratedTypes } from '../lab-assets/integrated.mjs';
 import { boardTypes } from '../lab-assets/boards.mjs';
 import { sketchLimit } from '../lab-assets/sketch.mjs';
@@ -35,7 +35,7 @@ const eh = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;
 
 const copy = {
   en: {
-    description: 'Simulate electronics in your browser. Run Arduino Uno and ESP32 sketches, measure PWM, and explore power supplies, amplifiers, and oscilloscopes.',
+    description: 'Simulate electronics in your browser. Build a two-transistor oscillator, measure amplifiers and power supplies, and run Arduino or ESP32 sketches.',
     jump: 'Skip to content', language: 'Indonesia', homeTitle: 'Learn electronics by building circuits', headline: 'Build the circuit. Then measure it.',
     homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
     launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Ohm’s law schematic with a 12 V battery, 1 kΩ resistor and 12 mA current',
@@ -47,7 +47,7 @@ const copy = {
     analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
-    description: 'Simulasikan elektronika di browser. Jalankan sketch Arduino Uno dan ESP32, ukur PWM, dan pelajari catu daya, penguat, serta osiloskop.',
+    description: 'Simulasikan elektronika di browser. Rakit osilator dua transistor, ukur penguat dan catu daya, atau jalankan sketch Arduino dan ESP32.',
     jump: 'Lewati ke konten', language: 'English', homeTitle: 'Belajar elektronika dengan merakit rangkaian', headline: 'Rakit rangkaiannya. Lalu ukur hasilnya.',
     homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
     launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Skema Hukum Ohm dengan baterai 12 V, resistor 1 kΩ, dan arus 12 mA',
@@ -63,7 +63,8 @@ const copy = {
 const symbolPaths = {
   battery: 'M1 13h9m0-8v16m5-13v10m0-5h8', resistor: 'M1 13h4l2-4 3 8 3-8 3 8 3-4h4',
   switch: 'M1 13h6m2-1 8-6m0 7h6', ground: 'M12 3v12m-8 0h16m-12 3h8m-6 3h4',
-  diode: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7', led: 'M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3',
+  diode: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7', zener: 'M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7M16 7l3-3m-3 15-3 3',
+  led: 'M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3',
   npn: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-7-4 1 4-4-1', pnp: 'M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-10-14-1 2 4 1',
   capacitor: 'M1 13h8m6 0h8M9 5v16m6-16v16', changeover: 'M1 6h7m-7 12h7m15-6h-6L8 6',
   inductor: 'M1 14h3a4 6 0 0 1 8 0a4 6 0 0 1 8 0h3',
@@ -164,6 +165,7 @@ function lab(lang, troubleshooting = false) {
   const mg = magneticStrings[lang];
   const ic = icStrings[lang];
   const micro = sketchStrings[lang];
+  const bjt = transistorStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
@@ -187,11 +189,14 @@ function lab(lang, troubleshooting = false) {
       <span id="ic-control-label"></span><div class="tool-group">${controls([['ic-first', ''], ['ic-second', '']])}</div>
     </div><div class="transient-controls" id="micro-controls" role="group" aria-label="${eh(micro.open)}" hidden>
       <span>${eh(micro.open)}</span><div class="tool-group">${controls([['micro-press', micro.press], ['micro-release', micro.release]])}</div>
+    </div><div class="transient-controls" id="bjt-controls" role="group" aria-label="${eh(bjt.controls)}" hidden>
+      <span id="bjt-control-label"></span><div class="tool-group">${controls([['bjt-first', ''], ['bjt-second', ''], ['bjt-release', '']])}</div>
+      <output id="bjt-logic-values"></output>
     </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<section class="lab-panel toolbox" aria-labelledby="parts-heading"><h2 id="parts-heading">${eh(t.parts)}</h2><div class="tool-grid">
-        ${['battery', 'generator', 'resistor', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'ground', 'diode', 'led', 'npn', 'pnp', 'mosfet', ...integratedTypes, ...boardTypes, 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+        ${['battery', 'generator', 'resistor', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'ground', 'diode', 'zener', 'led', 'npn', 'pnp', 'mosfet', ...integratedTypes, ...boardTypes, 'wire', 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
       </div></section>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
         <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
@@ -303,6 +308,7 @@ function scopeTools(lang) {
 
 function scopePanel(lang) {
   const t = scopeStrings[lang];
+  const bjt = transistorStrings[lang];
   const number = new Intl.NumberFormat(lang);
   const field = (key, label, options) => `<label>${eh(label)}<select data-scope-field="${key}" id="scope-${key}">${options.map(([value, name]) => `<option value="${eh(value)}">${eh(name)}</option>`).join('')}</select></label>`;
   return `<section class="scope-panel" id="scope-panel" aria-labelledby="scope-heading" hidden>
@@ -316,6 +322,11 @@ function scopePanel(lang) {
       <div><dt>Vmax</dt><dd id="scope-max-${key}">—</dd></div>
       <div data-pulse-metric hidden><dt>${eh(t.highWidth)}</dt><dd id="scope-high-${key}">—</dd></div>
       <div data-pulse-metric hidden><dt>${eh(t.dutyCycle)}</dt><dd id="scope-duty-${key}">—</dd></div></dl><p id="scope-note-${key}"></p></div>`).join('')}</div>
+    <section class="scope-thresholds" id="scope-thresholds" hidden><h4>${eh(bjt.thresholds)}</h4><dl class="readings">
+      <dt>${eh(bjt.rising)}</dt><dd id="scope-input-rising">—</dd>
+      <dt>${eh(bjt.falling)}</dt><dd id="scope-input-falling">—</dd>
+      <dt>${eh(bjt.hysteresis)}</dt><dd id="scope-hysteresis">—</dd>
+    </dl></section>
     <div class="scope-settings" role="group" aria-label="${eh(t.timing)}">
       ${field('timeDiv', 'Time/div', timeDivisions.map(value => [value, value < 1 ? `${number.format(value * 1000)} ms` : `${number.format(value)} s`]))}
       ${scopeChannels.map(key => field(`${key}Div`, `${key.toUpperCase()} Volt/div`, voltDivisions.map(value => [value, `${number.format(value)} V`]))).join('')}

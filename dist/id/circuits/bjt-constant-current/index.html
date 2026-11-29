@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED arus konstan dengan transistor | ECSchema</title><meta name="description" content="Ubah catu DC dan lihat kapan transistor tidak lagi mampu menjaga arus LED.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/bjt-constant-current/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-constant-current/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-constant-current/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-constant-current/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="LED arus konstan dengan transistor"><meta property="og:description" content="Ubah catu DC dan lihat kapan transistor tidak lagi mampu menjaga arus LED."><meta property="og:url" content="https://ecschema.com/id/circuits/bjt-constant-current/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/bjt-constant-current/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>LED arus konstan dengan transistor</h1><p>Ubah catu DC dan lihat kapan transistor tidak lagi mampu menjaga arus LED.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-constant-current">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/bjt-constant-current/" data-title="LED arus konstan dengan transistor">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>Dua dioda membias basis Q1. Resistor emitor 150 Ω mengubah tegangan emitor menjadi arus. Selama kolektor memiliki cukup tegangan, arus LED mendekati arus yang ditentukan oleh resistor itu.</p>
+    <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">LED1 · 9 V</th><td>≈ 2.000 V</td><td>≈ 4.61 mA</td><td>≈ 9.22 mW</td></tr></tbody></table>
+    
+    <h2>Coba di lab</h2><p>Pilih LED1 untuk membaca sekitar 4,61 mA pada catu 9 V. Ubah B1 ke 5 V dan bandingkan arusnya. Turunkan lagi ke 3 V untuk melihat arus menurun ketika tegangan untuk rangkaian berkurang.</p>
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/bjt-zener-regulator/">Regulator transistor dan dioda Zener</a></li><li><a href="/id/circuits/npn-switch/">Sakelar NPN di sisi ground</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

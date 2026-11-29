@@ -4,10 +4,10 @@ import { coilValid, defaultCoil, inductanceValid } from './magnetic.mjs';
 import { boardLimit, boardPins, boardTypes, boards, starterSketch } from './boards.mjs';
 import { sketchLimit } from './sketch.mjs';
 
-export const version = 9;
+export const version = 10;
 export const types = {
   battery: ['p', 'n'], resistor: ['a', 'b'], switch: ['a', 'b'], ground: ['g'],
-  diode: ['a', 'k'], led: ['a', 'k'], npn: ['b', 'c', 'e'], pnp: ['b', 'c', 'e'],
+  diode: ['a', 'k'], zener: ['a', 'k'], led: ['a', 'k'], npn: ['b', 'c', 'e'], pnp: ['b', 'c', 'e'],
   capacitor: ['a', 'b'], changeover: ['c', 'a', 'b'], generator: ['p', 'n'],
   inductor: ['a', 'b'], mosfet: ['g', 'd', 's'], relay: ['a', 'b', 'com', 'no', 'nc'],
   opamp: ['plus', 'minus', 'out', 'high', 'low'],
@@ -17,10 +17,12 @@ export const types = {
   regulator: ['high', 'low', 'out']
 };
 for (const type of boardTypes) types[type] = boardPins(type);
-export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', led: 'LED', npn: 'Q', pnp: 'Q', capacitor: 'C', changeover: 'T', generator: 'FG', inductor: 'L', mosfet: 'M', relay: 'K', uno: 'MCU', esp32: 'MCU',
+export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', zener: 'ZD', led: 'LED', npn: 'Q', pnp: 'Q', capacitor: 'C', changeover: 'T', generator: 'FG', inductor: 'L', mosfet: 'M', relay: 'K', uno: 'MCU', esp32: 'MCU',
   opamp: 'U', timer555: 'U', not: 'U', and: 'U', or: 'U', nand: 'U', nor: 'U', xor: 'U', regulator: 'VR' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
 export const capacitanceValid = value => Number.isFinite(value) && value >= 1 && value <= 100000;
+export const dcVoltageValid = value => Number.isFinite(value) && value >= .1 && value <= 24;
+export const zenerVoltageValid = value => Number.isFinite(value) && value >= 2.4 && value <= 18;
 export const changeoverPositions = ['charge', 'discharge'];
 export const copy = value => structuredClone(value);
 export const uid = () => crypto.randomUUID();
@@ -39,6 +41,8 @@ export function part(circuit, type, x, y) {
   let number = 1;
   while (circuit.components.some(component => component.id === prefix + number)) number++;
   const component = { id: prefix + number, type, x, y, rotation: 0 };
+  if (type === 'battery') component.volts = 12;
+  if (type === 'zener') component.zenerVolts = 5.1;
   if (type === 'resistor') component.ohms = 1000;
   if (type === 'switch') component.closed = true;
   if (Object.hasOwn(boards, type)) Object.assign(component, { powered: true, sketch: starterSketch });
@@ -85,11 +89,13 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const collection = (value, max) => Array.isArray(value) && value.length <= max && value.every(object);
 
 export function validateCircuit(data) {
-  if (!object(data) || ![1, 2, 3, 4, 5, 6, 7, 8, version].includes(data.version)) throw new Error('schema');
+  if (!object(data) || ![1, 2, 3, 4, 5, 6, 7, 8, 9, version].includes(data.version)) throw new Error('schema');
   if (!validID(data.id) || !validName(data.name) || !collection(data.components, 200) || !collection(data.junctions, 300) || !collection(data.wires, 1000)) throw new Error('format');
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
   if (!data.components.every(c => c.type !== 'resistor' || resistanceValid(c.ohms))) throw new Error('resistance');
+  if (!data.components.every(c => c.type !== 'battery' || (data.version < 10 && c.volts === undefined) || dcVoltageValid(c.volts))) throw new Error('voltage');
+  if (!data.components.every(c => c.type !== 'zener' || (data.version >= 10 && zenerVoltageValid(c.zenerVolts)))) throw new Error('zener');
   if (!data.components.every(c => c.type !== 'switch' || typeof c.closed === 'boolean')) throw new Error('component');
   if (!data.components.every(c => c.type !== 'capacitor' || capacitanceValid(c.microfarads))) throw new Error('capacitance');
   if (!data.components.every(c => c.type !== 'changeover' || changeoverPositions.includes(c.position))) throw new Error('component');
@@ -97,7 +103,7 @@ export function validateCircuit(data) {
   if (!data.components.every(c => c.type !== 'inductor' || inductanceValid(c.henries))) throw new Error('inductance');
   if (!data.components.every(c => c.type !== 'relay' || coilValid(c))) throw new Error('coil');
   if (!data.components.every(c => !Object.hasOwn(boards, c.type)
-    || (data.version === version && typeof c.powered === 'boolean' && typeof c.sketch === 'string' && c.sketch.length <= sketchLimit))) throw new Error('sketch');
+    || (data.version >= 9 && typeof c.powered === 'boolean' && typeof c.sketch === 'string' && c.sketch.length <= sketchLimit))) throw new Error('sketch');
   if (data.components.filter(c => Object.hasOwn(boards, c.type)).length > boardLimit) throw new Error('board-limit');
   if (!data.junctions.every(j => validID(j.id) && position(j.x) && position(j.y))) throw new Error('junction');
   const keys = new Set(endpoints(data));
@@ -114,8 +120,10 @@ export function validateCircuit(data) {
   }
   return {
     version, id: data.id, name: data.name.trim(),
-    components: data.components.map(({ id, type, x, y, rotation, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch }) => ({
+    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch }) => ({
       id, type, x, y, rotation,
+      ...(type === 'battery' ? { volts: volts ?? 12 } : {}),
+      ...(type === 'zener' ? { zenerVolts } : {}),
       ...(type === 'resistor' ? { ohms } : {}),
       ...(type === 'switch' ? { closed } : {}),
       ...(type === 'capacitor' ? { microfarads } : {}),
@@ -140,8 +148,8 @@ export function importCircuit(text) {
 
 export const exportCircuit = circuit => JSON.stringify(validateCircuit(circuit), null, 2);
 
-const storageKey = 'ecschema.circuits.v9';
-const previousStorageKeys = ['ecschema.circuits.v8', 'ecschema.circuits.v7', 'ecschema.circuits.v6', 'ecschema.circuits.v5', 'ecschema.circuits.v4', 'ecschema.circuits.v3', 'ecschema.circuits.v2', 'ecschema.circuits.v1'];
+const storageKey = 'ecschema.circuits.v10';
+const previousStorageKeys = ['ecschema.circuits.v9', 'ecschema.circuits.v8', 'ecschema.circuits.v7', 'ecschema.circuits.v6', 'ecschema.circuits.v5', 'ecschema.circuits.v4', 'ecschema.circuits.v3', 'ecschema.circuits.v2', 'ecschema.circuits.v1'];
 export function readSaved(storage) {
   const saved = [storageKey, ...previousStorageKeys].map(key => storage.getItem(key)).find(value => value != null);
   const data = JSON.parse(saved ?? '[]');

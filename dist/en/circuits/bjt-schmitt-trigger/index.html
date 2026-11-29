@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-transistor Schmitt trigger | ECSchema</title><meta name="description" content="Measure two distinct switching thresholds on a triangle input.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/bjt-schmitt-trigger/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-schmitt-trigger/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-schmitt-trigger/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-schmitt-trigger/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Two-transistor Schmitt trigger"><meta property="og:description" content="Measure two distinct switching thresholds on a triangle input."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-schmitt-trigger/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/bjt-schmitt-trigger/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Two-transistor Schmitt trigger</h1><p>Measure two distinct switching thresholds on a triangle input.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-schmitt-trigger">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/bjt-schmitt-trigger/" data-title="Two-transistor Schmitt trigger">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>The common emitter path and feedback from the Q1 collector make the output switch at two input voltages. C1 at the Q2 base provides a transient path in the model. The measured thresholds apply to this circuit and frequency.</p>
+    
+    <h2>Pulse timing</h2><table><tbody><tr><th scope="row">Rising threshold</th><td>≈ 1.32 V</td></tr><tr><th scope="row">Falling threshold</th><td>≈ 0.88 V</td></tr><tr><th scope="row">Hysteresis width</th><td>≈ 0.44 V</td></tr></tbody></table>
+    <h2>Try it in the lab</h2><p>Run FG1 on its 2 Hz triangle setting. CH1 is the output and CH2 the input. Read the input when CH1 crosses 2.92 V. The rising threshold is about 1.32 V and the falling threshold about 0.88 V. Their difference is the hysteresis width.</p>
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/opamp-comparator/">Op-amp comparator</a></li><li><a href="/en/circuits/bjt-latch/">Two-transistor one-bit latch</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

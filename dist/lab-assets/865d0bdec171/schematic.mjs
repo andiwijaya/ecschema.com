@@ -24,6 +24,7 @@ const pinOffsets = {
   changeover: { a: [-48, -28, -1, 0], b: [-48, 28, -1, 0], c: [48, 0] },
   ground: { g: [0, -30] },
   diode: { a: [-48, 0], k: [48, 0] },
+  zener: { a: [-48, 0], k: [48, 0] },
   led: { a: [-48, 0], k: [48, 0] },
   npn: { b: [-48, 0], c: [28, -55, 0, -1], e: [28, 55, 0, 1] },
   pnp: { b: [-48, 0], c: [28, 55, 0, 1], e: [28, -55, 0, -1] },
@@ -224,8 +225,9 @@ function drawSymbol(c) {
   } else if (c.type === 'switch') {
     group.append(path(`M -48 0 H -19 M 19 0 H 48 M -17 -1 L 17 ${c.closed ? '0' : '-16'}`));
     group.append(svg('circle', { cx: -19, r: 3, class: 'contact' }), svg('circle', { cx: 19, r: 3, class: 'contact' }));
-  } else if (c.type === 'led' || c.type === 'diode') {
+  } else if (c.type === 'led' || c.type === 'diode' || c.type === 'zener') {
     group.append(path('M -48 0 H -13 M -13 -13 L 10 0 L -13 13 Z M 10 -13 V 13 M 10 0 H 48'));
+    if (c.type === 'zener') group.append(path('M 10 -13 L 17 -18 M 10 13 L 3 18'));
     if (c.type === 'led') group.append(path('M 4 -17 L 15 -29 M 9 -28 L 15 -29 L 15 -23 M 16 -17 L 27 -29 M 21 -28 L 27 -29 L 27 -23', 'symbol-path led-rays'));
   } else if (c.type === 'npn' || c.type === 'pnp') {
     group.append(path('M -48 0 H -9 M -9 -20 V 20 M -9 -10 L 28 -36 V -55 M -9 10 L 28 36 V 55'));
@@ -316,7 +318,8 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
         : c.type === 'timer555' ? -91 : integratedTypes.includes(c.type) ? -46 : ['changeover', 'generator'].includes(c.type) ? -32 : -22,
         'text-anchor': transistor ? 'start' : 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
-    const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? '12 V' : c.type === 'ground' ? '0 V'
+    const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? formatQuantity(c.volts ?? 12, 'V', lang)
+      : c.type === 'zener' ? formatQuantity(c.zenerVolts, 'V', lang) : c.type === 'ground' ? '0 V'
       : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang)
         : c.type === 'inductor' ? formatQuantity(c.henries, 'H', lang) : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
@@ -334,7 +337,7 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const negative = circuit.probe.n === key;
     const red = circuit.meter?.red === key;
     const black = circuit.meter?.black === key;
-    const polarized = owner?.type === 'diode' || owner?.type === 'led';
+    const polarized = ['diode', 'led', 'zener'].includes(owner?.type);
     const transistor = owner?.type === 'npn' || owner?.type === 'pnp';
     const changeover = owner?.type === 'changeover';
     const magneticPins = magneticStrings[lang].pins[owner?.type];

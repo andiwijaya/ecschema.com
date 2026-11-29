@@ -175,7 +175,7 @@ test('scope and signal settings survive JSON and local storage while v4 capacito
   const [saved, migrated] = readSaved(storage);
   assert.deepEqual(saved, item.circuit);
   assert.equal(new TransientRun().synchronize(saved).parts.get('C1').voltage, 0);
-  assert.equal(migrated.version, 9);
+  assert.equal(migrated.version, 10);
   assert.equal(migrated.scope, null);
   assert.equal(migrated.components.find(component => component.type === 'capacitor').microfarads, 1000);
   assert.throws(() => importCircuit(JSON.stringify({ ...saved, scope: { ...saved.scope, ch2: 'absent' } })), /terminal/);

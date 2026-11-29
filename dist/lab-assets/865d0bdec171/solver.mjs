@@ -1,5 +1,5 @@
 import { endpoint, endpoints, meterPort, resistanceValid, types, validateCircuit } from './model.mjs';
-import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semiconductorTypes } from './semiconductors.mjs';
+import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semiconductorTypes, zenerPowerLimit } from './semiconductors.mjs';
 import { signalVoltage } from './signals.mjs';
 import { channelOn, magneticTypes, mosfet } from './magnetic.mjs';
 import { icBranches, initialTimer, integratedReading, integratedTypes, opampGain, outputCurrentLimit } from './integrated.mjs';
@@ -17,7 +17,6 @@ class NodeSets {
   join(a, b) { this.parents.set(this.find(a), this.find(b)); }
 }
 
-const sourceVoltage = 12;
 const groundKey = '#0';
 const meterEdge = '#meter';
 const currentTolerance = 1e-8;
@@ -93,7 +92,7 @@ function sourceConstraints(sources, nodes) {
 }
 
 function solveIsland(nodes, resistors, sources, reference, junctions = [], injection = null, capacitors = [], dt = 0,
-  { inductors = [], fixed = null, channels = [], controllers = [] } = {}) {
+  { inductors = [], fixed = null, channels = [], controllers = [], junctionSeed } = {}) {
   const index = new Map(nodes.filter(node => node !== reference).map((node, i) => [node, i]));
   const size = index.size + sources.length;
   const matrix = Array.from({ length: size }, () => new Float64Array(size + 1));
@@ -129,13 +128,13 @@ function solveIsland(nodes, resistors, sources, reference, junctions = [], injec
   if (injection !== null) matrix[index.get(injection.node)][size] += injection.amps;
   const links = controllers.length ? [...resistors, ...sources, ...capacitors, ...inductors, ...junctions] : [];
   const nonlinear = junctions.length || channels.length || controllers.length
-    ? solveJunctions(matrix, index, nodes, junctions, channels, controllers, links) : { solution: solveLinearSystem(matrix) };
+    ? solveJunctions(matrix, index, nodes, junctions, channels, controllers, links, junctionSeed) : { solution: solveLinearSystem(matrix) };
   const solution = nonlinear?.solution;
   if (!solution) return null;
   return {
     volts: new Map(nodes.map(node => [node, node === reference ? 0 : solution[index.get(node)]])),
     amps: new Map(sources.map((source, i) => [source.id, solution[index.size + i]])),
-    roots: nonlinear.roots, ic: nonlinear.ic ?? []
+    roots: nonlinear.roots, ic: nonlinear.ic ?? [], active: nonlinear.active
   };
 }
 
@@ -144,17 +143,24 @@ function inductorCompanion({ henries, ohms, current }, dt) {
   return { conductance: dt / denominator, history: henries * current / denominator };
 }
 
-function solveJunctions(matrix, index, nodes, junctions, channels, controllers, links) {
+function solveJunctions(matrix, index, nodes, junctions, channels, controllers, links, junctionSeed) {
   const rhs = matrix.length;
   const seen = new Set();
-  let active = [...junctions, ...channels].map(() => false);
+  let active = [...junctions, ...channels].map(j => junctionSeed?.get(j.key) ?? false);
+  const search = !controllers.length && !channels.length && junctions.some(j => j.branches.length > 1);
+  const candidates = [];
+  const pattern = state => state.map(Number).join('');
   const local = new Set(nodes);
   let modes = controllers.map(({ type, pins }) => type === 'regulator' ? 'low-input'
     : type === 'opamp' && local.has(pins.plus) && local.has(pins.minus) ? 'linear' : 'output-low');
   let dischargeLimits = controllers.map(() => false);
-  for (let step = 0; step < 40 + controllers.length; step++) {
-    const signature = active.map(Number).join('') + '|' + modes.join(',') + '|' + dischargeLimits.map(Number).join('');
-    if (seen.has(signature)) return null;
+  const signatureFor = state => pattern(state) + '|' + modes.join(',') + '|' + pattern(dischargeLimits);
+  for (let step = 0; step < (search ? 96 : 40 + controllers.length); step++) {
+    if (seen.has(signatureFor(active))) {
+      do { active = candidates.pop(); } while (active && seen.has(signatureFor(active)));
+      if (!active) return null;
+    }
+    const signature = signatureFor(active);
     seen.add(signature);
     const system = matrix.map(row => row.slice());
     const add = (row, col, value) => { if (row !== undefined && col !== undefined) system[row][col] += value; };
@@ -203,7 +209,17 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
     const nextLimits = ic.map(reading => Boolean(reading.dischargeLimited));
     if (next.every((on, i) => on === active[i]) && states.every((mode, i) => mode === modes[i])
       && nextLimits.every((limited, i) => limited === dischargeLimits[i])) {
-      return { solution, ic, roots: linked };
+      return { solution, ic, roots: linked, active };
+    }
+    // Coupled junctions can oscillate between active sets when every invalid
+    // branch is flipped at once. Save individual pivots as bounded fallbacks.
+    if (search) {
+      const changed = next.flatMap((on, i) => on === active[i] ? [] : [i]);
+      if (changed.length > 1) for (const i of changed) {
+        const pivot = active.slice();
+        pivot[i] = next[i];
+        if (!seen.has(signatureFor(pivot))) candidates.push(pivot);
+      }
     }
     active = next;
     modes = states;
@@ -289,7 +305,7 @@ export function createCircuitSolver(input) {
   return timing => solveCircuit(circuit, null, timing);
 }
 
-function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(), boardStates,
+function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(), boardStates, junctionSeed,
   dt = 0, time = 0, beforeEdge = false } = {}) {
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
@@ -346,7 +362,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     const a = pinNodes.get(pa), b = pinNodes.get(pb);
     islands.join(a, b);
     const ohms = defect?.kind === 'resistor-drift' && c.id === broken.id ? defect.ohms : c.ohms;
-    return { ...c, ohms, a, b, pa, pb, voltage: c.type === 'generator' ? signalVoltage(c.signal, time, beforeEdge) : sourceVoltage };
+    return { ...c, ohms, a, b, pa, pb, voltage: c.type === 'generator' ? signalVoltage(c.signal, time, beforeEdge) : c.volts };
   });
   const nodesFor = edge => ({ ...edge, a: pinNodes.get(edge.pa), b: pinNodes.get(edge.pb) });
   const gpio = micros.flatMap(item => boardBiases(item, boardStates?.get(item.id), time, beforeEdge)
@@ -419,6 +435,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
   const faults = new Map();
   const readings = new Map();
   const icReadings = new Map();
+  const junctionStates = new Map();
   const conducting = dt === 0 && inductors.some(item => Math.abs(item.current) > currentTolerance)
     ? new NodeSets([...new Set(pinNodes.values())]) : null;
   let floating = 0;
@@ -432,7 +449,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     const fault = constraints.warnings.find(w => ['short', 'conflict', 'capacitor-conflict'].includes(w.code));
     if (fault) { faults.set(group, fault.code); continue; }
     const computed = solveIsland(nodes, resistors, constraints.independent, entries.has(ref) ? ref : nodes[0], junctions, null, localCaps, dt,
-      { inductors: dt > 0 ? localInductors : [], fixed: dt === 0 ? fixed : null, channels, controllers: localControllers });
+      { inductors: dt > 0 ? localInductors : [], fixed: dt === 0 ? fixed : null, channels, controllers: localControllers, junctionSeed });
     if (!computed) {
       const code = localControllers.length ? 'ic-unstable' : junctions.length ? 'nonconvergent' : 'singular';
       if (localControllers.length) warnings.push(...localControllers.map(({ id }) => ({ code, id })));
@@ -461,6 +478,16 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     if (invalid.length) {
       warnings.push(...invalid.map(({ component }) => ({ code: 'overcurrent', id: component.id })));
       faults.set(group, 'overcurrent');
+      continue;
+    }
+    const overheated = measurements.filter(({ component }) => component.type === 'zener').filter(({ incoming, component }) => {
+      const pin = endpoint(component.id, 'a');
+      const volts = computed.volts.get(pinNodes.get(pin)) - computed.volts.get(pinNodes.get(endpoint(component.id, 'k')));
+      return Math.abs(volts * incoming.find(([key]) => key === pin)[1]) > zenerPowerLimit;
+    });
+    if (overheated.length) {
+      warnings.push(...overheated.map(({ component }) => ({ code: 'zener-power', id: component.id })));
+      faults.set(group, 'zener-power');
       continue;
     }
     const controls = localControllers.map((device, i) => {
@@ -493,6 +520,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
       }
     }
     for (const measurement of measurements) readings.set(measurement.component.id, measurement);
+    for (const [i, junction] of junctions.entries()) junctionStates.set(junction.key, computed.active[i]);
     for (const [node, volts] of computed.volts) {
       relative.set(node, volts);
       if (computed.roots) knownRoots.set(node, computed.roots.find(node));
@@ -598,7 +626,7 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     const [forward, reverse] = state.junctionAmps.map(amps => amps > 1e-10);
     const region = bjt ? forward ? reverse ? 'saturation' : 'active' : reverse ? 'reverse-active' : 'cutoff'
       : fet ? state.gateVoltage === null ? 'gate-floating' : state.channel ? 'channel-on' : forward ? 'body-diode' : 'cutoff'
-        : forward ? 'forward' : 'blocked';
+        : forward ? 'forward' : type === 'zener' && reverse ? 'breakdown' : 'blocked';
     parts.set(id, { voltage, current, power: voltage * current + baseVoltage * baseCurrent, region,
       ...(bjt ? { baseVoltage, baseCurrent, emitterCurrent: currentAt.get(prefix('e')) } : {}),
       ...(fet ? { gateVoltage: state.gateVoltage, gateCurrent: 0 } : {}) });
@@ -672,5 +700,5 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     return current === undefined ? meterReading('indeterminate') : meterReading('ok', current);
   }
 
-  return { parts, nodeVolts, wireCurrents, probe, meter: readMeter(), warnings, voltageBetween: difference };
+  return { parts, nodeVolts, wireCurrents, probe, meter: readMeter(), warnings, voltageBetween: difference, junctionStates };
 }

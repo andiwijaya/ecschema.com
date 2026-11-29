@@ -132,6 +132,9 @@
 .serial-output { min-height:2.8em; max-height:7.3em; font-size:.82rem; white-space:pre-wrap; overflow-wrap:anywhere; }
 #sketch-error { margin:7px 0 0; color:#ffd0ad; font-size:.87rem; } #sketch-error:empty { display:none; }
 .sketch-help { font-size:.83rem; color:#d7eee7; }.sketch-help p { margin:0 0 8px; }.sketch-help a { color:#a4efde; }
+.scope-thresholds { padding:6px 10px; margin:8px 0; border:1px solid #426565; border-radius:7px; }
+.scope-thresholds h4 { margin:0 0 4px; font-size:.88rem; }
+.scope-thresholds dd,#bjt-logic-values { font-family:var(--lab-mono); }
 .ic-mark { fill:#e1f4eb; font:600 15px var(--lab-mono); pointer-events:none; }
 .pin-letter.ic-pin { font-size:11px; }
 .tool:is([data-tool=opamp],[data-tool=timer555],[data-tool=regulator]) > span { overflow-wrap:anywhere; }

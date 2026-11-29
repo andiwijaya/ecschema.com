@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osilator dua transistor | ECSchema</title><meta name="description" content="Buat dua LED berkedip bergantian dengan transistor NPN dan kapasitor silang.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/bjt-astable/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-astable/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-astable/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-astable/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Osilator dua transistor"><meta property="og:description" content="Buat dua LED berkedip bergantian dengan transistor NPN dan kapasitor silang."><meta property="og:url" content="https://ecschema.com/id/circuits/bjt-astable/"><meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/en/circuits/bjt-astable/" id="language-link" hreflang="en" lang="en">English</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Osilator dua transistor</h1><p>Buat dua LED berkedip bergantian dengan transistor NPN dan kapasitor silang.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-astable">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/bjt-astable/" data-title="Osilator dua transistor">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>Q1 dan Q2 memakai catu DC 5 V. C1 menghubungkan kolektor Q1 ke basis Q2. C2 menghubungkan kolektor Q2 ke basis Q1. Saat satu kolektor turun, kapasitor mendorong basis sisi lawan ke bawah. Resistor 33 kΩ kemudian mengisi kapasitor sampai sisi lawan aktif. LED menyala saat kolektor pada sisinya rendah.</p>
+    
+    <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">C1/C2 10 µF</th><td>≈ 495 ms · 2,02 Hz</td></tr><tr><th scope="row">C1 20 µF / C2 10 µF</th><td>≈ 740 ms · CH1 31%, CH2 66% HIGH</td></tr><tr><th scope="row">C1/C2 20 µF</th><td>≈ 990 ms · lebar pulsa kembali seimbang</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Mulai dengan pemicu tertutup. Pilih Langkah sekali, lalu Lepas pemicu dan Jalankan. Ukur kedua kolektor terhadap GND. Ubah C1 dari 10 µF ke 20 µF, ulangi pemicu, dan bandingkan lebar HIGH. Ubah C2 ke 20 µF untuk memulihkan simetri. Ketuk kolektor atau basis untuk menelusuri siklus.</p>
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/bjt-common-emitter/">Penguat transistor common-emitter</a></li><li><a href="/id/circuits/npn-switch/">Sakelar NPN di sisi ground</a></li><li><a href="/id/circuits/bjt-discrete-logic/">Gerbang NOT, NAND, dan NOR dari transistor</a></li><li><a href="/id/circuits/bjt-emitter-follower/">Buffer transistor emitter follower</a></li><li><a href="/id/circuits/bjt-constant-current/">LED arus konstan dengan transistor</a></li><li><a href="/id/circuits/bjt-zener-regulator/">Regulator transistor dan dioda Zener</a></li><li><a href="/id/circuits/bjt-level-shifter/">Pengubah level logika 5 V ke 3,3 V</a></li><li><a href="/id/circuits/bjt-latch/">Latch satu bit dari dua transistor</a></li><li><a href="/id/circuits/bjt-schmitt-trigger/">Schmitt trigger dua transistor</a></li><li><a href="/id/circuits/555-enabled-blink/">LED berkedip dengan IC 555 dan sakelar izin</a></li><li><a href="/id/circuits/arduino-enabled-blink/">LED berkedip dengan Arduino dan tombol izin</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

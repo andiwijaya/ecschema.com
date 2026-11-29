@@ -210,7 +210,7 @@ test('IC wiring is versioned, rotation preserves the pin IDs and V7 saves migrat
   pick(circuit, 'U1').rotation = 90;
   assert.notEqual(layout(circuit).get('U1:reset').x, original.x);
   const data = exportCircuit(circuit);
-  assert.equal(JSON.parse(data).version, 9);
+  assert.equal(JSON.parse(data).version, 10);
   assert.deepEqual(importCircuit(data), circuit);
   const legacy = { ...templateCircuit('relay-driver'), version: 6 };
   const memory = new Map([['ecschema.circuits.v6', JSON.stringify([legacy])]]);
@@ -219,7 +219,7 @@ test('IC wiring is versioned, rotation preserves the pin IDs and V7 saves migrat
   const [saved, migrated] = readSaved(storage);
   assert.deepEqual(saved.scope, circuit.scope);
   assert.deepEqual(migrated.components, legacy.components);
-  assert.equal(migrated.version, 9);
+  assert.equal(migrated.version, 10);
   erase(circuit, 'component', 'U1');
   assert.equal(circuit.scope.ch1, null);
   assert.ok(circuit.wires.every(w => [w.a, w.b].every(pin => !pin.startsWith('U1:'))));

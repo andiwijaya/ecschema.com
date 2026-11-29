@@ -26,6 +26,20 @@ function crossing(a, b, channel, level, rising) {
   return crosses ? a.time + (b.time - a.time) * (level - low) / (high - low) : null;
 }
 
+export function scopeInputCrossings(points, level) {
+  const values = { rising: null, falling: null };
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    if (![a.ch2, b.ch2].every(Number.isFinite)) continue;
+    for (const edge of triggerEdges) {
+      if (crossing(a, b, 'ch1', level, edge === 'rising') === null) continue;
+      const fraction = (level - a.ch1) / (b.ch1 - a.ch1);
+      values[edge] = a.ch2 + fraction * (b.ch2 - a.ch2);
+    }
+  }
+  return { ...values, width: values.rising === null || values.falling === null ? null : Math.abs(values.rising - values.falling) };
+}
+
 export function scopeWindow(samples, settings) {
   const recent = samples.at(-1)?.time ?? 0;
   const duration = settings.timeDiv * scopeColumns;

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 V to 3.3 V transistor level shifter | ECSchema</title><meta name="description" content="Use an open-collector NPN to create an inverted 3.3 V signal.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/bjt-level-shifter/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-level-shifter/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-level-shifter/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-level-shifter/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="5 V to 3.3 V transistor level shifter"><meta property="og:description" content="Use an open-collector NPN to create an inverted 3.3 V signal."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-level-shifter/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/bjt-level-shifter/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>5 V to 3.3 V transistor level shifter</h1><p>Use an open-collector NPN to create an inverted 3.3 V signal.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-level-shifter">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/bjt-level-shifter/" data-title="5 V to 3.3 V transistor level shifter">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>FG1 applies 5 V HIGH and 0 V LOW through the base resistor. When Q1 conducts, it pulls the collector near ground. When Q1 turns off, a pull-up resistor raises the collector to 3.3 V.</p>
+    
+    
+    <h2>Try it in the lab</h2><p>Measure the output on CH1 and the input on CH2. The output changes between about 0.20 V and 3.3 V. Disconnect the pull-up from the 3.3 V supply and observe why the HIGH level no longer forms.</p>
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/arduino-adc-pwm/">Arduino Uno ADC and PWM</a></li><li><a href="/en/circuits/esp32-gpio-adc-pwm/">ESP32 GPIO, ADC and PWM</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

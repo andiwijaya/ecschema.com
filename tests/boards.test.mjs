@@ -186,12 +186,12 @@ test('version 9 persists board power and applied code and opens version 8 circui
   board(circuit).sketch = board(circuit).sketch.replace('INTERVAL = 250', 'INTERVAL = 500');
   const restored = importCircuit(exportCircuit(circuit));
   assert.deepEqual(circuit, restored);
-  assert.equal(restored.version, 9);
+  assert.equal(restored.version, 10);
   const data = new Map();
   const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
   const legacy = { ...templateCircuit('power-supply-12v'), version: 8 };
   data.set('ecschema.circuits.v8', JSON.stringify([legacy]));
-  assert.equal(readSaved(storage)[0].version, 9);
+  assert.equal(readSaved(storage)[0].version, 10);
   saveCircuit(storage, circuit);
   assert.deepEqual(readSaved(storage)[0], restored);
   const run = new TransientRun();

@@ -3,6 +3,8 @@ import { emptyScope } from './scope.mjs';
 import { buildICExample, icTemplates } from './ic-templates.mjs';
 import { buildPowerExample, powerTemplates } from './power-templates.mjs';
 import { boardTemplates, buildBoardExample } from './board-templates.mjs';
+import { transistorTemplates } from './transistor-templates.mjs';
+import { buildTransistorExample } from './transistor-circuits.mjs';
 
 export const templates = [
   {
@@ -55,9 +57,10 @@ export const templates = [
   },
   {
     slug: 'npn-switch', type: 'npn',
-    en: ['NPN low-side switch', 'Use base current to switch a load connected to the positive rail.', 'An NPN transistor conducts when the base is driven above the emitter through R2. With S1 closed it saturates and the 1 kΩ load draws about 11.8 mA. Opening S1 removes base drive.', 'Measure from collector to emitter. Open S1 and compare that voltage and the current through R1.'],
-    id: ['Sakelar NPN di sisi ground', 'Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif.', 'Transistor NPN menghantar ketika tegangan basis dinaikkan terhadap emitor lewat R2. Saat S1 tertutup transistor jenuh dan beban 1 kΩ menarik sekitar 11,8 mA. Membuka S1 melepas penggerak basis.', 'Ukur dari kolektor ke emitor. Buka S1 dan bandingkan tegangan itu serta arus pada R1.'],
-    readings: [['Q1', '≈ 0.2 V', '≈ 11.8 mA', '≈ 3 mW']]
+    en: ['NPN low-side switch', 'Use base current to switch a load connected to the positive rail.', 'An NPN transistor conducts when the base is driven above the emitter through R2. With S1 closed it saturates and the 1 kΩ load draws about 11.8 mA. Opening S1 removes base drive.', 'Select Q1 and compare base current and collector–emitter voltage with S1 open and closed. Select R1 to compare load current. Try the linked MOSFET example to switch an LED and measure its current.'],
+    id: ['Sakelar NPN di sisi ground', 'Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif.', 'Transistor NPN menghantar ketika tegangan basis dinaikkan terhadap emitor lewat R2. Saat S1 tertutup transistor jenuh dan beban 1 kΩ menarik sekitar 11,8 mA. Membuka S1 melepas penggerak basis.', 'Pilih Q1 dan bandingkan arus basis serta tegangan kolektor–emitor saat S1 terbuka dan tertutup. Pilih R1 untuk membandingkan arus beban. Gunakan contoh MOSFET tertaut untuk mengalihkan LED dan mengukur arusnya.'],
+    readings: [['Q1', '≈ 0.2 V', '≈ 11.8 mA', '≈ 3 mW']],
+    related: ['mosfet-led-switch', 'bjt-discrete-logic']
   },
   {
     slug: 'pnp-switch', type: 'pnp',
@@ -119,7 +122,8 @@ export const templates = [
   },
   ...icTemplates,
   ...powerTemplates,
-  ...boardTemplates
+  ...boardTemplates,
+  ...transistorTemplates
 ];
 
 export function templateCircuit(slug, language = 'en') {
@@ -134,6 +138,10 @@ export function templateCircuit(slug, language = 'en') {
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (transistorTemplates.includes(lesson)) {
+    buildTransistorExample(circuit, slug, { add, join, line });
+    return circuit;
+  }
   if (boardTemplates.includes(lesson)) {
     buildBoardExample(circuit, lesson, { add, join, line });
     return circuit;

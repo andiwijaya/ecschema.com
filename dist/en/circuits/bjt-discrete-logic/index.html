@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discrete transistor NOT, NAND, and NOR gates | ECSchema</title><meta name="description" content="Test three logic gates built from NPN transistors and resistors.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/bjt-discrete-logic/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/bjt-discrete-logic/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Discrete transistor NOT, NAND, and NOR gates"><meta property="og:description" content="Test three logic gates built from NPN transistors and resistors."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-discrete-logic/"><meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/865d0bdec171/base.css"><link rel="stylesheet" href="/lab-assets/865d0bdec171/lab.css">
+<script defer src="/lab-assets/865d0bdec171/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/id/circuits/bjt-discrete-logic/" id="language-link" hreflang="id" lang="id">Indonesia</a></div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Discrete transistor NOT, NAND, and NOR gates</h1><p>Test three logic gates built from NPN transistors and resistors.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-discrete-logic">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/bjt-discrete-logic/" data-title="Discrete transistor NOT, NAND, and NOR gates">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>NOT uses one transistor, NAND uses two transistors in series, and NOR uses two in parallel. A pull-up resistor raises each output while its path to ground is open.</p>
+    
+    <h2>Pulse timing</h2><table><tbody><tr><th scope="row">A B · 00</th><td>NOT 1 · NAND 1 · NOR 1</td></tr><tr><th scope="row">01</th><td>1 · 1 · 0</td></tr><tr><th scope="row">10</th><td>0 · 1 · 0</td></tr><tr><th scope="row">11</th><td>0 · 0 · 0</td></tr></tbody></table>
+    <h2>Try it in the lab</h2><p>Try 00, 01, 10, and 11 with the A and B buttons. The basic probe reads NOT(A), CH1 reads NAND, and CH2 reads NOR. HIGH is near 5 V. LOW is about 0.20 V, or about 0.40 V for NAND with both transistors on.</p>
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/logic-truth-table/">Logic gate truth table</a></li><li><a href="/en/circuits/npn-switch/">NPN low-side switch</a></li><li><a href="/en/circuits/bjt-level-shifter/">5 V to 3.3 V transistor level shifter</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<script type="module" src="/lab-assets/865d0bdec171/share.mjs"></script>
+</body>
+</html>

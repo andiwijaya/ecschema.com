@@ -1,4 +1,4 @@
-import { scopeChannels, scopeColumns, scopeLeads, scopeMeasurements, scopeWindow } from './scope.mjs';
+import { scopeChannels, scopeColumns, scopeInputCrossings, scopeLeads, scopeMeasurements, scopeWindow } from './scope.mjs';
 import { svg } from './schematic.mjs';
 import { scopeStrings, strings } from './strings.mjs';
 
@@ -93,12 +93,15 @@ export function scopeView(panel, strip, language, onSettings) {
 
   function render() {
     if (!state || panel.hidden) return;
-    const { settings, samples, result, pulse } = state;
+    const { settings, samples, result, pulse, thresholds } = state;
     if (buffer !== samples) { held = null; buffer = samples; }
     let capture = scopeWindow(samples, settings);
     let mode = 'waiting';
     if (!settings.reference || !settings[settings.trigger]) mode = 'probeMissing';
-    else if (result?.voltageBetween(settings[settings.trigger], settings.reference) == null) mode = 'undefined';
+    else if (result?.voltageBetween(settings[settings.trigger], settings.reference) == null) {
+      mode = samples.length && result?.warnings.some(({ code }) => ['nonconvergent', 'overcurrent', 'zener-power', 'capacitor-conflict'].includes(code))
+        ? 'fault' : 'undefined';
+    }
     else if (capture.trigger !== null) { held = capture; mode = 'locked'; }
     else if (held && Math.abs(held.end - held.start - settings.timeDiv * scopeColumns) < 1e-8) { capture = held; mode = 'held'; }
     status.dataset.status = mode;
@@ -124,6 +127,12 @@ export function scopeView(panel, strip, language, onSettings) {
             : '';
       setText($(`#scope-note-${key}`), note);
     }
+    if (thresholds) {
+      const reading = scopeInputCrossings(capture.points, settings.level);
+      setText($('#scope-input-rising'), formatted(reading.rising, volts));
+      setText($('#scope-input-falling'), formatted(reading.falling, volts));
+      setText($('#scope-hysteresis'), formatted(reading.width, volts));
+    }
     const duration = capture.end - capture.start;
     for (const key of ['A', 'B']) {
       const cursor = $(`#scope-cursor${key}`);
@@ -143,7 +152,7 @@ export function scopeView(panel, strip, language, onSettings) {
     });
   }
   new ResizeObserver(render).observe(board);
-  return (settings, samples, result, visible, pulse = false) => {
+  return (settings, samples, result, visible, pulse = false, thresholds = false) => {
     panel.hidden = probes.hidden = !visible;
     toggle.setAttribute('aria-expanded', String(visible));
     if (!visible || !settings) { state = null; return; }
@@ -156,7 +165,8 @@ export function scopeView(panel, strip, language, onSettings) {
       if (field.value !== value && (field.tagName === 'SELECT' || field !== document.activeElement)) field.value = value;
     }
     for (const metric of panel.querySelectorAll('[data-pulse-metric]')) metric.hidden = !pulse;
-    state = { settings, samples, result, pulse };
+    $('#scope-thresholds').hidden = !thresholds;
+    state = { settings, samples, result, pulse, thresholds };
     render();
   };
 }

@@ -151,7 +151,7 @@ test('JSON preserves capacitance, switch position and probes and opens with zero
   to(run, circuit, 1000);
   changeover(circuit, 'discharge');
   const loaded = importCircuit(exportCircuit(circuit));
-  assert.equal(loaded.version, 9);
+  assert.equal(loaded.version, 10);
   assert.deepEqual(loaded, circuit);
   assert.equal(cap(new TransientRun().synchronize(loaded)).voltage, 0);
   for (const microfarads of [0, -1000, Infinity, 100001]) {

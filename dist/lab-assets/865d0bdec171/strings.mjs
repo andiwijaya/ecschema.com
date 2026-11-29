@@ -3,14 +3,14 @@ export const strings = {
     app: 'Electronic Virtual Lab', circuits: 'Circuit examples', heading: 'Build, simulate, and measure circuits', article: 'Read the article', share: 'Share',
     new: 'Build from scratch', open: 'Open', save: 'Save', undo: 'Undo', redo: 'Redo', start: 'Start', stop: 'Stop', reset: 'Reset readings',
     parts: 'Components', battery: 'Battery', resistor: 'Resistor', switch: 'Switch', ground: 'Ground', wire: 'Wire', voltprobe: 'Probe', basicProbe: 'Basic voltage probe',
-    diode: 'Diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
+    diode: 'Diode', zener: 'Zener diode', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anode)', cathode: 'K (cathode)', base: 'B (base)', collector: 'C (collector)', emitter: 'E (emitter)',
     capacitor: 'Capacitor', changeover: 'Two-way switch', chargeTerminal: 'A (charge)', dischargeTerminal: 'B (discharge)', commonTerminal: 'C (common)',
     generator: 'Signal generator', inductor: 'Inductor', mosfet: 'N-channel MOSFET', relay: 'Relay',
     opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: '12 V regulator',
     uno: 'Arduino Uno R3', esp32: 'ESP32 DevKitC', 'gpio-voltage': '{id} is outside the board voltage range.',
     'gpio-current': 'Current at {id} exceeds the model range. Check the load and other outputs on this net.',
     operatingRegion: 'Operating state', baseVoltage: 'Base–emitter voltage', baseCurrent: 'Base current', emitterCurrent: 'Emitter current', collectorVoltage: 'Collector–emitter voltage', collectorCurrent: 'Collector current',
-    regions: { forward: 'Conducting', blocked: 'Blocked', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
+    regions: { forward: 'Conducting', blocked: 'Blocked', breakdown: 'Reverse breakdown', cutoff: 'Cut-off', active: 'Forward active', saturation: 'Saturated', 'reverse-active': 'Reverse active' }, ledLit: 'Lit', ledDark: 'Dark',
     place: 'Tap the grid to place a component.', connect: 'Tap two terminals to connect them.', pending: 'Tap the second terminal or an existing wire.',
     chooseProbe: 'Tap a terminal or junction for the selected probe.', placed: 'Component placed.', linked: 'Wire connected.', removed: 'Selection removed.',
     duplicateWire: 'These points already have a direct wire, or the circuit has reached its wire limit.', limit: 'The circuit has reached its component or junction limit.',
@@ -37,7 +37,8 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Circuit saved on this device.',
     saveTitle: 'Save circuit locally', circuitName: 'Circuit name', openTitle: 'Open a circuit', noSaved: 'No circuits saved on this browser.',
     rename: 'Rename', close: 'Close', export: 'Export JSON', import: 'Import JSON', jsonText: 'Paste circuit JSON', chooseFile: 'Choose a local JSON file',
-    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–9).', storageError: 'Browser storage is unavailable or full.',
+    loadJson: 'Load JSON', download: 'Download JSON', jsonValue: 'Circuit JSON', invalidJson: 'This is not a valid ECSchema circuit (JSON versions 1–10).', storageError: 'Browser storage is unavailable or full.',
+    'zener-power': '{id} exceeds the 0.5 W Zener model range. Check the series resistor and supply.',
     loaded: 'Circuit opened.', renamed: 'Saved circuit renamed.', deleted: 'Saved circuit deleted.', unset: 'Unset', untitled: 'Untitled circuit',
     signHelp: 'Meter voltage is red minus COM. Negative battery power means it supplies power.',
     currentHelp: 'A wire with more than one ideal current path can have an indeterminate current.',
@@ -48,14 +49,14 @@ export const strings = {
     app: 'Lab Virtual Elektronika', circuits: 'Contoh rangkaian', heading: 'Rakit, simulasikan, dan ukur rangkaian', article: 'Baca artikel', share: 'Bagikan',
     new: 'Rakit dari nol', open: 'Buka', save: 'Simpan', undo: 'Urungkan', redo: 'Ulangi', start: 'Jalankan', stop: 'Hentikan', reset: 'Reset pembacaan',
     parts: 'Komponen', battery: 'Baterai', resistor: 'Resistor', switch: 'Sakelar', ground: 'Ground', wire: 'Kabel', voltprobe: 'Probe', basicProbe: 'Probe tegangan dasar',
-    diode: 'Dioda', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
+    diode: 'Dioda', zener: 'Dioda Zener', led: 'LED', npn: 'NPN', pnp: 'PNP', anode: 'A (anoda)', cathode: 'K (katoda)', base: 'B (basis)', collector: 'C (kolektor)', emitter: 'E (emitor)',
     capacitor: 'Kapasitor', changeover: 'Sakelar dua posisi', chargeTerminal: 'A (isi)', dischargeTerminal: 'B (kosongkan)', commonTerminal: 'C (umum)',
     generator: 'Generator sinyal', inductor: 'Induktor', mosfet: 'MOSFET kanal-N', relay: 'Relai',
     opamp: 'Op-amp', timer555: 'IC 555', not: 'NOT', and: 'AND', or: 'OR', nand: 'NAND', nor: 'NOR', xor: 'XOR', regulator: 'Regulator 12 V',
     uno: 'Arduino Uno R3', esp32: 'ESP32 DevKitC', 'gpio-voltage': 'Tegangan pada {id} di luar rentang board.',
     'gpio-current': 'Arus pada {id} melebihi rentang model. Periksa beban dan keluaran lain pada jalur ini.',
     operatingRegion: 'Kondisi kerja', baseVoltage: 'Tegangan basis–emitor', baseCurrent: 'Arus basis', emitterCurrent: 'Arus emitor', collectorVoltage: 'Tegangan kolektor–emitor', collectorCurrent: 'Arus kolektor',
-    regions: { forward: 'Menghantar', blocked: 'Memblokir', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
+    regions: { forward: 'Menghantar', blocked: 'Memblokir', breakdown: 'Breakdown balik', cutoff: 'Cut-off', active: 'Aktif maju', saturation: 'Saturasi', 'reverse-active': 'Aktif balik' }, ledLit: 'Menyala', ledDark: 'Padam',
     place: 'Ketuk kisi untuk menempatkan komponen.', connect: 'Ketuk dua terminal untuk menyambungkannya.', pending: 'Ketuk terminal kedua atau salah satu kabel.',
     chooseProbe: 'Ketuk terminal atau titik sambung untuk probe aktif.', placed: 'Komponen ditambahkan.', linked: 'Kabel tersambung.', removed: 'Pilihan dihapus.',
     duplicateWire: 'Kedua titik sudah terhubung langsung, atau jumlah kabel sudah mencapai batas.', limit: 'Jumlah komponen atau titik sambung sudah mencapai batas.',
@@ -82,13 +83,29 @@ export const strings = {
     pinp: '+', pinn: '−', pina: 'A', pinb: 'B', ping: '0 V', saved: 'Rangkaian tersimpan di perangkat ini.',
     saveTitle: 'Simpan rangkaian lokal', circuitName: 'Nama rangkaian', openTitle: 'Buka rangkaian', noSaved: 'Belum ada rangkaian tersimpan di browser ini.',
     rename: 'Ganti nama', close: 'Tutup', export: 'Ekspor JSON', import: 'Impor JSON', jsonText: 'Tempel JSON rangkaian', chooseFile: 'Pilih file JSON lokal',
-    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–9).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    loadJson: 'Muat JSON', download: 'Unduh JSON', jsonValue: 'JSON rangkaian', invalidJson: 'Data ini bukan rangkaian ECSchema yang valid (JSON versi 1–10).', storageError: 'Penyimpanan browser tidak tersedia atau penuh.',
+    'zener-power': 'Daya pada {id} melebihi batas model Zener 0,5 W. Periksa resistor seri dan suplai.',
     loaded: 'Rangkaian dibuka.', renamed: 'Nama rangkaian tersimpan diubah.', deleted: 'Rangkaian tersimpan dihapus.', unset: 'Belum dipilih', untitled: 'Rangkaian tanpa nama',
     signHelp: 'Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.',
     currentHelp: 'Arus kabel dapat tak tentu jika tersedia lebih dari satu jalur arus ideal.',
     zoomNote: 'Ketuk dua terminal untuk menyambungkan. Ketuk kabel untuk memilih.', noValues: 'Pembacaan muncul saat simulasi berjalan.',
     choiceSave: 'Simpan perubahan', titleExamples: 'Berlatih dengan contoh rangkaian', pick: 'Muat contoh', lab: 'Lab Virtual', home: 'Beranda'
   }
+};
+
+export const transistorStrings = {
+  id: { controls: 'Kontrol rangkaian transistor', trigger: 'Pemicu awal', hold: 'Tahan pemicu', releaseTrigger: 'Lepas pemicu',
+    latch: 'Latch satu bit', set: 'Set', reset: 'Reset latch', release: 'Lepas', logic: 'Masukan logika',
+    loadPath: 'Jalur beban', direct: 'Langsung', buffer: 'Lewat buffer', source: 'Tegangan catu DC', zener: 'Tegangan nominal Zener',
+    invalidDC: 'Masukkan tegangan antara 0,1 V dan 24 V.', invalidZener: 'Masukkan tegangan antara 2,4 V dan 18 V.',
+    zenerModel: 'Nilai nominal ditetapkan pada arus balik 5 mA. Resistansi dinamis model 10 Ω dan batas daya 0,5 W.',
+    thresholds: 'Masukan CH2 saat keluaran CH1 melintasi level', rising: 'Tepi naik', falling: 'Tepi turun', hysteresis: 'Lebar histeresis' },
+  en: { controls: 'Transistor circuit controls', trigger: 'Startup trigger', hold: 'Hold trigger', releaseTrigger: 'Release trigger',
+    latch: 'One-bit latch', set: 'Set', reset: 'Reset latch', release: 'Release', logic: 'Logic inputs',
+    loadPath: 'Load path', direct: 'Direct', buffer: 'Through buffer', source: 'DC supply voltage', zener: 'Nominal Zener voltage',
+    invalidDC: 'Enter a voltage from 0.1 V to 24 V.', invalidZener: 'Enter a voltage from 2.4 V to 18 V.',
+    zenerModel: 'The nominal voltage is defined at 5 mA reverse current. The model uses 10 Ω dynamic resistance and a 0.5 W power limit.',
+    thresholds: 'CH2 input when the CH1 output crosses the level', rising: 'Rising edge', falling: 'Falling edge', hysteresis: 'Hysteresis width' }
 };
 
 export const sketchStrings = {
@@ -239,6 +256,7 @@ export const scopeStrings = {
     period: 'Periode', cursors: 'Kursor waktu', timing: 'Pengaturan osiloskop', reset: 'Ulang dari waktu 0',
     attach: 'Pasang', detach: 'Lepas', picking: 'Ketuk terminal atau titik sambung untuk probe osiloskop.',
     locked: 'Trigger terkunci', waiting: 'Menunggu trigger · tampilan berjalan', held: 'Menunggu trigger · rekaman terakhir',
+    fault: 'Solver terhenti · rekaman valid terakhir',
     probeMissing: 'Pasang probe kanal dan referensi.', undefined: 'Tegangan terhadap referensi tak tentu.', insufficient: 'Data siklus belum cukup.',
     timeOrigin: 'Waktu terhadap trigger', timeLabels: 'Waktu simulasi', clipping: 'Kurva melewati skala. Besarkan Volt/div.'
   },
@@ -251,6 +269,7 @@ export const scopeStrings = {
     period: 'Period', cursors: 'Time cursors', timing: 'Oscilloscope settings', reset: 'Reset to time 0',
     attach: 'Place', detach: 'Disconnect', picking: 'Tap a terminal or junction for the scope probe.',
     locked: 'Trigger locked', waiting: 'Waiting for trigger · live trace', held: 'Waiting for trigger · last capture',
+    fault: 'Solver paused · last valid trace',
     probeMissing: 'Connect a channel and reference probe.', undefined: 'Voltage relative to reference is undefined.', insufficient: 'Not enough cycle data.',
     timeOrigin: 'Time relative to trigger', timeLabels: 'Simulation time', clipping: 'Trace exceeds scale. Increase Volt/div.'
   }

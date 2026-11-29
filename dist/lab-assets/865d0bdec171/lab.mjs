@@ -1,8 +1,8 @@
-import { capacitanceValid, changeoverPositions, copy, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire } from './model.mjs';
+import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire, zenerVoltageValid } from './model.mjs';
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { templateCircuit, templates } from './templates.mjs';
-import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings } from './strings.mjs';
+import { icStrings, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
 import { sampleMilliseconds, stepMilliseconds, TransientRun } from './transient.mjs';
@@ -15,6 +15,7 @@ import { ContinuityBuzzer } from './meter-audio.mjs';
 import { initializeMissions } from './mission-ui.mjs';
 import { missionStrings } from './mission-strings.mjs';
 import { boardLimit, boardPinLabel, boards, compileBoard, hasBoards } from './boards.mjs';
+import { bjtTypes } from './semiconductors.mjs';
 import './share.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -31,6 +32,7 @@ const mg = magneticStrings[language];
 const ic = icStrings[language];
 const power = powerStrings[language];
 const sk = sketchStrings[language];
+const bjt = transistorStrings[language];
 const circuitParam = new URLSearchParams(location.search).get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const handoffKey = 'ecschema.lab.language';
@@ -38,7 +40,8 @@ const state = {
   circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
   simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
-  meterOpen: Boolean(defaultLesson.transient && !defaultLesson.instrument), scopeOpen: Boolean(defaultLesson.instrument && !troubleshooting),
+  meterOpen: Boolean(!troubleshooting && !defaultLesson.instrument && (defaultLesson.transient || defaultLesson.type === 'bjt')),
+  scopeOpen: Boolean(defaultLesson.instrument && !troubleshooting),
   soundEnabled: false, soundUnavailable: false
 };
 let transient = new TransientRun();
@@ -47,6 +50,7 @@ const hasCapacitor = circuit => circuit.components.some(item => item.type === 'c
 const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
 const hasMagnetic = circuit => circuit.components.some(item => magneticTypes.includes(item.type));
 const hasTimer = circuit => circuit.components.some(item => item.type === 'timer555');
+const hasBjt = circuit => circuit.components.some(item => bjtTypes.includes(item.type));
 const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit) || hasBoards(circuit));
 let sketchBoardId = '';
 const drafts = new Map();
@@ -95,7 +99,7 @@ const quantity = (value, unit) => formatQuantity(value, unit, language);
 const record = () => ({
   circuit: copy(state.circuit), lesson: state.lesson, scopeOpen: state.scopeOpen,
   storedState: { voltages: new Map(transient.voltages), currents: new Map(transient.currents),
-    relayPositions: new Map(transient.relayPositions), timerStates: new Map(transient.timerStates) }
+    relayPositions: new Map(transient.relayPositions), timerStates: new Map(transient.timerStates), junctionStates: new Map(transient.junctionStates) }
 });
 const activeMeterLead = () => state.tool === 'meter-red' ? 'red' : state.tool === 'meter-black' ? 'black' : null;
 const activeScopeLead = () => state.tool?.startsWith('scope-') ? state.tool.slice(6) : null;
@@ -196,6 +200,56 @@ function renderICControls() {
   }
 }
 
+const bjtButtons = ['bjt-first', 'bjt-second', 'bjt-release'];
+function transistorControls() {
+  const contact = id => state.circuit.components.find(item => item.type === 'switch' && item.id === id);
+  const one = contact('S1'), two = contact('S2');
+  if (!one || !hasBjt(state.circuit)) return null;
+  if (state.lesson === 'bjt-astable') return { label: bjt.trigger, rows: [
+    [bjt.hold, [[one, true]]], [bjt.releaseTrigger, [[one, false]]]
+  ] };
+  if (!two) return null;
+  if (state.lesson === 'bjt-latch') return { label: bjt.latch, rows: [
+    [bjt.set, [[one, false], [two, true]]], [bjt.reset, [[one, true], [two, false]]], [bjt.release, [[one, false], [two, false]]]
+  ] };
+  if (state.lesson === 'bjt-discrete-logic') return { label: bjt.logic, toggle: true, rows: [
+    ['A', [[one, !one.closed]]], ['B', [[two, !two.closed]]]
+  ] };
+  return null;
+}
+
+function renderTransistorControls() {
+  const controls = transistorControls();
+  $('#bjt-controls').hidden = !controls;
+  if (!controls) return;
+  meterText('bjt-control-label', controls.label);
+  bjtButtons.forEach((name, i) => {
+    const control = $(`[data-action=${name}]`);
+    const row = controls.rows[i];
+    control.hidden = !row;
+    if (!row) return;
+    if (control.textContent !== row[0]) control.textContent = row[0];
+    control.setAttribute('aria-pressed', String(controls.toggle ? row[1][0][0].closed : row[1].every(([item, value]) => item.closed === value)));
+  });
+  const output = $('#bjt-logic-values');
+  output.hidden = !controls.toggle;
+  if (controls.toggle) {
+    const values = ['NOT', 'NAND', 'NOR'].map(name => `${name} ${quantity(state.result?.voltageBetween(`@${name}`, 'G1:g'), 'V')}`);
+    meterText('bjt-logic-values', values.join(' · '));
+  }
+}
+
+function applyTransistorControl(index) {
+  const row = transistorControls()?.rows[index];
+  if (!row || row[1].every(([item, value]) => item.closed === value)) return;
+  change(() => { for (const [item, value] of row[1]) item.closed = value; }, { marker: row[0] });
+}
+
+function loadPathLabel(position) {
+  if (state.lesson === 'bjt-emitter-follower') return position === 'charge' ? bjt.direct : bjt.buffer;
+  return tr[position];
+}
+
 function updateTimeControls() {
   const active = isTransient();
   const running = state.simulation === 'running';
@@ -206,6 +260,7 @@ function updateTimeControls() {
   $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
   renderICControls();
+  renderTransistorControls();
   const enable = microSwitch();
   $('#micro-controls').hidden = !enable;
   if (enable) {
@@ -228,8 +283,12 @@ function updateTimeControls() {
   const selector = activeChangeover();
   $('#transient-switch-controls').hidden = !selector;
   if (selector) {
-    $('#transient-switch-id').textContent = selector.id;
-    for (const position of changeoverPositions) $(`[data-action=${position}]`).setAttribute('aria-pressed', String(selector.position === position));
+    $('#transient-switch-id').textContent = state.lesson === 'bjt-emitter-follower' ? bjt.loadPath : selector.id;
+    for (const position of changeoverPositions) {
+      const control = $(`[data-action=${position}]`);
+      if (control.textContent !== loadPathLabel(position)) control.textContent = loadPathLabel(position);
+      control.setAttribute('aria-pressed', String(selector.position === position));
+    }
   }
   meterText('transient-clock', `${clockFormat.format(transient.elapsed / 1000)} s`);
 }
@@ -267,8 +326,9 @@ function renderInstruments() {
   renderRelayMonitor();
   renderICMonitor();
   renderRegulatorMonitor();
-  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen, hasTimer(state.circuit) || hasBoards(state.circuit));
-  if (state.scopeOpen && hasGenerator(state.circuit)) $('#transient-panel').hidden = true;
+  renderScope(state.circuit.scope, transient.scopeSamples, state.result, state.scopeOpen,
+    hasTimer(state.circuit) || hasBoards(state.circuit) || hasBjt(state.circuit), state.lesson === 'bjt-schmitt-trigger');
+  if (state.scopeOpen && (hasGenerator(state.circuit) || state.lesson === 'bjt-astable')) $('#transient-panel').hidden = true;
   else renderChart(state.circuit, transient, state.result);
 }
 
@@ -456,7 +516,7 @@ function measurements(item, kind) {
   if (fet) metrics.push(['gateVoltage', 'V']);
   if (relay) metrics.push(['contactCurrent', 'A']);
   const rows = metrics.map(([key, unit]) => [labels[key] ?? t[key], quantity(values?.[key], unit)]);
-  if (transistor || item.type === 'led' || item.type === 'diode') {
+  if (transistor || ['led', 'diode', 'zener'].includes(item.type)) {
     const region = item.type === 'led' && values?.region ? values.region === 'forward' ? t.ledLit : t.ledDark : t.regions[values?.region];
     rows.push([t.operatingRegion, region ?? '—']);
   }
@@ -467,7 +527,7 @@ function measurements(item, kind) {
 
 function setPosition(item, position) {
   if (!item || item.position === position) return;
-  change(() => { item.position = position; }, { marker: `${item.id} · ${tr[position]}` });
+  change(() => { item.position = position; }, { marker: `${item.id} · ${loadPathLabel(position)}` });
 }
 
 function setSwitch(item, closed) {
@@ -560,11 +620,34 @@ function magneticEditor(item) {
   return form;
 }
 
+function voltageEditor(item) {
+  const zener = item.type === 'zener';
+  const field = zener ? 'zenerVolts' : 'volts';
+  const validator = zener ? zenerVoltageValid : dcVoltageValid;
+  const id = zener ? 'zener-voltage' : 'source-voltage';
+  const form = element('form', undefined, { className: 'resistance-form' });
+  const label = element('label', zener ? bjt.zener : bjt.source, { htmlFor: id });
+  const input = element('input', undefined, { id, value: String(item[field]), inputMode: 'decimal', required: true });
+  const fields = element('div', undefined, { className: 'resistance-fields' });
+  fields.append(input, element('span', 'V'), element('button', t.applied, { type: 'submit', className: 'lab-button' }));
+  form.append(label, fields);
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const raw = input.value.trim().replace(',', '.');
+    const value = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+    if (!validator(value)) { input.setCustomValidity(zener ? bjt.invalidZener : bjt.invalidDC); input.reportValidity(); return; }
+    change(() => { item[field] = value; });
+    $(`#${id}`)?.focus();
+  });
+  return form;
+}
+
 function renderInspector() {
   const pane = $('#component-detail');
   const item = selectedItem();
   if (troubleshooting) {
-    const nominal = item?.type === 'resistor' ? quantity(item.ohms, 'Ω') : item?.type === 'battery' ? '12 V' : '';
+    const nominal = item?.type === 'resistor' ? quantity(item.ohms, 'Ω') : item?.type === 'battery' ? quantity(item.volts ?? 12, 'V') : '';
     pane.replaceChildren(element('p', item ? [item.id, t[item.type], nominal].filter(Boolean).join(' · ') : s.partHint, { className: 'dim' }));
     return;
   }
@@ -585,6 +668,8 @@ function renderInspector() {
   if (kind === 'wire') actions.append(button(t.branch, () => splitWire(item.id, null)));
   actions.append(remove);
   pane.replaceChildren(title);
+  if (kind === 'component' && ['battery', 'zener'].includes(item.type)) pane.append(voltageEditor(item));
+  if (kind === 'component' && item.type === 'zener') pane.append(element('p', bjt.zenerModel, { className: 'dim' }));
   if (kind === 'component' && item.type === 'resistor') {
     const form = element('form', undefined, { className: 'resistance-form' });
     const label = element('label', t.resistance, { htmlFor: 'resistance-value' });
@@ -637,7 +722,7 @@ function renderInspector() {
     positions.setAttribute('role', 'group');
     positions.setAttribute('aria-label', tr.switchPosition);
     for (const position of changeoverPositions) {
-      const control = button(tr[position], () => { setPosition(item, position); $(`[data-inspector-position=${position}]`)?.focus(); });
+      const control = button(loadPathLabel(position), () => { setPosition(item, position); $(`[data-inspector-position=${position}]`)?.focus(); });
       control.dataset.inspectorPosition = position;
       control.setAttribute('aria-pressed', String(item.position === position));
       positions.append(control);
@@ -1116,7 +1201,14 @@ const actions = {
   redo: () => restore(state.future, state.past),
   start: () => { state.simulation = 'running'; update(); },
   stop: () => { state.simulation = 'stopped'; update(); },
-  reset: () => { state.simulation = 'ready'; transient = new TransientRun(); update(); },
+  reset: () => {
+    const controls = transistorControls();
+    const resetRow = state.lesson === 'bjt-astable' ? controls?.rows[0] : state.lesson === 'bjt-latch' ? controls?.rows[1] : null;
+    if (resetRow) for (const [item, value] of resetRow[1]) item.closed = value;
+    state.simulation = 'ready';
+    transient = new TransientRun();
+    update();
+  },
   step: () => { if (isTransient() && state.simulation !== 'running') { state.simulation = 'stopped'; advanceTime(stepMilliseconds); } },
   charge: () => setPosition(activeChangeover(), 'charge'),
   discharge: () => setPosition(activeChangeover(), 'discharge'),
@@ -1124,6 +1216,7 @@ const actions = {
   'gate-off': () => setSwitch(activeGateSwitch(), false),
   'ic-first': () => { const action = icActions()?.rows[0]; if (action) setSwitch(action[1], action[2]); },
   'ic-second': () => { const action = icActions()?.rows[1]; if (action) setSwitch(action[1], action[2]); },
+  ...Object.fromEntries(bjtButtons.map((name, i) => [name, () => applyTransistorControl(i)])),
   'micro-press': () => setSwitch(microSwitch(), true),
   'micro-release': () => setSwitch(microSwitch(), false),
   'micro-power': () => { const item = sketchBoard(); if (item) change(() => { item.powered = !item.powered; }); },

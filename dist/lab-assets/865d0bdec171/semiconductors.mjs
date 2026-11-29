@@ -1,10 +1,12 @@
 import { endpoint } from './model.mjs';
 import { mosfet } from './magnetic.mjs';
 
-export const semiconductorTypes = ['diode', 'led', 'npn', 'pnp', 'mosfet'];
+export const bjtTypes = ['npn', 'pnp'];
+export const semiconductorTypes = ['diode', 'zener', 'led', ...bjtTypes, 'mosfet'];
 export const diodeTest = { amps: 0.001, maxVolts: 3 };
 export const forwardDrop = { diode: 0.7, led: 2 };
-export const limits = { diode: 1, led: 0.03, npn: 0.2, pnp: 0.2, mosfet: mosfet.currentLimit };
+export const limits = { diode: 1, zener: .1, led: 0.03, npn: 0.2, pnp: 0.2, mosfet: mosfet.currentLimit };
+export const zenerPowerLimit = .5;
 const leakage = 1e-12;
 const forwardTransport = 100 / 101;
 const reverseTransport = 0.5;
@@ -14,11 +16,15 @@ const reverseTransport = 0.5;
 export function junctionModel(component) {
   const pin = key => endpoint(component.id, key);
   const junction = (a, b, knee, conductance, branches) => ({
-    pa: pin(a), pb: pin(b), knee, conductance,
+    pa: pin(a), pb: pin(b), key: `${pin(a)}>${pin(b)}`, knee, conductance,
     branches: branches.map(([from, to, fraction]) => ({ pa: pin(from), pb: pin(to), fraction }))
   });
   const { type } = component;
   if (type === 'diode' || type === 'led') return [junction('a', 'k', forwardDrop[type], 20, [['a', 'k', 1]])];
+  if (type === 'zener') return [
+    junction('a', 'k', forwardDrop.diode, 20, [['a', 'k', 1]]),
+    junction('k', 'a', component.zenerVolts - .05, .1, [['k', 'a', 1]])
+  ];
   if (type === 'mosfet') return [junction('s', 'd', forwardDrop.diode, 20, [['s', 'd', 1]])];
 
   const branches = (terminal, other, transport) => {

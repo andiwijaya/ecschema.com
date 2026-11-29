@@ -3,6 +3,7 @@ import { nextSquareEdge } from './signals.mjs';
 import { magneticTypes, relayTransitions } from './magnetic.mjs';
 import { initialTimer, timerTransitions } from './integrated.mjs';
 import { copyBoards, nextBoardEvents, reconcileBoards, runBoards } from './boards.mjs';
+import { bjtTypes } from './semiconductors.mjs';
 
 export const sampleMilliseconds = 50;
 export const stepMilliseconds = 100;
@@ -14,7 +15,7 @@ const gamma = 1 - Math.SQRT1_2;
 const stageRatio = (1 - gamma) / gamma;
 const eventTolerance = 1e-6;
 const failedMagneticStates = new Set(['short', 'conflict', 'capacitor-conflict', 'inductor-open', 'nonconvergent', 'singular', 'overcurrent']);
-const failedTimingStates = new Set(['ic-unstable', 'ic-output-conflict', 'timer-unstable', 'timer-rate']);
+const failedTimingStates = new Set(['ic-unstable', 'ic-output-conflict', 'timer-unstable', 'timer-rate', 'nonconvergent', 'zener-power']);
 const timerEventLimit = 128;
 
 function updateTimers(changes, states) {
@@ -60,6 +61,7 @@ export class TransientRun {
   relayEvents = [];
   timerStates = new Map();
   boardStates = new Map();
+  junctionStates = new Map();
   samples = [];
   scopeSamples = [];
   scopeKey = null;
@@ -69,6 +71,7 @@ export class TransientRun {
     const coils = circuit.components.filter(item => magneticTypes.includes(item.type)).map(item => item.id);
     const relays = circuit.components.filter(item => item.type === 'relay');
     const timers = circuit.components.filter(item => item.type === 'timer555');
+    const hasBjt = circuit.components.some(item => bjtTypes.includes(item.type));
     const reconcile = (keys, values, fallback, initial) => new Map(keys.map(id => [id, values.get(id) ?? fallback?.get(id) ?? initial]));
     this.voltages = reconcile(ids, this.voltages, restored?.voltages, 0);
     this.currents = reconcile(coils, this.currents, restored?.currents, 0);
@@ -77,7 +80,8 @@ export class TransientRun {
     const time = this.elapsed / 1000;
     const timerStates = new Map(this.timerStates);
     const boardStates = reconcileBoards(circuit, this.boardStates, this.elapsed);
-    const timing = { voltages: this.voltages, currents: this.currents, relayPositions: this.relayPositions, timerStates, boardStates, time };
+    const timing = { voltages: this.voltages, currents: this.currents, relayPositions: this.relayPositions, timerStates, boardStates,
+      junctionSeed: restored?.junctionStates ?? this.junctionStates, time };
     const solveAt = createCircuitSolver(circuit);
     let result = settleTimers(solveAt, timing, timers);
     const transitions = relayTransitions(relays, result.parts, this.relayPositions);
@@ -92,12 +96,13 @@ export class TransientRun {
       result = runBoards(boardStates, time, result, () => settleTimers(solveAt, { ...timing, relayPositions: this.relayPositions }, timers));
       this.boardStates = boardStates;
     }
+    if (this.valid(result)) this.junctionStates = result.junctionStates;
     const scope = circuit.scope;
     const key = scope ? JSON.stringify([
       scope.reference, scope.ch1, scope.ch2,
-      circuit.components.map(({ id, type, signal, ohms, microfarads, closed, position, henries, coilOhms, pickup, dropout, powered, sketch }) =>
-        [id, type, signal, ohms, microfarads, coils.length || timers.length || boardStates.size ? null : closed,
-          coils.length || timers.length || boardStates.size ? null : position, henries, coilOhms, pickup, dropout, powered, sketch]),
+      circuit.components.map(({ id, type, volts, zenerVolts, signal, ohms, microfarads, closed, position, henries, coilOhms, pickup, dropout, powered, sketch }) =>
+        [id, type, volts, zenerVolts, signal, ohms, microfarads, coils.length || timers.length || boardStates.size || hasBjt ? null : closed,
+          coils.length || timers.length || boardStates.size || hasBjt ? null : position, henries, coilOhms, pickup, dropout, powered, sketch]),
       circuit.wires.map(({ a, b }) => [a, b]),
       circuit.meter?.mode === 'current' ? circuit.meter : null
     ]) : null;
@@ -111,16 +116,17 @@ export class TransientRun {
     return result;
   }
 
-  advance(circuit, milliseconds) {
+  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity } = {}) {
     const solveAt = createCircuitSolver(circuit);
     const generators = circuit.components.filter(part => part.type === 'generator');
     const sourceValid = result => generators.every(part => Number.isFinite(result.parts.get(part.id)?.voltage));
     const fastest = Math.max(0, ...generators.map(part => part.signal.frequency));
     const relays = circuit.components.filter(item => item.type === 'relay');
     const timers = circuit.components.filter(item => item.type === 'timer555');
+    const coupledBjt = this.voltages.size && circuit.components.some(item => bjtTypes.includes(item.type));
     const relayStep = Math.min(Infinity, ...relays.map(item => Math.max(.0001, item.henries / item.coilOhms / 16)));
     const maxStep = Math.min(timers.length ? .004 : this.currents.size ? .004 : maxSubstepMilliseconds / 1000,
-      relayStep, fastest ? 1 / (samplesPerCycle * fastest) : Infinity);
+      coupledBjt ? .0025 : Infinity, maxSubstepSeconds, relayStep, fastest ? 1 / (samplesPerCycle * fastest) : Infinity);
     const end = (this.elapsed + milliseconds) / 1000;
     let time = this.elapsed / 1000;
     let voltages = this.voltages;
@@ -128,10 +134,12 @@ export class TransientRun {
     const relayPositions = new Map(this.relayPositions);
     const timerStates = new Map(this.timerStates);
     const boardStates = copyBoards(reconcileBoards(circuit, this.boardStates, this.elapsed));
+    let junctionSeed = this.junctionStates;
     const accepted = result => this.valid(result) && sourceValid(result);
-    const solveInstant = time => settleTimers(solveAt, { voltages, currents, relayPositions, timerStates, boardStates, time }, timers);
+    const solveInstant = time => settleTimers(solveAt, { voltages, currents, relayPositions, timerStates, boardStates, junctionSeed, time }, timers);
     let result = runBoards(boardStates, time, solveInstant(time), () => solveInstant(time));
     if (!accepted(result)) return { result, advanced: false };
+    junctionSeed = result.junctionStates;
     const trace = [];
     const events = [];
     let switchCount = 0;
@@ -141,15 +149,17 @@ export class TransientRun {
       // Both capacitor voltages and inductor currents use the same two
       // stiffly accurate SDIRK stages and the same electrical topology.
       let intermediate = { voltages, currents };
+      let seed = junctionSeed;
       if (voltages.size || currents.size) {
-        const first = solveAt({ ...intermediate, relayPositions, timerStates, boardStates, dt: gamma * dt, time: time + gamma * dt });
+        const first = solveAt({ ...intermediate, relayPositions, timerStates, boardStates, junctionSeed: seed, dt: gamma * dt, time: time + gamma * dt });
         if (!accepted(first)) return first;
+        seed = first.junctionStates;
         intermediate = {
           voltages: stateValues(voltages, first, 'voltage', stageRatio),
           currents: stateValues(currents, first, 'current', stageRatio)
         };
       }
-      return solveAt({ ...intermediate, relayPositions, timerStates, boardStates, dt: gamma * dt, time: target, beforeEdge });
+      return solveAt({ ...intermediate, relayPositions, timerStates, boardStates, junctionSeed: seed, dt: gamma * dt, time: target, beforeEdge });
     };
     const transitionsAt = result => ({
       relays: relayTransitions(relays, result.parts, relayPositions),
@@ -162,6 +172,11 @@ export class TransientRun {
       let nextTime = Math.min(time + maxStep, edge, boardEvents.tick, end);
       const atEdge = at => Math.abs(at - edge) < 1e-12;
       result = stepTo(nextTime, atEdge(nextTime));
+      while (coupledBjt && !accepted(result) && nextTime - time > .00002
+        && result.warnings.some(({ code }) => code === 'nonconvergent')) {
+        nextTime = (time + nextTime) / 2;
+        result = stepTo(nextTime, atEdge(nextTime));
+      }
       if (!accepted(result)) return { result, advanced: false };
       let transitions = transitionsAt(result);
       if (switched(transitions)) {
@@ -178,6 +193,7 @@ export class TransientRun {
       }
       voltages = stateValues(voltages, result, 'voltage');
       currents = stateValues(currents, result, 'current');
+      junctionSeed = result.junctionStates;
       if (scope) trace.push(this.scopePoint(scope, result, nextTime));
       const tick = Math.abs(nextTime - boardEvents.tick) < 1e-10;
       if (switched(transitions) || atEdge(nextTime) || tick) {
@@ -191,6 +207,7 @@ export class TransientRun {
         if (switched(transitions) || atEdge(nextTime)) result = solveInstant(nextTime);
         if (tick) result = runBoards(boardStates, nextTime, result, () => solveInstant(nextTime));
         if (!accepted(result)) return { result, advanced: false };
+        junctionSeed = result.junctionStates;
         if (scope) trace.push(this.scopePoint(scope, result, nextTime));
       }
       time = nextTime;
@@ -200,6 +217,7 @@ export class TransientRun {
     this.relayPositions = relayPositions;
     this.timerStates = timerStates;
     this.boardStates = boardStates;
+    this.junctionStates = junctionSeed;
     this.elapsed += milliseconds;
     this.recordRelayEvents(events);
     this.record(result);
