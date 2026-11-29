@@ -1,3 +1,5 @@
+import { normalizeQuery } from './search-query.mjs';
+
 function dockTabs(dock, change) {
   const buttons = [...dock.querySelectorAll('[role=tab]')];
   let selected = buttons[0];
@@ -28,6 +30,26 @@ function dockTabs(dock, change) {
   };
 }
 
+function filterItems(input, items, empty, category, afterFilter) {
+  const terms = [...items].map(item => [item, normalizeQuery(item.dataset.exampleCard
+    ? `${item.dataset.exampleCard} ${item.querySelector('h3').textContent} ${item.querySelector('p').textContent}`
+    : `${item.dataset.tool} ${item.textContent}`)]);
+  function filter() {
+    const query = normalizeQuery(input.value).split(' ').filter(Boolean);
+    let count = 0;
+    for (const [item, text] of terms) {
+      const matchingCategory = !category || category.value === 'all' || category.value === item.dataset.exampleFamily;
+      item.hidden = !matchingCategory || !query.every(word => text.includes(word));
+      if (!item.hidden) count++;
+    }
+    empty.hidden = count > 0;
+    afterFilter?.();
+  }
+  input.addEventListener('input', filter);
+  category?.addEventListener('change', filter);
+  return filter;
+}
+
 export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   const compact = matchMedia('(max-width: 900px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,6 +59,8 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   const left = workspace.querySelector('.workspace-left');
   const ribbon = workspace.querySelector('.workspace-ribbon');
   const area = workspace.querySelector('.workspace-area');
+  const canvas = workspace.querySelector('.canvas-panel');
+  const scope = workspace.querySelector('#workspace-scope');
   const fullscreen = workspace.querySelector('[data-workspace-fullscreen]');
   const [enterLabel, exitLabel] = fullscreen.querySelectorAll('[data-fullscreen-label]');
   const guide = workspace.querySelector('[data-workspace-guide]');
@@ -52,6 +76,13 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   });
   const practicePanel = toggles.get('practice').panel;
   const practice = dockTabs(practicePanel);
+  const partsQuery = workspace.querySelector('#parts-query');
+  filterItems(partsQuery, workspace.querySelectorAll('#workspace-parts [data-tool]'), workspace.querySelector('#parts-empty'));
+  const exampleTrack = workspace.querySelector('#examples-items');
+  filterItems(workspace.querySelector('#example-query'), exampleTrack.children, workspace.querySelector('#examples-empty'), workspace.querySelector('#example-family'), () => {
+    exampleTrack.scrollTo({ left: 0, behavior: 'instant' });
+    exampleTrack.dispatchEvent(new Event('scroll'));
+  });
 
   function openPanels() {
     return compact.matches || saved ? new Set(overlay ? [overlay] : []) : desktop;
@@ -107,6 +138,15 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     if (restoreScroll) (saved ? area : window).scrollTo({ top, behavior: scrollBehavior() });
   }
 
+  function revealCanvas() {
+    if (compact.matches && !saved) canvas.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  function showInstruments() {
+    show('instruments');
+    document.getElementById(instruments.current()).focus({ preventScroll: true });
+  }
+
   const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
   for (const [key, { button }] of toggles) button.addEventListener('click', () => {
     if (key === 'practice') {
@@ -119,6 +159,7 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     }
     closePractice();
     if (openPanels().has(key)) close(key);
+    else if (key === 'instruments') showInstruments();
     else show(key);
   });
   compact.addEventListener('change', () => {
@@ -163,9 +204,16 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     const closeButton = event.target.closest('[data-workspace-close]');
     if (closeButton?.dataset.workspaceClose === 'practice') closePractice();
     else if (closeButton) close(closeButton.dataset.workspaceClose);
+    if (event.target.closest('[data-workspace-view-scope]')) {
+      if (compact.matches || saved) close('instruments');
+      scope.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+      scope.querySelector('#scope-heading').focus({ preventScroll: true });
+    }
+    const expand = event.target.closest('[data-workspace-expand-scope]');
+    if (expand) expand.setAttribute('aria-pressed', String(scope.toggleAttribute('data-expanded')));
     if (!compact.matches && !saved) return;
-    if (event.target.closest('#workspace-parts button[data-tool], #workspace-controls [data-action=new]')) close(overlay);
-    if (event.target.closest('#workspace-instruments button[data-tool]')) close('instruments');
+    if (event.target.closest('#workspace-parts button[data-tool]')) { close('parts'); revealCanvas(); }
+    if (event.target.closest('#workspace-instruments button[data-tool], #workspace-instruments [data-action=meter-place-pair]')) { close('instruments'); revealCanvas(); }
   });
   workspace.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
@@ -202,6 +250,15 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   revealLink();
 
   return {
+    build() {
+      closePractice(false);
+      partsQuery.value = '';
+      partsQuery.dispatchEvent(new Event('input'));
+      show('parts');
+      workspace.querySelector('#workspace-parts [data-tool=battery]').focus({ preventScroll: true });
+    },
+    measure() { instruments.select('multimeter-tab'); showInstruments(); },
+    revealCanvas,
     inspect() {
       if (compact.matches) show('inspector');
     },

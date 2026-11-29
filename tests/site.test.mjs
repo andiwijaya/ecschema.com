@@ -152,7 +152,11 @@ test('the free lab links each responsive workspace toggle to a panel and keeps c
     }
     assert.match(lab, /href="#workspace-results"/);
     assert.match(lab, /id="oscilloscope-pane"[\s\S]*id="scope-panel"/);
-    assert.match(lab, /id="workspace-instruments"[\s\S]*?<\/aside>\s*<\/div>\s*<aside class="workspace-dock" id="workspace-practice"[^>]* hidden>/);
+    assert.match(lab, /id="workspace-instruments"[\s\S]*?<\/aside>\s*<\/div>\s*<div class="workspace-scope" id="workspace-scope">[\s\S]*?<\/section><\/div><aside class="workspace-dock" id="workspace-practice"[^>]* hidden>/);
+    for (const action of ['try-ohms', 'entry-new', 'resume-draft', 'meter-place-pair', 'cancel-tool']) {
+      assert.equal(lab.split(`data-action="${action}"`).length, 2);
+    }
+    for (const id of ['replace-dialog', 'parts-query', 'example-query', 'example-family', 'ohms-reading']) assert.ok(lab.includes(`id="${id}"`));
     assert.match(lab, /data-workspace-fullscreen aria-pressed="false"/);
     assert.match(lab, /aria-controls="workspace-lesson-notes"/);
     assert.doesNotMatch(read(`${lang}/lab/troubleshooting/index.html`), /data-workspace|workspace\.css/);

@@ -12,8 +12,10 @@ for (const shelf of document.querySelectorAll('[data-example-shelf]')) {
   }
 
   function move(direction, oneCard = false) {
+    const first = track.querySelector('.example-card:not([hidden])');
+    if (!first) return;
     const gap = Number.parseFloat(getComputedStyle(track).columnGap);
-    const stride = track.firstElementChild.getBoundingClientRect().width + gap;
+    const stride = first.getBoundingClientRect().width + gap;
     const cards = oneCard ? 1 : Math.max(1, Math.floor((track.clientWidth + gap) / stride));
     const position = Math.round(track.scrollLeft / stride);
     track.scrollTo({ left: (position + direction * cards) * stride });

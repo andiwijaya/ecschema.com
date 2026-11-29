@@ -317,3 +317,30 @@ export const workspaceStrings = {
   id: { panels: 'Panel ruang kerja', controls: 'Kontrol', instruments: 'Alat ukur', practice: 'Latihan', guide: 'Petunjuk', detail: 'Detail', fullscreen: 'Layar penuh', exitFullscreen: 'Keluar layar penuh', results: 'Hasil simulasi', back: 'Kembali ke kanvas' }
 };
 
+export const labExperience = {
+  en: {
+    chooseStart: 'Start a circuit', tryOhm: 'Try Ohm’s Law', parts: 'Parts', tools: 'Measure',
+    resume: 'Resume draft', draftSaved: 'Draft saved on this device', draftError: 'Draft could not be saved on this device.',
+    switchTitle: 'Switch circuits?', switchHint: 'Save your current circuit first or continue with the other circuit.',
+    stay: 'Keep editing', saveFirst: 'Save & switch', discard: 'Switch without saving',
+    findParts: 'Find a component', findExamples: 'Find a circuit example', noParts: 'No matching components.',
+    noExamples: 'No matching examples.', family: 'Circuit type', all: 'All types',
+    dc: 'DC & components', transient: 'Transient', scope: 'Oscilloscope', micro: 'Microcontrollers',
+    measure: 'Measure it yourself', pair: 'Place both probes', cancelTool: 'Cancel tool',
+    chooseTerminal: 'Which terminal?', viewScope: 'View graph', expandScope: 'Expand graph',
+    firstPart: 'Choose a component to place on the grid.', firstWire: 'Choose Wire or tap a terminal to start a connection.'
+  },
+  id: {
+    chooseStart: 'Mulai rangkaian', tryOhm: 'Coba Hukum Ohm', parts: 'Komponen', tools: 'Alat ukur',
+    resume: 'Lanjutkan draf', draftSaved: 'Draf tersimpan di perangkat ini', draftError: 'Draf gagal disimpan di perangkat ini.',
+    switchTitle: 'Ganti rangkaian?', switchHint: 'Simpan rangkaian saat ini atau lanjutkan ke rangkaian lain.',
+    stay: 'Lanjut mengedit', saveFirst: 'Simpan & ganti', discard: 'Ganti tanpa menyimpan',
+    findParts: 'Cari komponen', findExamples: 'Cari contoh rangkaian', noParts: 'Komponen tidak ditemukan.',
+    noExamples: 'Contoh tidak ditemukan.', family: 'Jenis rangkaian', all: 'Semua jenis',
+    dc: 'DC & komponen', transient: 'Transien', scope: 'Osiloskop', micro: 'Mikrokontroler',
+    measure: 'Ukur sendiri', pair: 'Pasang kedua probe', cancelTool: 'Batalkan alat',
+    chooseTerminal: 'Pilih terminal', viewScope: 'Lihat grafik', expandScope: 'Perbesar grafik',
+    firstPart: 'Pilih komponen untuk ditaruh di kisi.', firstWire: 'Pilih Kabel atau ketuk terminal untuk mulai menyambung.'
+  }
+};
+
