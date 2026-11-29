@@ -256,6 +256,7 @@ function lab(lang, troubleshooting = false) {
       <button class="lab-button workspace-fullscreen" type="button" data-workspace-fullscreen aria-pressed="false"><span data-fullscreen-label>${eh(w.fullscreen)}</span><span data-fullscreen-label hidden>${eh(w.exitFullscreen)}</span></button>
     </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
+    ${troubleshooting ? '' : '<div class="workspace-area">'}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<div class="workspace-left">
         <section class="workspace-pane workspace-controls" id="workspace-controls" aria-labelledby="workspace-controls-heading">
@@ -285,8 +286,9 @@ function lab(lang, troubleshooting = false) {
         </section>`}
         <section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
       </aside>
-      ${troubleshooting ? '' : instrumentDock(lang) + practiceDock(lang)}
+      ${troubleshooting ? '' : instrumentDock(lang)}
     </div>
+    ${troubleshooting ? '' : `${practiceDock(lang)}</div>`}
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
     ${troubleshooting ? missionReport(s) : `<div class="workspace-output" id="workspace-results">
       <div class="workspace-output-heading"><h2>${eh(w.results)}</h2><a href="#workbench">${eh(w.back)} <span aria-hidden="true">↑</span></a></div>

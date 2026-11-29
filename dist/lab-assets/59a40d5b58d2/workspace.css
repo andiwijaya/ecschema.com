@@ -37,6 +37,11 @@
   border: 1px solid var(--workspace-border);
   border-radius: 10px 10px 0 0;
 }
+.workspace-ribbon:has([data-workspace-toggle="practice"][aria-expanded="true"]) {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+}
 .workspace-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .workspace-ribbon .lab-button { min-height: 36px; padding: 5px 9px; font-size: .86rem; }
 .workspace-ribbon .workspace-toggle { background: var(--workspace-surface); }
@@ -195,15 +200,13 @@
 #workspace-instruments .scope-probes { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 6px; }
 #workspace-instruments .scope-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #workspace-practice {
-  position: absolute;
-  z-index: 5;
-  inset: auto 8px 8px;
-  max-height: min(83dvh, 405px);
+  margin-top: 8px;
+  overflow: visible;
   border: 1px solid var(--workspace-border);
   border-radius: 10px;
   background: var(--workspace-surface);
-  box-shadow: 0 9px 25px #122c3140;
 }
+#workspace-practice .workspace-dock-bar { position: static; border-radius: 9px 9px 0 0; }
 #workspace-practice .workspace-dock-content { padding: 7px 10px 10px; }
 #workspace-practice .example-shelf { margin: 0; }
 #workspace-practice .example-shelf-heading h2 { font-size: 1.07rem; }
@@ -241,11 +244,16 @@
 }
 .workbench-page:has([data-fullscreen]) { overflow: hidden; }
 [data-workspace][data-fullscreen] .workspace-ribbon { flex: none; border-radius: 0; }
+[data-workspace][data-fullscreen] .workspace-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
 [data-workspace][data-fullscreen] .lab-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  flex: 1;
-  height: auto;
+  height: 100%;
   min-height: 0;
   border-radius: 0;
 }
@@ -267,8 +275,8 @@
   .workspace-ribbon { flex-wrap: wrap; }
   .workspace-ribbon .lab-button { min-height: 41px; }
   [data-workspace] .lab-layout { display: block; height: auto; min-height: 0; }
-  [data-workspace] :is(.workspace-left, .inspector, #workspace-instruments, #workspace-practice),
-  [data-workspace][data-fullscreen] :is(.workspace-left, .inspector, #workspace-instruments, #workspace-practice) {
+  [data-workspace] :is(.workspace-left, .inspector, #workspace-instruments),
+  [data-workspace][data-fullscreen] :is(.workspace-left, .inspector, #workspace-instruments) {
     position: fixed;
     z-index: 3;
     inset: auto 6px max(6px, env(safe-area-inset-bottom));

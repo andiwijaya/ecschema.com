@@ -30,23 +30,28 @@ function dockTabs(dock, change) {
 
 export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   const compact = matchMedia('(max-width: 900px)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const toggles = new Map([...workspace.querySelectorAll('[data-workspace-toggle]')].map(button => [
     button.dataset.workspaceToggle, { button, panel: document.getElementById(button.getAttribute('aria-controls')) }
   ]));
   const left = workspace.querySelector('.workspace-left');
+  const ribbon = workspace.querySelector('.workspace-ribbon');
+  const area = workspace.querySelector('.workspace-area');
   const fullscreen = workspace.querySelector('[data-workspace-fullscreen]');
   const [enterLabel, exitLabel] = fullscreen.querySelectorAll('[data-fullscreen-label]');
   const guide = workspace.querySelector('[data-workspace-guide]');
   const notes = workspace.querySelector('#workspace-lesson-notes');
   let desktop = new Set(['controls', 'parts', 'inspector']);
   let overlay = null;
+  let practiceOrigin = null;
   let saved = null;
   let nativeActive = false;
 
   const instruments = dockTabs(toggles.get('instruments').panel, id => {
     if (id === 'multimeter-tab' && openPanels().has('instruments')) onMeter();
   });
-  const practice = dockTabs(toggles.get('practice').panel);
+  const practicePanel = toggles.get('practice').panel;
+  const practice = dockTabs(practicePanel);
 
   function openPanels() {
     return compact.matches || saved ? new Set(overlay ? [overlay] : []) : desktop;
@@ -55,7 +60,7 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   function render() {
     const open = openPanels();
     for (const [key, { button, panel }] of toggles) {
-      const visible = open.has(key);
+      const visible = key === 'practice' ? practiceOrigin !== null : open.has(key);
       if (!visible && panel.contains(document.activeElement)) button.focus({ preventScroll: true });
       panel.hidden = !visible;
       button.setAttribute('aria-expanded', String(visible));
@@ -85,7 +90,34 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     render();
   }
 
+  function openPractice(behavior) {
+    if (practiceOrigin === null) practiceOrigin = saved ? area.scrollTop : window.scrollY;
+    overlay = null;
+    render();
+    const top = practicePanel.getBoundingClientRect().top;
+    if (saved) area.scrollTo({ top: area.scrollTop + top - area.getBoundingClientRect().top, behavior });
+    else window.scrollTo({ top: window.scrollY + top - ribbon.offsetHeight, behavior });
+  }
+
+  function closePractice(restoreScroll = true) {
+    if (practiceOrigin === null) return;
+    const top = practiceOrigin;
+    practiceOrigin = null;
+    render();
+    if (restoreScroll) (saved ? area : window).scrollTo({ top, behavior: scrollBehavior() });
+  }
+
+  const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
   for (const [key, { button }] of toggles) button.addEventListener('click', () => {
+    if (key === 'practice') {
+      if (practiceOrigin !== null) closePractice();
+      else {
+        openPractice(scrollBehavior());
+        document.getElementById(practice.current()).focus({ preventScroll: true });
+      }
+      return;
+    }
+    closePractice();
     if (openPanels().has(key)) close(key);
     else show(key);
   });
@@ -98,16 +130,18 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
       leaveFullscreen();
       return;
     }
-    saved = { overlay, scroll: window.scrollY };
+    saved = { overlay, scroll: window.scrollY, practiceOrigin };
     overlay = null;
+    practiceOrigin = null;
     render();
     if (document.fullscreenEnabled && workspace.requestFullscreen) workspace.requestFullscreen().catch(() => {});
   });
 
   function leaveFullscreen() {
     if (!saved) return;
-    const { overlay: previous, scroll } = saved;
+    const { overlay: previous, scroll, practiceOrigin: previousPractice } = saved;
     overlay = previous;
+    practiceOrigin = previousPractice;
     saved = null;
     render();
     if (document.fullscreenElement === workspace) document.exitFullscreen().catch(() => {});
@@ -127,7 +161,8 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
 
   workspace.addEventListener('click', event => {
     const closeButton = event.target.closest('[data-workspace-close]');
-    if (closeButton) close(closeButton.dataset.workspaceClose);
+    if (closeButton?.dataset.workspaceClose === 'practice') closePractice();
+    else if (closeButton) close(closeButton.dataset.workspaceClose);
     if (!compact.matches && !saved) return;
     if (event.target.closest('#workspace-parts button[data-tool], #workspace-controls [data-action=new]')) close(overlay);
     if (event.target.closest('#workspace-instruments button[data-tool]')) close('instruments');
@@ -135,7 +170,7 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
   workspace.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
     if (overlay) close(overlay);
-    else if (openPanels().has('practice')) close('practice');
+    else if (practiceOrigin !== null) closePractice();
     else if (saved) leaveFullscreen();
     else return;
     event.preventDefault();
@@ -147,8 +182,9 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
     const target = document.getElementById(id);
     if (!target) return;
     practice.select(id === 'examples' ? 'circuit-examples-tab' : 'meter-exercises-tab');
-    show('practice');
-    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    openPractice('instant');
+    const row = target.closest('.example-shelf-items');
+    if (row) row.scrollBy({ left: target.getBoundingClientRect().left - row.getBoundingClientRect().left, behavior: 'instant' });
   }
   window.addEventListener('hashchange', revealLink);
   workspace.addEventListener('click', event => {
@@ -167,7 +203,7 @@ export function initializeWorkspace(workspace, { onMeter, preferScope }) {
       if (compact.matches) show('inspector');
     },
     loaded(preferScope) {
-      close('practice');
+      closePractice(false);
       instruments.select(preferScope ? 'oscilloscope-tab' : 'multimeter-tab');
       if (!saved) workspace.scrollIntoView({ block: 'start' });
     },
