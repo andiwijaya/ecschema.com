@@ -1,0 +1,81 @@
+export const tutorial = {
+  id: {
+    title: 'Panduan Pemula Virtual Lab',
+    intro: 'Jalankan contoh Hukum Ohm, ukur tegangan, lalu rakit rangkaian pertama dengan mengikuti layar lab.',
+    cta: 'Coba Hukum Ohm di Lab',
+    promoTitle: 'Baru pertama kali di Virtual Lab?',
+    promoText: 'Ikuti panduan bergambar untuk menjalankan rangkaian pertama, memasang kabel, dan membaca multimeter.',
+    promoLink: 'Buka Panduan Pemula',
+    content: 'Langkah panduan',
+    meter: 'Latihan multimeter',
+    article: 'Baca artikel Hukum Ohm',
+    steps: [
+      ['jalankan-contoh', 'Jalankan contoh pertama',
+        ['Buka contoh Hukum Ohm lewat tombol di atas.', 'Kenali B1, baterai 12 V, dan R1, resistor 1 kΩ.', 'Pilih Jalankan. Pilih R1 di skema untuk melihat arus 12 mA pada panel Pengukuran.'],
+        [['start', 'Tombol Jalankan di atas skema Hukum Ohm.']]],
+      ['ukur-tegangan', 'Ukur tegangan dengan multimeter',
+        ['Buka Multimeter dan pilih Tegangan DC. Gunakan port V/Ω untuk probe merah dan COM untuk probe hitam.', 'Pilih Pasang probe merah lalu ketuk terminal R1 yang menuju positif B1. Pilih Pasang probe hitam lalu ketuk ujung R1 yang menuju negatif B1.', 'Periksa hasil 12 V pada layar multimeter.'],
+        [['meter', 'Probe merah dan hitam terpasang pada kedua ujung R1. Multimeter membaca 12 V.'],
+          ['meter-phone', 'Kontrol kedua probe dan hasil 12 V pada layar HP.']]],
+      ['ubah-resistor', 'Ubah resistor dan bandingkan arus',
+        ['Pilih R1 pada skema. Di panel Pengukuran, masukkan 2 dengan satuan kΩ, lalu pilih Terapkan.', 'Mulai dari 1 kΩ, arusnya 12 mA. Pada 2 kΩ, hasilnya 6 mA. Baca arus di panel R1.'],
+        [['resistor', 'Panel R1 menampilkan 2 kΩ dan arus 6 mA setelah diterapkan.']]],
+      ['rakit-dari-nol', 'Rakit dari nol dan coba lepas kabel',
+        ['Pilih Rakit dari nol. Pilih Baterai, Resistor, dan Ground dari panel Komponen, lalu ketuk kisi untuk menempatkannya satu per satu.', 'Pilih Kabel. Ketuk positif B1 lalu salah satu terminal R1. Sambungkan ujung lain R1 ke negatif B1 dan hubungkan negatif B1 ke ground. Pilih Jalankan.', 'Ketuk badan kabel untuk memilihnya, lalu pilih Hapus kabel di bawah skema. Pasang lagi dengan mengetuk dua terminal yang tadi dihubungkan.'],
+        [['wire-start', 'Terminal pertama dipilih sebelum menyambungkannya ke R1.'], ['wire-remove', 'Kabel terpilih dan tombol Hapus kabel di bawah skema.'],
+          ['wire-done', 'Rangkaian dengan baterai, resistor, dan ground setelah kabel dipasang kembali.']]],
+      ['simpan-rangkaian', 'Simpan rangkaian dan lanjut latihan',
+        ['Pilih Simpan, beri nama rangkaian, lalu pilih Simpan perubahan.', 'Gunakan Buka untuk memuat kembali rangkaian dari browser ini. Lanjutkan ke latihan multimeter untuk mencoba pengukuran lain.'],
+        [['save', 'Dialog Simpan rangkaian lokal dengan kolom nama dan tombol Simpan perubahan.'],
+          ['saved', 'Dialog Buka menampilkan rangkaian yang sudah disimpan di browser.']]]
+    ]
+  },
+  en: {
+    title: 'Virtual Lab Beginner’s Guide',
+    intro: 'Run the Ohm’s law example, measure voltage, and wire your first circuit by following the lab screenshots.',
+    cta: 'Try Ohm’s Law in the Lab',
+    promoTitle: 'First time in the Virtual Lab?',
+    promoText: 'Follow the illustrated guide to run your first circuit, connect wires, and read the multimeter.',
+    promoLink: 'Open the Beginner’s Guide',
+    content: 'Guide steps',
+    meter: 'Multimeter practice',
+    article: 'Read the Ohm’s law article',
+    steps: [
+      ['run-the-example', 'Run your first example',
+        ['Open the Ohm’s law example using the button above.', 'Find B1, the 12 V battery, and R1, the 1 kΩ resistor.', 'Select Start. Select R1 on the schematic to see 12 mA in the Measurements panel.'],
+        [['start', 'The Start button above the Ohm’s law schematic.']]],
+      ['measure-voltage', 'Measure voltage with the multimeter',
+        ['Open Multimeter and select DC voltage. Use V/Ω for the red probe and COM for the black probe.', 'Select Place red probe and tap the R1 lead connected to B1 positive. Select Place black probe and tap the lead connected to B1 negative.', 'Check that the multimeter reads 12 V.'],
+        [['meter', 'The red and black probes are attached across R1 and the multimeter reads 12 V.'],
+          ['meter-phone', 'Probe controls and the 12 V reading in the mobile layout.']]],
+      ['change-resistance', 'Change the resistor and compare current',
+        ['Select R1 on the schematic. Enter 2 with kΩ as the unit in Measurements, then select Apply.', 'Read the current in the R1 panel. It changes from 12 mA at 1 kΩ to 6 mA at 2 kΩ.'],
+        [['resistor', 'The R1 panel shows 2 kΩ and 6 mA after applying the change.']]],
+      ['build-from-scratch', 'Build from scratch and remove a wire',
+        ['Select Build from scratch. Choose Battery, Resistor, and Ground from Components, then tap the grid to place them one by one.', 'Select Wire. Tap B1 positive, then either R1 terminal. Connect the other R1 terminal to B1 negative and connect B1 negative to ground. Select Start.', 'Tap the body of a wire to select it, then select Delete wire below the schematic. Reconnect it by tapping the same two terminals.'],
+        [['wire-start', 'The first terminal is selected before connecting it to R1.'], ['wire-remove', 'A wire is selected and its Delete wire control is visible below the schematic.'],
+          ['wire-done', 'The battery, resistor, and ground after reconnecting the wire.']]],
+      ['save-the-circuit', 'Save your circuit and keep practicing',
+        ['Select Save, name the circuit, and select Save changes.', 'Use Open to load it again from this browser. Continue to multimeter practice for other measurements.'],
+        [['save', 'The local save dialog with the circuit name field and Save changes button.'],
+          ['saved', 'The Open dialog lists circuits saved in this browser.']]]
+    ]
+  }
+};
+
+const screenshotSizes = {
+  start: [1237, 679],
+  meter: [787, 671],
+  'meter-phone': [373, 643],
+  resistor: [286, 237],
+  'wire-start': [373, { id: 554, en: 522 }],
+  'wire-remove': [373, { id: 580, en: 526 }],
+  'wire-done': [373, { id: 554, en: 522 }],
+  save: [527, { id: 221, en: 222 }],
+  saved: [527, { id: 334, en: 242 }]
+};
+
+export function tutorialImage(lang, shot) {
+  const [width, height] = screenshotSizes[shot];
+  return { file: `tutorial-${lang}-${shot}.jpg`, width, height: typeof height === 'number' ? height : height[lang] };
+}

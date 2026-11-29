@@ -10,12 +10,12 @@
   let choice;
   try { choice = localStorage.getItem(key); } catch { /* Continue without persistent consent. */ }
   let installed = false;
+  function gtag() { window.dataLayer.push(arguments); }
   function installTag() {
     window[`ga-disable-${id}`] = false;
     if (installed) return;
     installed = true;
     window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
@@ -34,6 +34,7 @@
     button.type = 'button';
     button.textContent = name;
     button.addEventListener('click', () => {
+      choice = value;
       try { localStorage.setItem(key, value); } catch { /* The current page can still honor the setting. */ }
       if (value === 'yes') installTag();
       else {
@@ -56,4 +57,30 @@
   prompt.hidden = Boolean(choice);
   document.body.append(prompt);
   if (choice === 'yes') installTag();
+
+  const events = new Set(['tutorial_promo_click', 'tutorial_lab_open']);
+  for (const link of document.querySelectorAll('a[data-analytics-event]')) {
+    const name = link.dataset.analyticsEvent;
+    if (!events.has(name)) continue;
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || choice !== 'yes' || !installed) return;
+      const params = { tutorial_locale: indonesian ? 'id' : 'en' };
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (link.target && link.target !== '_self')) {
+        gtag('event', name, params);
+        return;
+      }
+      event.preventDefault();
+      // Give the tag a moment to handle the event, with a fallback if it is blocked.
+      const destination = link.href;
+      let navigated = false;
+      function follow() {
+        if (navigated) return;
+        navigated = true;
+        clearTimeout(timer);
+        location.assign(destination);
+      }
+      const timer = setTimeout(follow, 400);
+      gtag('event', name, { ...params, event_callback: follow, event_timeout: 350 });
+    });
+  }
 })();

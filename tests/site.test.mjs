@@ -25,7 +25,7 @@ test('the bilingual lab exposes both boards, the sketch editor and the three mic
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 92);
+  assert.equal(pages.length, 94);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -40,7 +40,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 88);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 90);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
@@ -53,6 +53,48 @@ test('bilingual sitemap, article share and example deep links agree', () => {
     }
   }
   assert.ok(read('robots.txt').includes(`${site}/sitemap.xml`));
+});
+
+test('the bilingual beginner’s guide links the homepage, Ohm’s law and the lab with shareable URLs', () => {
+  const filenames = ['start', 'meter', 'meter-phone', 'resistor', 'wire-start', 'wire-remove', 'wire-done', 'save', 'saved'];
+  const sitemap = read('sitemap.xml');
+  for (const lang of ['id', 'en']) {
+    const path = `/${lang}/tutorial/`;
+    const lab = `/${lang}/lab/`;
+    const article = `/${lang}/circuits/ohms-law/`;
+    const guide = read(`${lang}/tutorial/index.html`);
+    const home = read(`${lang}/index.html`);
+    assert.ok(home.indexOf('class="home-lab"') < home.indexOf('class="tutorial-promo"'));
+    assert.ok(home.indexOf('class="tutorial-promo"') < home.indexOf('class="lab-main examples home-examples"'));
+    assert.ok(home.includes(`href="${path}" data-analytics-event="tutorial_promo_click"`));
+    assert.ok(read(`${lang}/lab/index.html`).includes(`href="${path}"`));
+    assert.ok(read(`${lang}/circuits/ohms-law/index.html`).includes(`href="${path}"`));
+    assert.ok(guide.includes(`href="${lab}?circuit=ohms-law" data-analytics-event="tutorial_lab_open"`));
+    assert.ok(guide.includes(`href="${lab}#meter-practice"`));
+    assert.ok(guide.includes(`href="${article}"`));
+    assert.ok(guide.includes(`data-share="${path}"`));
+    assert.match(guide, /id="share-dialog"/);
+    assert.match(guide, /<script type="module" src="[^"]+\/share\.mjs"><\/script>/);
+    assert.ok(guide.includes(`<link rel="canonical" href="${site}${path}">`));
+    assert.ok(guide.includes(`<meta property="og:url" content="${site}${path}">`));
+    assert.match(guide, new RegExp(`property="og:image" content="${site}/lab-assets/[a-f0-9]+/tutorial-${lang}-meter\\.jpg"`));
+    assert.doesNotMatch(guide, /noindex/);
+    for (const [locale, route] of [['id', 'id'], ['en', 'en'], ['x-default', 'en']]) {
+      assert.ok(guide.includes(`hreflang="${locale}" href="${site}/${route}/tutorial/"`));
+    }
+    assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`));
+    const ids = [...guide.matchAll(/class="tutorial-step" id="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(ids.length, 5);
+    for (const id of ids) assert.ok(guide.includes(`href="#${id}"`));
+    for (const shot of filenames) {
+      const picture = guide.match(new RegExp(`<img src="/([^"]+/tutorial-${lang}-${shot}\\.jpg)" width="\\d+" height="\\d+" alt="[^"]+"`));
+      assert.ok(picture, shot);
+      const bytes = readFileSync(new URL(picture[1], output));
+      assert.equal(bytes.readUInt16BE(), 0xffd8);
+      assert.ok(bytes.length < 100_000, picture[1]);
+    }
+    for (const reading of ['12 V', '12 mA', '6 mA']) assert.ok(guide.includes(reading));
+  }
 });
 
 test('both lab pages expose five DMM modes and exercises and all new component controls', () => {

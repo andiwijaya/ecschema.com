@@ -11,6 +11,7 @@ import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
 import { templates } from '../lab-assets/templates.mjs';
+import { tutorial, tutorialImage } from './tutorial-content.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -23,12 +24,20 @@ const digest = createHash('sha256');
 for (const [file, bytes] of assets) digest.update(file).update(bytes);
 const version = digest.digest('hex').slice(0, 12);
 const labAsset = file => `/lab-assets/${version}/${file}`;
+const tutorialShot = (lang, shot) => {
+  const { file, width, height } = tutorialImage(lang, shot);
+  return { src: labAsset(file), width, height };
+};
+const screenshot = ({ src, width, height }, alt) =>
+  `<img src="${src}" width="${width}" height="${height}" alt="${eh(alt)}" loading="lazy" decoding="async">`;
 const pagePath = (lang, suffix = '') => `/${lang}/${suffix}`;
 const labPath = lang => pagePath(lang, 'lab/');
 const troubleshootingPath = lang => pagePath(lang, 'lab/troubleshooting/');
 const lessonsPath = lang => pagePath(lang, 'circuits/');
 const articlePath = (lang, slug) => `${lessonsPath(lang)}${slug}/`;
 const privacyPath = lang => pagePath(lang, 'privacy/');
+const tutorialPath = lang => pagePath(lang, 'tutorial/');
+const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
 const assetPath = file => resolve(output, file.replace(/^\//, ''));
 const eh = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -43,7 +52,7 @@ const copy = {
     articleIndex: 'DC circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
     privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
-    analyticsText: 'If you allow Analytics, Google Analytics measures page visits. ECSchema uses its reporting to understand which pages are used. Analytics is optional and you can change your choice any time using the Analytics preferences button.',
+    analyticsText: 'If you allow Analytics, Google Analytics measures page visits and clicks that open the beginner’s guide or its lab exercise. You can change your choice using the Analytics preferences button.',
     analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
@@ -55,7 +64,7 @@ const copy = {
     articleIndex: 'Artikel rangkaian DC', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
     privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
-    analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman. ECSchema memakai laporannya untuk memahami halaman mana yang digunakan. Analytics bersifat opsional dan pilihan Anda bisa diubah kapan saja lewat tombol Preferensi Analytics.',
+    analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik yang membuka panduan pemula atau latihan labnya. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.',
     analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, dioda, LED, dan transistor melalui contoh interaktif dan pengukuran.'
   }
 };
@@ -103,7 +112,7 @@ function shareDialog(lang) {
 </dialog>`;
 }
 
-function shell({ lang, path, title, description, content, bodyClass = 'lesson-page', module, current, noindex = false }) {
+function shell({ lang, path, title, description, content, bodyClass = 'lesson-page', module, current, noindex = false, shareImage }) {
   const c = copy[lang];
   const t = strings[lang];
   const canonical = origin + path(lang);
@@ -118,6 +127,7 @@ ${alternates}
 ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
 <meta property="og:type" content="${current === 'article' ? 'article' : 'website'}"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="${eh(title)}"><meta property="og:description" content="${eh(description)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${lang === 'id' ? 'id_ID' : 'en_US'}">
+${shareImage ? `<meta property="og:image" content="${eh(origin + shareImage.src)}"><meta property="og:image:width" content="${shareImage.width}"><meta property="og:image:height" content="${shareImage.height}"><meta property="og:image:alt" content="${eh(shareImage.alt)}">` : ''}
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
 <script defer src="${labAsset('analytics.js')}"></script>
@@ -145,11 +155,17 @@ function exampleCards(lang, inLab) {
 
 function home(lang) {
   const c = copy[lang];
+  const guide = tutorial[lang];
   return shell({ lang, path: pagePath, title: c.homeTitle, description: c.description, module: 'share.mjs', content: `
 <main id="main-content">
   <section class="home-lab" aria-labelledby="home-headline">
     <div><h1 id="home-headline">${eh(c.headline)}</h1><p>${eh(c.homeText)}</p><div class="detail-actions">${callToAction(labPath(lang), c.launch, 'prominent')} ${callToAction(lessonsPath(lang), c.explore)}</div></div>
     <img src="${labAsset('preview.svg')}" alt="${eh(c.preview)}" width="640" height="400" fetchpriority="high">
+  </section>
+  <section class="tutorial-promo" aria-labelledby="tutorial-promo-title">
+    <div><h2 id="tutorial-promo-title">${eh(guide.promoTitle)}</h2><p>${eh(guide.promoText)}</p>
+      <a class="lab-link prominent" href="${tutorialPath(lang)}" data-analytics-event="tutorial_promo_click">${eh(guide.promoLink)}</a></div>
+    ${screenshot(tutorialShot(lang, 'meter'), '')}
   </section>
   <section class="lab-main examples home-examples" aria-labelledby="home-examples"><h2 id="home-examples">${eh(c.practice)}</h2><p>${eh(c.practiceText)}</p><div class="example-grid">${exampleCards(lang, false)}</div></section>
 </main>
@@ -170,7 +186,7 @@ function lab(lang, troubleshooting = false) {
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page${troubleshooting ? ' mission-page' : ''}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
 <main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}>
-  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links"><p>${eh(troubleshooting ? s.intro : t.heading)}</p>${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
+  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links"><p>${eh(troubleshooting ? s.intro : t.heading)}</p>${troubleshooting ? '' : callToAction(tutorialPath(lang), tutorial[lang].title)}${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
   ${troubleshooting ? missionCatalog(lang) : ''}
   <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ''}>
     ${troubleshooting ? missionBrief(s) : ''}
@@ -454,9 +470,36 @@ function lessonPage(lang, lesson) {
     ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
+    ${lesson.slug === 'ohms-law' ? `<p><a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>` : ''}
     ${lesson.related?.length ? `<h2>${eh(powerStrings[lang].related)}</h2><ul>${lesson.related.map(slug =>
       `<li><a href="${articlePath(lang, slug)}">${eh(templates.find(item => item.slug === slug)[lang][0])}</a></li>`).join('')}</ul>` : ''}
   </article>
+</main>
+${shareDialog(lang)}` });
+}
+
+function tutorialPage(lang) {
+  const t = strings[lang];
+  const guide = tutorial[lang];
+  const start = `<a class="lab-link prominent" href="${ohmsLab(lang)}" data-analytics-event="tutorial_lab_open">${eh(guide.cta)}</a>`;
+  return shell({ lang, path: tutorialPath, title: guide.title, description: guide.intro, module: 'share.mjs', current: 'article',
+    shareImage: { ...tutorialShot(lang, 'meter'), alt: lang === 'id' ? 'Multimeter lab mengukur tegangan resistor sebesar 12 V.' : 'The lab multimeter measures 12 V across a resistor.' }, content: `
+<main class="tutorial-page" id="main-content">
+  <header class="tutorial-hero">
+    <h1>${eh(guide.title)}</h1><p>${eh(guide.intro)}</p>
+    <div class="detail-actions">${start} ${shareButton(tutorialPath(lang), t.share, guide.title)}</div>
+  </header>
+  <nav class="tutorial-contents" aria-label="${eh(guide.content)}"><ol>${guide.steps.map(([id, title]) =>
+    `<li><a href="#${id}">${eh(title)}</a></li>`).join('')}</ol></nav>
+  ${guide.steps.map(([id, title, instructions, figures], index) => `
+  <section class="tutorial-step" id="${id}" aria-labelledby="${id}-heading">
+    <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
+    <ol class="tutorial-instructions">${instructions.map(instruction => `<li>${eh(instruction)}</li>`).join('')}</ol>
+    <div class="tutorial-figures${figures.length === 3 ? ' tutorial-figures-phones' : ''}">
+      ${figures.map(([shot, caption]) => `<figure${/phone|wire-/.test(shot) ? ' class="tutorial-phone"' : ''}>${screenshot(tutorialShot(lang, shot), caption)}<figcaption>${eh(caption)}</figcaption></figure>`).join('')}
+    </div>
+  </section>`).join('')}
+  <div class="tutorial-next detail-actions">${start} ${callToAction(`${labPath(lang)}#meter-practice`, guide.meter)} ${callToAction(articlePath(lang, 'ohms-law'), guide.article)}</div>
 </main>
 ${shareDialog(lang)}` });
 }
@@ -477,9 +520,10 @@ for (const lang of ['en', 'id']) {
   pages.set(troubleshootingPath(lang), lab(lang, true));
   pages.set(lessonsPath(lang), lessonIndex(lang));
   pages.set(privacyPath(lang), privacy(lang));
+  pages.set(tutorialPath(lang), tutorialPage(lang));
   for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
 }
-const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
+const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}

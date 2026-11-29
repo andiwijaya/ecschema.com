@@ -135,6 +135,43 @@
 .scope-thresholds { padding:6px 10px; margin:8px 0; border:1px solid #426565; border-radius:7px; }
 .scope-thresholds h4 { margin:0 0 4px; font-size:.88rem; }
 .scope-thresholds dd,#bjt-logic-values { font-family:var(--lab-mono); }
+
+.tutorial-promo {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:clamp(16px,4vw,48px); align-items:center;
+  max-width:1120px; margin:12px auto 26px; padding:clamp(17px,3vw,31px); border:1px solid #c8ddda; border-radius:15px;
+  background:#e8f5f1;
+}
+.tutorial-promo h2 { margin:0; font-size:clamp(1.3rem,2.5vw,1.9rem); line-height:1.16; }
+.tutorial-promo p { margin:8px 0 14px; color:#345557; max-width:51ch; }
+.tutorial-promo img { width:100%; height:224px; object-fit:cover; object-position:top; background:#132f32; border-radius:10px; }
+.tutorial-page { width:min(100% - 36px,1000px); margin:0 auto; padding:32px 0 50px; }
+.tutorial-hero { padding:clamp(20px,4vw,42px); border:1px solid #b8d6cf; border-radius:16px; background:#e8f5ef; }
+.tutorial-hero h1 { margin:0; font-size:clamp(2rem,5vw,3.45rem); line-height:1.06; letter-spacing:-.04em; }
+.tutorial-hero p { max-width:55ch; margin:12px 0 18px; color:#335455; }
+.tutorial-contents { margin:16px 0 9px; padding:13px 17px; border:1px solid #d5e2e0; border-radius:10px; background:#fff; }
+.tutorial-contents ol { display:flex; flex-wrap:wrap; gap:6px 32px; margin:0; padding-left:20px; }
+.tutorial-contents a { color:#075d52; text-underline-offset:3px; }
+.tutorial-step { margin-top:22px; padding:clamp(15px,3vw,28px); border:1px solid #d5e2e0; border-radius:14px; background:#fff; scroll-margin-top:14px; }
+.tutorial-step h2 { margin:0 0 10px; font-size:clamp(1.3rem,2.4vw,1.78rem); line-height:1.23; }
+.tutorial-instructions { max-width:77ch; padding-left:22px; margin:0 0 16px; }
+.tutorial-instructions li + li { margin-top:7px; }
+.tutorial-figures { display:flex; align-items:flex-start; flex-wrap:wrap; gap:14px; }
+.tutorial-figures figure { max-width:100%; min-width:0; margin:0; }
+.tutorial-figures img { display:block; width:auto; max-width:100%; height:auto; border:1px solid #c8d8d5; border-radius:9px; }
+.tutorial-figures figcaption { color:#405b5c; font-size:.86rem; margin:6px 0 0; }
+.tutorial-figures .tutorial-phone { width:min(100%,300px); }
+.tutorial-figures-phones { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tutorial-next { margin-top:18px; flex-wrap:wrap; }
+@media (max-width:1160px) { .tutorial-promo { margin-left:18px; margin-right:18px; } }
+@media (max-width:670px) {
+  .tutorial-promo { grid-template-columns:1fr; margin-left:9px; margin-right:9px; }
+  .tutorial-promo img { height:174px; }
+  .tutorial-page { width:calc(100% - 18px); padding-top:16px; }
+  .tutorial-contents ol { display:block; }
+  .tutorial-contents li + li { margin-top:5px; }
+  .tutorial-figures-phones { grid-template-columns:1fr; }
+  .tutorial-figures .tutorial-phone { margin-inline:auto; }
+}
 .ic-mark { fill:#e1f4eb; font:600 15px var(--lab-mono); pointer-events:none; }
 .pin-letter.ic-pin { font-size:11px; }
 .tool:is([data-tool=opamp],[data-tool=timer555],[data-tool=regulator]) > span { overflow-wrap:anywhere; }
