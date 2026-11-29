@@ -107,7 +107,7 @@ test('both lab pages expose five DMM modes and exercises and all new component c
       assert.ok(html.includes(`data-meter-lesson="${mode}"`));
     }
     for (const type of ['diode', 'led', 'npn', 'pnp']) assert.ok(html.includes(`data-tool="${type}"`));
-    assert.match(html, /aria-expanded="false" aria-controls="meter-panel"/);
+    assert.match(html, /id="multimeter-tab" role="tab" aria-controls="multimeter-pane"/);
     assert.match(html, /<output id="meter-value" aria-label="[^"]+" aria-live="polite"/);
     assert.ok(html.includes('<option value="v-ohm">V/Ω</option><option value="amp">A/mA</option>'));
     assert.ok(html.includes('data-tool="meter-red"') && html.includes('data-tool="meter-black"'));
@@ -141,7 +141,7 @@ test('the free lab links each responsive workspace toggle to a panel and keeps c
     const lab = read(`${lang}/lab/index.html`);
     assert.match(lab, /<section id="workbench"[^>]* data-workspace>/);
     assert.match(lab, /<link rel="stylesheet" href="[^"]+\/workspace\.css">/);
-    for (const panel of ['controls', 'parts', 'inspector']) {
+    for (const panel of ['controls', 'parts', 'inspector', 'instruments', 'practice']) {
       assert.ok(lab.includes(`data-workspace-toggle="${panel}" aria-controls="workspace-${panel}"`));
       assert.equal(lab.split(`id="workspace-${panel}"`).length, 2);
     }
@@ -149,7 +149,10 @@ test('the free lab links each responsive workspace toggle to a panel and keeps c
       assert.equal(lab.split(`data-action="${action}"`).length, 2);
     }
     assert.match(lab, /href="#workspace-results"/);
-    assert.match(lab, /id="workspace-results"[\s\S]*id="scope-panel"/);
+    assert.match(lab, /id="oscilloscope-pane"[\s\S]*id="scope-panel"/);
+    assert.match(lab, /id="workspace-practice"[^>]* hidden>/);
+    assert.match(lab, /data-workspace-fullscreen aria-pressed="false"/);
+    assert.match(lab, /aria-controls="workspace-lesson-notes"/);
     assert.doesNotMatch(read(`${lang}/lab/troubleshooting/index.html`), /data-workspace|workspace\.css/);
   }
 });

@@ -12,10 +12,10 @@
 <meta property="og:title" content="Misi troubleshooting"><meta property="og:description" content="Gunakan multimeter untuk mencari penyebab gangguan, lalu perbaiki dan uji rangkaiannya."><meta property="og:url" content="https://ecschema.com/id/lab/troubleshooting/"><meta property="og:locale" content="id_ID">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/c5e9b457172c/base.css"><link rel="stylesheet" href="/lab-assets/c5e9b457172c/lab.css">
-<link rel="stylesheet" href="/lab-assets/c5e9b457172c/site-search.css">
+<link rel="stylesheet" href="/lab-assets/44e0bae7618f/base.css"><link rel="stylesheet" href="/lab-assets/44e0bae7618f/lab.css">
+<link rel="stylesheet" href="/lab-assets/44e0bae7618f/site-search.css">
 
-<script defer src="/lab-assets/c5e9b457172c/analytics.js"></script>
+<script defer src="/lab-assets/44e0bae7618f/analytics.js"></script>
 </head>
 <body class="lab-page mission-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,7 +42,7 @@
     <div class="lab-layout">
       
       <section class="canvas-panel" aria-labelledby="circuit-name">
-        <div class="canvas-header"><h2 id="circuit-name">Hukum Ohm</h2><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Geser kanvas</span></button> <button class="lab-button " data-action="enlarge" aria-label="Perbesar" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Perkecil" type="button">−</button><button class="lab-button " data-action="fit" type="button">Paskan rangkaian</button></div></div>
+        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">Hukum Ohm</h2></div><div class="tool-group"><button class="lab-button" data-tool="pan" aria-pressed="false" type="button"><span>Geser kanvas</span></button> <button class="lab-button " data-action="enlarge" aria-label="Perbesar" type="button">+</button><button class="lab-button " data-action="shrink" aria-label="Perkecil" type="button">−</button><button class="lab-button " data-action="fit" type="button">Paskan rangkaian</button></div></div>
         <div class="meter-dock" id="mission-meter">
     <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">Multimeter</button></div>
     <section class="meter-panel" id="meter-panel" aria-label="Multimeter" hidden>
@@ -63,8 +63,7 @@
     <button class="lab-button meter-detach" data-action="meter-remove-black" type="button" aria-label="Lepas probe hitam" title="Lepas probe hitam"><span aria-hidden="true">×</span></button>
   </div></div>
       <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#mission-notebook">Bukti pengukuran</a></div>
-    </section>
-    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Pembacaan multimeter" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+    </section><div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Pembacaan multimeter" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
     <div class="mission-record"><button class="lab-button" type="button" data-mission-action="record" disabled>Catat pembacaan</button><span id="mission-record-note" role="status"></span></div>
   </div>
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Pilih komponen, lalu ketuk kisi.</p></div>
@@ -95,6 +94,7 @@
   </section>
         <section><div class="status-heading"><h2>Simulasi</h2><span id="simulation-state" class="status-badge" role="status">Siap</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
       </aside>
+      
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">Tegangan pada multimeter adalah tegangan probe merah dikurangi COM. Daya baterai negatif berarti baterai memasok daya.</p>
     <section class="mission-review lab-panel" id="mission-review" aria-labelledby="mission-review-heading" hidden>
@@ -102,7 +102,6 @@
     <table><thead><tr><th scope="col">Pengukuran</th><th scope="col">Sebelum</th><th scope="col">Sesudah</th></tr></thead><tbody id="mission-review-values"></tbody></table>
   </section>
   </section>
-  
 </main>
 
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
@@ -116,8 +115,8 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/c5e9b457172c/site-search.mjs"></script>
-<script type="module" src="/lab-assets/c5e9b457172c/lab.mjs"></script>
+<script type="module" src="/lab-assets/44e0bae7618f/site-search.mjs"></script>
+<script type="module" src="/lab-assets/44e0bae7618f/lab.mjs"></script>
 
 </body>
 </html>

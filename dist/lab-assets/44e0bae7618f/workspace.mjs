@@ -1,0 +1,182 @@
+function dockTabs(dock, change) {
+  const buttons = [...dock.querySelectorAll('[role=tab]')];
+  let selected = buttons[0];
+  function select(button, moveFocus = false) {
+    selected = button;
+    for (const tab of buttons) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+    if (moveFocus) selected.focus();
+    change?.(selected.id);
+  }
+  for (const button of buttons) {
+    button.addEventListener('click', () => select(button));
+    button.addEventListener('keydown', event => {
+      const current = buttons.indexOf(button);
+      const offsets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: buttons.length - 1 };
+      if (!Object.hasOwn(offsets, event.key)) return;
+      event.preventDefault();
+      select(buttons[(offsets[event.key] + buttons.length) % buttons.length], true);
+    });
+  }
+  return {
+    select(id) { select(document.getElementById(id)); },
+    current: () => selected.id
+  };
+}
+
+export function initializeWorkspace(workspace, { onMeter, preferScope }) {
+  const compact = matchMedia('(max-width: 900px)');
+  const toggles = new Map([...workspace.querySelectorAll('[data-workspace-toggle]')].map(button => [
+    button.dataset.workspaceToggle, { button, panel: document.getElementById(button.getAttribute('aria-controls')) }
+  ]));
+  const left = workspace.querySelector('.workspace-left');
+  const fullscreen = workspace.querySelector('[data-workspace-fullscreen]');
+  const [enterLabel, exitLabel] = fullscreen.querySelectorAll('[data-fullscreen-label]');
+  const guide = workspace.querySelector('[data-workspace-guide]');
+  const notes = workspace.querySelector('#workspace-lesson-notes');
+  let desktop = new Set(['controls', 'parts', 'inspector']);
+  let overlay = null;
+  let saved = null;
+  let nativeActive = false;
+
+  const instruments = dockTabs(toggles.get('instruments').panel, id => {
+    if (id === 'multimeter-tab' && openPanels().has('instruments')) onMeter();
+  });
+  const practice = dockTabs(toggles.get('practice').panel);
+
+  function openPanels() {
+    return compact.matches || saved ? new Set(overlay ? [overlay] : []) : desktop;
+  }
+
+  function render() {
+    const open = openPanels();
+    for (const [key, { button, panel }] of toggles) {
+      const visible = open.has(key);
+      if (!visible && panel.contains(document.activeElement)) button.focus({ preventScroll: true });
+      panel.hidden = !visible;
+      button.setAttribute('aria-expanded', String(visible));
+    }
+    left.hidden = !open.has('controls') && !open.has('parts');
+    workspace.toggleAttribute('data-fullscreen', Boolean(saved));
+    fullscreen.setAttribute('aria-pressed', String(Boolean(saved)));
+    enterLabel.hidden = Boolean(saved);
+    exitLabel.hidden = !saved;
+  }
+
+  function show(key) {
+    if (compact.matches || saved) overlay = key;
+    else {
+      if (key === 'inspector') desktop.delete('instruments');
+      if (key === 'instruments') desktop.delete('inspector');
+      desktop.add(key);
+    }
+    render();
+    if (key === 'instruments' && instruments.current() === 'multimeter-tab') onMeter();
+  }
+
+  function close(key) {
+    if (compact.matches || saved) {
+      if (overlay === key) overlay = null;
+    } else desktop.delete(key);
+    render();
+  }
+
+  for (const [key, { button }] of toggles) button.addEventListener('click', () => {
+    if (openPanels().has(key)) close(key);
+    else show(key);
+  });
+  compact.addEventListener('change', () => {
+    if (!saved) overlay = null;
+    render();
+  });
+  fullscreen.addEventListener('click', () => {
+    if (saved) {
+      leaveFullscreen();
+      return;
+    }
+    saved = { overlay, scroll: window.scrollY };
+    overlay = null;
+    render();
+    if (document.fullscreenEnabled && workspace.requestFullscreen) workspace.requestFullscreen().catch(() => {});
+  });
+
+  function leaveFullscreen() {
+    if (!saved) return;
+    const { overlay: previous, scroll } = saved;
+    overlay = previous;
+    saved = null;
+    render();
+    if (document.fullscreenElement === workspace) document.exitFullscreen().catch(() => {});
+    window.scrollTo({ top: scroll, behavior: 'instant' });
+    fullscreen.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement === workspace) {
+      nativeActive = true;
+      if (!saved) document.exitFullscreen().catch(() => {});
+    } else if (nativeActive) {
+      nativeActive = false;
+      leaveFullscreen();
+    }
+  });
+
+  workspace.addEventListener('click', event => {
+    const closeButton = event.target.closest('[data-workspace-close]');
+    if (closeButton) close(closeButton.dataset.workspaceClose);
+    if (!compact.matches && !saved) return;
+    if (event.target.closest('#workspace-parts button[data-tool], #workspace-controls [data-action=new]')) close(overlay);
+    if (event.target.closest('#workspace-instruments button[data-tool]')) close('instruments');
+  });
+  workspace.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
+    if (overlay) close(overlay);
+    else if (openPanels().has('practice')) close('practice');
+    else if (saved) leaveFullscreen();
+    else return;
+    event.preventDefault();
+  });
+
+  function revealLink() {
+    const id = location.hash.slice(1);
+    if (id !== 'examples' && !/^meter-practice(?:-[a-z]+)?$/.test(id)) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    practice.select(id === 'examples' ? 'circuit-examples-tab' : 'meter-exercises-tab');
+    show('practice');
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', revealLink);
+  workspace.addEventListener('click', event => {
+    if (event.target.closest('a[href="#meter-practice"]') && location.hash === '#meter-practice') revealLink();
+  });
+  guide.addEventListener('click', () => {
+    notes.hidden = !notes.hidden;
+    guide.setAttribute('aria-expanded', String(!notes.hidden));
+  });
+  render();
+  if (preferScope) instruments.select('oscilloscope-tab');
+  revealLink();
+
+  return {
+    inspect() {
+      if (compact.matches) show('inspector');
+    },
+    loaded(preferScope) {
+      close('practice');
+      instruments.select(preferScope ? 'oscilloscope-tab' : 'multimeter-tab');
+      if (!saved) workspace.scrollIntoView({ block: 'start' });
+    },
+    setInstructions(text) {
+      if (notes.textContent === text) return;
+      notes.textContent = text;
+      notes.hidden = true;
+      guide.hidden = !text;
+      guide.setAttribute('aria-expanded', 'false');
+    }
+  };
+}

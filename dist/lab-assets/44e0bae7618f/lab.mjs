@@ -22,7 +22,6 @@ import './share.mjs';
 const $ = selector => document.querySelector(selector);
 const page = $('#lab');
 const troubleshooting = page.hasAttribute('data-troubleshooting');
-const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'));
 const board = $('#schematic');
 const language = document.documentElement.lang;
 const t = strings[language];
@@ -82,6 +81,10 @@ if (!troubleshooting) {
   } catch { /* A damaged or unavailable session draft does not block the lab. */ }
 }
 state.camera = circuitBounds(state.circuit);
+const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'), {
+  preferScope: state.scopeOpen,
+  onMeter() { state.meterOpen = true; renderMeter(); }
+});
 
 function element(tag, content, properties = {}) {
   const node = document.createElement(tag);
@@ -301,6 +304,9 @@ function render() {
     $('[data-action=undo]').disabled = !state.past.length;
     $('[data-action=redo]').disabled = !state.future.length;
     $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
+    const exercise = meterLessons.find(item => `dmm-${item.mode}` === state.lesson);
+    const example = templates.find(item => item.slug === state.lesson);
+    workspace.setInstructions(exercise?.[language].step ?? example?.[language][3] ?? '');
   }
   updateTimeControls();
   for (const control of document.querySelectorAll('[data-tool]')) {
@@ -308,7 +314,9 @@ function render() {
   }
   for (const card of document.querySelectorAll('[data-example-card]')) card.classList.toggle('current', card.dataset.exampleCard === state.lesson);
   for (const control of document.querySelectorAll('[data-example]')) control.setAttribute('aria-pressed', String(control.dataset.example === state.lesson));
-  const note = state.pending ? t.pending : activeScopeLead() ? sc.picking : activeMeterLead() || ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
+  const lead = activeMeterLead();
+  const note = state.pending ? t.pending : activeScopeLead() ? sc.picking : lead ? m.picking(lead)
+    : ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
     : state.tool && state.tool !== 'pan' ? t.place : troubleshooting ? s.boardHelp : t.zoomNote;
   $('#canvas-instruction').textContent = note;
   $('#blank-board').hidden = Boolean(state.circuit.components.length || state.circuit.junctions.length);
@@ -784,8 +792,10 @@ function renderMeter() {
   meterText('meter-connection', connectedAsBranch ? m.branch : m.attachment(attached, m.modes[mode]));
   meterText('meter-value', status === 'open' ? 'OL' : formatMeterValue(reading?.value, mode, language));
   meterText('meter-status', statusMessage);
-  $('#meter-panel').hidden = !state.meterOpen;
-  $('[data-action=meter-toggle]').setAttribute('aria-expanded', String(state.meterOpen));
+  if (troubleshooting) {
+    $('#meter-panel').hidden = !state.meterOpen;
+    $('[data-action=meter-toggle]').setAttribute('aria-expanded', String(state.meterOpen));
+  }
   $('#meter-mode').value = mode;
   $('#meter-port').value = port;
   const sound = $('[data-action=meter-sound]');
@@ -1274,7 +1284,7 @@ for (const control of document.querySelectorAll('[data-meter-lesson]')) {
   control.addEventListener('click', () => {
     const lesson = meterLessons.find(item => item.mode === control.dataset.meterLesson);
     load(meterLessonCircuit(lesson, language), `dmm-${lesson.mode}`, true);
-    $('#workbench').scrollIntoView({ block: 'start' });
+    workspace.loaded(false);
     announce(t.loaded);
   });
 }
@@ -1284,7 +1294,7 @@ for (const control of document.querySelectorAll('[data-example]')) {
     const example = templates.find(item => item.slug === slug);
     const circuit = templateCircuit(slug, language);
     load(circuit, slug, Boolean(circuit.meter), example?.type && !example.transient ? 'running' : 'ready');
-    $('#workbench').scrollIntoView({ block: 'start' });
+    workspace.loaded(state.scopeOpen);
     announce(t.loaded);
   });
 }

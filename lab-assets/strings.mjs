@@ -313,7 +313,7 @@ export const icStrings = {
   }
 };
 export const workspaceStrings = {
-  en: { panels: 'Workspace panels', controls: 'Controls', focus: 'Focus canvas', results: 'Simulation results', back: 'Back to canvas' },
-  id: { panels: 'Panel ruang kerja', controls: 'Kontrol', focus: 'Fokus kanvas', results: 'Hasil simulasi', back: 'Kembali ke kanvas' }
+  en: { panels: 'Workspace panels', controls: 'Controls', instruments: 'Instruments', practice: 'Practice', guide: 'Instructions', detail: 'Details', fullscreen: 'Full screen', exitFullscreen: 'Exit full screen', results: 'Simulation results', back: 'Back to canvas' },
+  id: { panels: 'Panel ruang kerja', controls: 'Kontrol', instruments: 'Alat ukur', practice: 'Latihan', guide: 'Petunjuk', detail: 'Detail', fullscreen: 'Layar penuh', exitFullscreen: 'Keluar layar penuh', results: 'Hasil simulasi', back: 'Kembali ke kanvas' }
 };
 

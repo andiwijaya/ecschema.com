@@ -221,7 +221,7 @@ function lab(lang, troubleshooting = false) {
   const bjt = transistorStrings[lang];
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
-  const panelToggle = (panel, label) => `<button class="lab-button workspace-toggle" type="button" data-workspace-toggle="${panel}" aria-controls="workspace-${panel}" aria-expanded="true">${eh(label)}</button>`;
+  const panelToggle = (panel, label, expanded = true) => `<button class="lab-button workspace-toggle" type="button" data-workspace-toggle="${panel}" aria-controls="workspace-${panel}" aria-expanded="${expanded}">${eh(label)}</button>`;
   const run = controls([['start', t.start, 'prominent'], ['stop', t.stop]]);
   const simulationTools = `<div class="transient-controls" id="transient-controls" aria-label="${eh(tr.controls)}" hidden>
       <label>${eh(tr.time)} <output id="transient-clock" class="transient-clock" aria-live="off">0 s</output></label>
@@ -249,11 +249,11 @@ function lab(lang, troubleshooting = false) {
       <div class="tool-group">${run}${labButton('reset', t.reset)}</div>
     </div>` : `<div class="workspace-ribbon">
       <div class="workspace-tabs" role="group" aria-label="${eh(w.panels)}">
-        ${panelToggle('controls', w.controls)}${panelToggle('parts', t.parts)}${panelToggle('inspector', t.inspect)}
-        <button class="lab-button workspace-focus" type="button" data-workspace-focus aria-pressed="false">${eh(w.focus)}</button>
+        ${panelToggle('controls', w.controls)}${panelToggle('parts', t.parts)}${panelToggle('instruments', w.instruments, false)}${panelToggle('practice', w.practice, false)}
       </div>
       <a class="workspace-output-link" href="#workspace-results">${eh(w.results)} <span aria-hidden="true">↓</span></a>
       <div class="tool-group workspace-run">${run}</div>
+      <button class="lab-button workspace-fullscreen" type="button" data-workspace-fullscreen aria-pressed="false"><span data-fullscreen-label>${eh(w.fullscreen)}</span><span data-fullscreen-label hidden>${eh(w.exitFullscreen)}</span></button>
     </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     <div class="lab-layout">
@@ -271,8 +271,8 @@ function lab(lang, troubleshooting = false) {
         </div></div></section>
       </div>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
-        <div class="canvas-header"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2><div class="tool-group">${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
-        ${troubleshooting ? meterPanel(lang, true) : `<div class="workspace-instruments">${meterPanel(lang, false)}${scopeTools(lang)}</div>`}
+        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', w.detail)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
+        ${troubleshooting ? meterPanel(lang, true) : `<div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p>${meterSummary(m)}</div>`}
         <div class="board-shell"><svg id="schematic" role="group" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(t.empty)}</p></div>
         <div class="canvas-footer"><span id="canvas-instruction" aria-live="polite">${eh(troubleshooting ? s.boardHelp : t.zoomNote)}</span>${troubleshooting ? '' : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}`}</div>
       </section>
@@ -285,17 +285,14 @@ function lab(lang, troubleshooting = false) {
         </section>`}
         <section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
       </aside>
+      ${troubleshooting ? '' : instrumentDock(lang) + practiceDock(lang)}
     </div>
     <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
     ${troubleshooting ? missionReport(s) : `<div class="workspace-output" id="workspace-results">
       <div class="workspace-output-heading"><h2>${eh(w.results)}</h2><a href="#workbench">${eh(w.back)} <span aria-hidden="true">↑</span></a></div>
-      ${sketchPanel(micro) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + scopePanel(lang) + transientPanel(tr)}
+      ${sketchPanel(micro) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + transientPanel(tr)}
     </div>`}
   </section>
-  ${troubleshooting ? '' : `
-  ${exampleShelf({ lang, id: 'meter-practice', title: m.practice, description: m.practiceIntro,
-    cards: meterLessons.map(lesson => `<article class="example-card" id="meter-practice-${lesson.mode}"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })}
-  ${exampleShelf({ lang, id: 'examples', title: t.titleExamples, cards: exampleCards(lang, true) })}`}
 </main>
 ${troubleshooting ? '' : `${shareDialog(lang)}
 <dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">
@@ -312,6 +309,37 @@ ${troubleshooting ? '' : `${shareDialog(lang)}
   ${dialogClose(t.close)}<h2 id="export-title">${eh(t.export)}</h2><label for="export-text">${eh(t.jsonValue)}</label><textarea id="export-text" readonly spellcheck="false"></textarea>
   <div class="detail-actions">${labButton('download', t.download, 'prominent')}</div>
 </dialog>`}` });
+}
+
+function workspaceDock(id, title, close, tabs) {
+  const panelId = `workspace-${id}`;
+  return `<aside class="workspace-dock" id="${panelId}" aria-label="${eh(title)}" hidden>
+    <div class="workspace-dock-bar">
+      <div class="workspace-dock-tabs" role="tablist" aria-label="${eh(title)}">${tabs.map(([key, label], index) =>
+        `<button class="lab-button" type="button" id="${key}-tab" role="tab" aria-controls="${key}-pane" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}">${eh(label)}</button>`).join('')}</div>
+      <button class="lab-button workspace-dock-close" type="button" data-workspace-close="${id}" aria-label="${eh(close)}"><span aria-hidden="true">×</span></button>
+    </div>
+    ${tabs.map(([key, , content], index) => `<div class="workspace-dock-content" id="${key}-pane" role="tabpanel" aria-labelledby="${key}-tab"${index === 0 ? '' : ' hidden'}>${content}</div>`).join('')}
+  </aside>`;
+}
+
+function instrumentDock(lang) {
+  const w = workspaceStrings[lang];
+  return workspaceDock('instruments', w.instruments, strings[lang].close, [
+    ['multimeter', meterStrings[lang].title, meterPanel(lang, false)],
+    ['oscilloscope', scopeStrings[lang].title, scopeTools(lang) + scopePanel(lang)]
+  ]);
+}
+
+function practiceDock(lang) {
+  const w = workspaceStrings[lang];
+  const t = strings[lang];
+  const m = meterStrings[lang];
+  return workspaceDock('practice', w.practice, t.close, [
+    ['meter-exercises', m.practice, exampleShelf({ lang, id: 'meter-practice', title: m.practice, description: m.practiceIntro,
+      cards: meterLessons.map(lesson => `<article class="example-card" id="meter-practice-${lesson.mode}"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })],
+    ['circuit-examples', t.circuits, exampleShelf({ lang, id: 'examples', title: t.titleExamples, cards: exampleCards(lang, true) })]
+  ]);
 }
 
 function sketchPanel(t) {
@@ -473,6 +501,10 @@ function missionReport(s) {
   </section>`;
 }
 
+function meterSummary(m) {
+  return `<div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="${eh(m.reading)}" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>`;
+}
+
 function meterPanel(lang, troubleshooting) {
   const m = meterStrings[lang];
   const s = missionStrings[lang];
@@ -481,9 +513,7 @@ function meterPanel(lang, troubleshooting) {
     ${toolButton(`meter-${key}`, choose)}
     <button class="lab-button meter-detach" data-action="meter-remove-${key}" type="button" aria-label="${eh(remove)}" title="${eh(remove)}"><span aria-hidden="true">×</span></button>
   </div>`;
-  return `<div class="meter-dock"${troubleshooting ? ' id="mission-meter"' : ''}>
-    <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button></div>
-    <section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}" hidden>
+  const controls = `<section class="meter-panel" id="meter-panel" aria-label="${eh(m.title)}"${troubleshooting ? ' hidden' : ''}>
       <div class="meter-settings">
         <label for="meter-mode">${eh(m.mode)}<select id="meter-mode">${Object.entries(m.modes).map(([mode, title]) => `<option value="${mode}">${eh(title)}</option>`).join('')}</select></label>
         <label for="meter-port">${eh(m.redPort)}<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
@@ -493,9 +523,12 @@ function meterPanel(lang, troubleshooting) {
       <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>${eh(m.soundError)}</p>
       <div class="meter-leads">${lead('red', m.placeRed, m.removeRed)} ${lead('black', m.placeBlack, m.removeBlack)}</div>
       <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="${troubleshooting ? '#mission-notebook' : '#meter-practice'}">${eh(troubleshooting ? s.evidence : m.practiceLink)}</a></div>
-    </section>
-    <div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="${eh(m.reading)}" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
-    ${troubleshooting ? `<div class="mission-record">${missionButton('record', s.record, 'disabled')}<span id="mission-record-note" role="status"></span></div>` : ''}
+    </section>`;
+  if (!troubleshooting) return controls;
+  return `<div class="meter-dock" id="mission-meter">
+    <div class="meter-strip"><button class="lab-button meter-toggle" data-action="meter-toggle" type="button" aria-expanded="false" aria-controls="meter-panel">${eh(m.title)}</button></div>
+    ${controls}${meterSummary(m)}
+    <div class="mission-record">${missionButton('record', s.record, 'disabled')}<span id="mission-record-note" role="status"></span></div>
   </div>`;
 }
 
@@ -585,7 +618,7 @@ function searchEntries(lang) {
     t.battery, t.resistor, t.capacitor, t.inductor, t.generator, t.diode, t.zener, t.led,
     t.switch, t.changeover, t.relay, t.ground, t.npn, t.pnp, t.mosfet,
     ...integratedTypes.map(type => t[type]), ...boardTypes.map(type => t[type]),
-    m.title, m.practice, Object.values(m.modes), scopeStrings[lang].title, sketchStrings[lang].editor, workspaceStrings[lang].focus
+    m.title, m.practice, Object.values(m.modes), scopeStrings[lang].title, sketchStrings[lang].editor, workspaceStrings[lang].fullscreen
   ]);
   add('articles', 'page', lessonsPath(lang), c.articleIndex, c.listDescription);
   add('troubleshooting', 'page', troubleshootingPath(lang), missionCopy.title, missionCopy.intro, [missionCopy.catalog]);

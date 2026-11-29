@@ -1,4 +1,4 @@
-import { erase } from './model.mjs';
+import { emptyMeter, erase, meterPort } from './model.mjs';
 import { templateCircuit } from './templates.mjs';
 
 export const meterLessons = [
@@ -32,6 +32,7 @@ export const meterLessons = [
 export function meterLessonCircuit(lesson, language) {
   const circuit = templateCircuit(lesson.template, language);
   circuit.name = lesson[language].title;
+  circuit.meter = { ...emptyMeter(), mode: lesson.mode, port: meterPort(lesson.mode) };
   if (['resistance', 'continuity', 'diode'].includes(lesson.mode)) erase(circuit, 'component', 'B1');
   if (lesson.mode === 'diode') circuit.wires = circuit.wires.filter(w => w.a !== 'D1:k' && w.b !== 'D1:k');
   if (lesson.mode === 'resistance') {

@@ -203,7 +203,7 @@ for (const language of ['id', 'en']) {
     for (const lesson of meterLessons) {
       const circuit = meterLessonCircuit(lesson, language);
       assert.equal(circuit.name, lesson[language].title);
-      assert.equal(circuit.meter, null);
+      assert.deepEqual(circuit.meter, { mode: lesson.mode, port: lesson.mode === 'current' ? 'amp' : 'v-ohm', red: null, black: null });
       if (lesson.mode === 'current') {
         const offeredWire = circuit.wires.find(w => w.a === '@top-left' && w.b === 'R1:a');
         erase(circuit, 'wire', offeredWire.id);
