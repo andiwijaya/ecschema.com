@@ -139,6 +139,7 @@ ${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}
 ${content}
 <footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>
 ${module ? scriptTag(module) : ''}
+${current === 'home' || current === 'lab' ? scriptTag('example-shelf.mjs') : ''}
 </body>
 </html>
 `;
@@ -154,10 +155,26 @@ function exampleCards(lang, inLab) {
   }).join('\n');
 }
 
+function exampleShelf({ lang, id, title, description, cards, className = '' }) {
+  const previous = lang === 'id' ? 'Kartu sebelumnya' : 'Previous cards';
+  const next = lang === 'id' ? 'Kartu berikutnya' : 'Next cards';
+  return `<section class="example-shelf${className ? ` ${className}` : ''}" id="${id}" aria-labelledby="${id}-heading" data-example-shelf>
+    <div class="example-shelf-heading">
+      <h2 id="${id}-heading">${eh(title)}</h2>
+      <div class="example-shelf-arrows" hidden>
+        <button class="lab-button" type="button" data-shelf-move="-1" aria-controls="${id}-items" aria-label="${previous}"><span aria-hidden="true">←</span></button>
+        <button class="lab-button" type="button" data-shelf-move="1" aria-controls="${id}-items" aria-label="${next}"><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    ${description ? `<p class="example-shelf-intro">${eh(description)}</p>` : ''}
+    <div class="example-shelf-items" id="${id}-items" role="region" aria-labelledby="${id}-heading" tabindex="0">${cards}</div>
+  </section>`;
+}
+
 function home(lang) {
   const c = copy[lang];
   const guide = tutorial[lang];
-  return shell({ lang, path: pagePath, title: c.homeTitle, description: c.description, module: 'share.mjs', content: `
+  return shell({ lang, path: pagePath, title: c.homeTitle, description: c.description, module: 'share.mjs', current: 'home', content: `
 <main id="main-content">
   <section class="home-lab" aria-labelledby="home-headline">
     <div><h1 id="home-headline">${eh(c.headline)}</h1><p>${eh(c.homeText)}</p><div class="detail-actions">${callToAction(labPath(lang), c.launch, 'prominent')} ${callToAction(lessonsPath(lang), c.explore)}</div></div>
@@ -168,7 +185,7 @@ function home(lang) {
       <a class="lab-link prominent" href="${tutorialPath(lang)}" data-analytics-event="tutorial_promo_click">${eh(guide.promoLink)}</a></div>
     ${screenshot(tutorialShot(lang, 'meter'), '')}
   </section>
-  <section class="lab-main examples home-examples" aria-labelledby="home-examples"><h2 id="home-examples">${eh(c.practice)}</h2><p>${eh(c.practiceText)}</p><div class="example-grid">${exampleCards(lang, false)}</div></section>
+  ${exampleShelf({ lang, id: 'home-examples', title: c.practice, description: c.practiceText, cards: exampleCards(lang, false), className: 'lab-main home-examples' })}
 </main>
 ${shareDialog(lang)}` });
 }
@@ -257,11 +274,10 @@ function lab(lang, troubleshooting = false) {
       ${sketchPanel(micro) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + scopePanel(lang) + transientPanel(tr)}
     </div>`}
   </section>
-  ${troubleshooting ? '' : `<section class="examples meter-practice" id="meter-practice" aria-labelledby="meter-practice-heading">
-    <h2 id="meter-practice-heading">${eh(m.practice)}</h2><p>${eh(m.practiceIntro)}</p>
-    <div class="example-grid">${meterLessons.map(lesson => `<article class="example-card"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('')}</div>
-  </section>
-  <section class="examples" id="examples" aria-labelledby="examples-heading"><h2 id="examples-heading">${eh(t.titleExamples)}</h2><div class="example-grid">${exampleCards(lang, true)}</div></section>`}
+  ${troubleshooting ? '' : `
+  ${exampleShelf({ lang, id: 'meter-practice', title: m.practice, description: m.practiceIntro,
+    cards: meterLessons.map(lesson => `<article class="example-card"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })}
+  ${exampleShelf({ lang, id: 'examples', title: t.titleExamples, cards: exampleCards(lang, true) })}`}
 </main>
 ${troubleshooting ? '' : `${shareDialog(lang)}
 <dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">

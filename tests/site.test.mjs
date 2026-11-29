@@ -65,7 +65,7 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
     const guide = read(`${lang}/tutorial/index.html`);
     const home = read(`${lang}/index.html`);
     assert.ok(home.indexOf('class="home-lab"') < home.indexOf('class="tutorial-promo"'));
-    assert.ok(home.indexOf('class="tutorial-promo"') < home.indexOf('class="lab-main examples home-examples"'));
+    assert.ok(home.indexOf('class="tutorial-promo"') < home.indexOf('id="home-examples"'));
     assert.ok(home.includes(`href="${path}" data-analytics-event="tutorial_promo_click"`));
     assert.ok(read(`${lang}/lab/index.html`).includes(`href="${path}"`));
     assert.ok(read(`${lang}/circuits/ohms-law/index.html`).includes(`href="${path}"`));
@@ -112,6 +112,28 @@ test('both lab pages expose five DMM modes and exercises and all new component c
     assert.ok(html.includes('<option value="v-ohm">V/Ω</option><option value="amp">A/mA</option>'));
     assert.ok(html.includes('data-tool="meter-red"') && html.includes('data-tool="meter-black"'));
   }
+});
+
+test('lab exercises and homepage examples use independent horizontal rows with all card actions', () => {
+  for (const [route, ids] of [
+    ['index.html', ['home-examples']],
+    ...['id', 'en'].flatMap(lang => [
+      [`${lang}/index.html`, ['home-examples']],
+      [`${lang}/lab/index.html`, ['meter-practice', 'examples']]
+    ])
+  ]) {
+    const html = read(route);
+    assert.match(html, /<script type="module" src="[^"]+\/example-shelf\.mjs">/);
+    for (const id of ids) {
+      assert.ok(html.includes(`id="${id}" aria-labelledby="${id}-heading" data-example-shelf`));
+      assert.ok(html.includes(`id="${id}-items" role="region" aria-labelledby="${id}-heading" tabindex="0"`));
+      assert.equal(html.split(`aria-controls="${id}-items"`).length - 1, 2);
+    }
+    assert.equal([...html.matchAll(/data-example-card="/g)].length, templates.length);
+    assert.equal([...html.matchAll(/data-share="[^"]+\?circuit=/g)].length, templates.length);
+    if (ids.includes('meter-practice')) assert.equal([...html.matchAll(/data-meter-lesson="/g)].length, 5);
+  }
+  assert.doesNotMatch(read('id/circuits/index.html'), /data-example-shelf/);
 });
 
 test('the free lab links each responsive workspace toggle to a panel and keeps circuit actions unique', () => {
