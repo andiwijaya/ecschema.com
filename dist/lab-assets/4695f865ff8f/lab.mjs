@@ -318,7 +318,9 @@ function render() {
   const note = state.pending ? t.pending : activeScopeLead() ? sc.picking : lead ? m.picking(lead)
     : ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? t.connect
     : state.tool && state.tool !== 'pan' ? t.place : troubleshooting ? s.boardHelp : t.zoomNote;
-  $('#canvas-instruction').textContent = note;
+  const instruction = $('#canvas-instruction');
+  instruction.textContent = note;
+  instruction.toggleAttribute('data-active', Boolean(state.pending || (state.tool && state.tool !== 'pan')));
   $('#blank-board').hidden = Boolean(state.circuit.components.length || state.circuit.junctions.length);
   board.dataset.tool = state.tool ?? '';
   draw();

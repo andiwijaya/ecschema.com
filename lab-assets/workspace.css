@@ -288,6 +288,9 @@
   [data-workspace] .board-shell { height: clamp(310px, 56svh, 590px); }
   [data-workspace] .canvas-header .lab-button { min-height: 42px; }
   [data-workspace][data-fullscreen] .canvas-header .lab-button { min-height: 38px; }
+  [data-workspace][data-fullscreen] .canvas-footer { padding: 4px 8px; }
+  [data-workspace][data-fullscreen] .canvas-footer :is(.canvas-keys, #canvas-instruction:not([data-active])) { display: none; }
+  [data-workspace][data-fullscreen] .canvas-footer:not(:has(#canvas-instruction[data-active], button:not([hidden]))) { display: none; }
 }
 @media (max-width: 670px) {
   .workbench-page .lab-intro { display: block; }
