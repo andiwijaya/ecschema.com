@@ -536,6 +536,7 @@
 #workbench #workspace-scope[data-expanded] #scope-plot { height: clamp(160px, 39dvh, 460px); }
 #app-scope-tools { padding: 8px; background: #122c31; color: #edf8f3; }
 #app-scope-tools .scope-probes { display: flex; flex-wrap: wrap; gap: 6px; }
+#deck-sketch .sketch-panel { color: #e6f6ee; }
 #deck-diagnostics, .app-empty { padding: 8px 14px; color: var(--app-ink); }
 .app-deck-view:has(> section:not([hidden])) .app-empty { display: none; }
 .app-statusbar { flex: none; min-height: 29px; gap: 8px; padding: 3px 9px; border-top: 1px solid var(--app-line); font-size: .76rem; }
@@ -614,6 +615,10 @@
   .app-bottom > :is(.lab-button, .app-menu > summary), .app-bottom > .app-menu > summary { min-height: 44px; padding: 3px; justify-content: center; font-size: .82rem; }
   .app-bottom > .app-menu > summary { display: flex; align-items: center; border: 1px solid var(--app-line); }
   .app-bottom .app-flyout { inset: auto 0 calc(100% + 3px) auto; }
+  .app-file-dialog .app-file-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-file-dialog .app-file-actions [data-app-command=resume-draft] { grid-column: 1 / -1; }
+  .app-file-dialog .app-file-actions .lab-button { min-width: 0; padding-inline: 4px; }
+  .app-file-dialog #workspace-practice .workspace-dock-content { max-height: none; overflow: visible; }
   .app-statusbar { font-size: .69rem; gap: 4px; padding: 2px 5px; }
   .app-statusbar .status-badge { min-height: 24px; padding: 2px 4px; }
   .app-statusbar #app-selection, .app-statusbar #action-status, #workbench .canvas-footer { display: none; }
@@ -624,4 +629,5 @@
   #workbench .app-deck { min-height: 0; border-top: 0; border-inline-start: 1px solid var(--app-line); }
   #workbench .app-deck-body { flex: 1; height: auto; }
   #workbench .workspace-entry .lab-button { min-height: 32px; }
+  #workbench[data-deck-open] .workspace-cue:has(#canvas-instruction:not([data-active])):not(:has(button:not([hidden]))) { display: none; }
 }

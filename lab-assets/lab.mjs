@@ -398,7 +398,7 @@ function renderDraft() {
       : (language === 'id' ? 'Belum disimpan' : 'Not saved');
   meterText('workspace-draft-status', localStatus);
   status.dataset.dirty = String(state.dirty);
-  $('.workspace-entry').hidden = paths.hidden && resume.hidden;
+  $('.workspace-entry').hidden = paths.hidden;
 }
 
 function renderInstruments() {
