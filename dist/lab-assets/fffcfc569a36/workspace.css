@@ -626,8 +626,10 @@
 }
 @media (max-width: 900px) and (max-height: 500px) {
   #workbench[data-deck-open] .workspace-area { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  #workbench[data-deck-expanded] .workspace-area { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   #workbench .app-deck { min-height: 0; border-top: 0; border-inline-start: 1px solid var(--app-line); }
   #workbench .app-deck-body { flex: 1; height: auto; }
+  #workbench .workspace-scope .scope-panel { grid-template-columns: minmax(0, 1fr); }
   #workbench .workspace-entry .lab-button { min-height: 32px; }
   #workbench[data-deck-open] .workspace-cue:has(#canvas-instruction:not([data-active])):not(:has(button:not([hidden]))) { display: none; }
 }
