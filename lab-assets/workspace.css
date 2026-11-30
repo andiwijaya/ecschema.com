@@ -296,39 +296,15 @@
 .workbench-page:has([data-fullscreen]) { overflow: hidden; }
 [data-workspace][data-fullscreen] .workspace-ribbon { flex: none; border-radius: 0; }
 [data-workspace][data-fullscreen] .workspace-entry { display: none; }
-[data-workspace][data-fullscreen] .workspace-area {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-}
-[data-workspace][data-fullscreen] .lab-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-  border-radius: 0;
-}
-[data-workspace][data-fullscreen] .canvas-panel { display: grid; grid-area: 1 / 1; border-radius: 0; }
-[data-workspace][data-fullscreen] .board-shell { height: auto; }
+/* Fullscreen keeps the same responsive panel layout as the regular workspace. */
 [data-workspace][data-fullscreen] :is(#action-status, .sign-help, .workspace-output, .workspace-output-link) { display: none; }
-[data-workspace][data-fullscreen] :is(.workspace-left, .inspector, #workspace-instruments) {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  bottom: 0;
-  max-height: 100%;
-}
-[data-workspace][data-fullscreen] .workspace-left { left: 0; background: var(--workspace-surface); }
-[data-workspace][data-fullscreen] :is(.inspector, #workspace-instruments) { right: 0; }
 
 @media (max-width: 900px) {
   .workbench-page #lab { padding-inline: 8px; }
   .workspace-ribbon { flex-wrap: wrap; }
   .workspace-ribbon .lab-button { min-height: 41px; }
   [data-workspace] .lab-layout { display: block; height: auto; min-height: 0; }
-  [data-workspace] :is(.workspace-left, .inspector, #workspace-instruments),
-  [data-workspace][data-fullscreen] :is(.workspace-left, .inspector, #workspace-instruments) {
+  [data-workspace] :is(.workspace-left, .inspector, #workspace-instruments) {
     position: fixed;
     z-index: 3;
     inset: auto 6px max(6px, env(safe-area-inset-bottom));
