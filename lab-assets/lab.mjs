@@ -51,6 +51,7 @@ const state = {
 let entryVisible = !circuitParam && !location.hash;
 let recovery = null;
 let draftError = false;
+let savedDocument = null;
 let transient = new TransientRun();
 let transientTimer = null;
 const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
@@ -95,6 +96,8 @@ if (!troubleshooting) {
 }
 state.camera = circuitBounds(state.circuit);
 const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'), {
+  onFiles: () => { $('#open-error').textContent = ''; renderSaved(); },
+  onScope: () => { if (!state.scopeOpen) actions['scope-toggle'](); },
   preferScope: state.scopeOpen,
   onMeter() { state.meterOpen = true; renderMeter(); renderOhmsReading(); }
 });
@@ -278,6 +281,9 @@ function updateTimeControls({ tick = false } = {}) {
   pause.textContent = active ? tr.pause : t.stop;
   $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
+  start.textContent = state.simulation === 'stopped' && active ? (language === 'id' ? 'Lanjut' : 'Resume') : t.start;
+  const appClock = $('#app-clock');
+  appClock.hidden = !active;
   renderICControls();
   renderTransistorControls();
   const enable = microSwitch();
@@ -315,12 +321,15 @@ function updateTimeControls({ tick = false } = {}) {
     displayedClockMilliseconds = elapsed;
     const text = `${clockFormat.format(elapsed / 1000)} s`;
     if (clockText.data !== text) clockText.data = text;
+    meterText('app-clock', text);
   }
 }
 
 function render() {
   $('#circuit-name').textContent = state.circuit.name;
   if (!troubleshooting) {
+    meterText('app-document', state.circuit.name + (state.dirty ? ' •' : ''));
+    meterText('app-selection', state.selection?.id ?? '');
     $('[data-action=undo]').disabled = !state.past.length;
     $('[data-action=redo]').disabled = !state.future.length;
     $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
@@ -337,7 +346,8 @@ function render() {
   for (const control of document.querySelectorAll('[data-example]')) control.setAttribute('aria-pressed', String(control.dataset.example === state.lesson));
   const lead = activeMeterLead();
   const blank = !state.circuit.components.length && !state.circuit.junctions.length;
-  const note = state.pending ? t.pending : activeScopeLead() ? sc.picking : lead ? m.picking(lead)
+  const note = state.tool === 'move-selection' ? (language === 'id' ? 'Pilih posisi baru komponen.' : 'Choose the new component position.')
+    : state.pending ? t.pending : activeScopeLead() ? sc.picking : lead ? m.picking(lead)
     : ['probe-p', 'probe-n'].includes(state.tool) ? t.chooseProbe : state.tool === 'wire' ? ux.firstWire
     : state.tool && state.tool !== 'pan' ? t.place : troubleshooting ? s.boardHelp : blank ? '' : ux.firstWire;
   const instruction = $('#canvas-instruction');
@@ -380,9 +390,14 @@ function renderDraft() {
   const resume = $('[data-action=resume-draft]');
   const status = $('#workspace-draft-status');
   paths.hidden = !entryVisible;
-  resume.hidden = !recovery || recovery.circuit.id === state.circuit.id;
-  meterText('workspace-draft-status', state.dirty ? (draftError ? ux.draftError : ux.draftSaved) : '');
-  status.hidden = !state.dirty;
+  resume.hidden = !recovery || (recovery.circuit.id === state.circuit.id && !entryVisible);
+  for (const fileResume of document.querySelectorAll('[data-app-command=resume-draft]')) fileResume.hidden = resume.hidden;
+  const saved = savedDocument === state.circuit.id;
+  const localStatus = state.dirty ? (draftError ? ux.draftError : ux.draftSaved)
+    : saved ? t.saved : state.lesson ? (language === 'id' ? 'Contoh bawaan' : 'Built-in example')
+      : (language === 'id' ? 'Belum disimpan' : 'Not saved');
+  meterText('workspace-draft-status', localStatus);
+  status.dataset.dirty = String(state.dirty);
   $('.workspace-entry').hidden = paths.hidden && resume.hidden;
 }
 
@@ -724,12 +739,16 @@ function renderInspector() {
   const actions = element('div', undefined, { className: 'detail-actions' });
   const remove = button(t.remove, removeSelection);
   remove.classList.add('danger');
-  if (kind === 'component') actions.append(button(t.rotate, () => change(() => { item.rotation = (item.rotation + 90) % 360; }, { recalc: false })));
+  if (kind === 'component') actions.append(
+    button(t.rotate, () => change(() => { item.rotation = (item.rotation + 90) % 360; }, { recalc: false })),
+    button(language === 'id' ? 'Pindahkan' : 'Move', moveSelection)
+  );
   if (kind === 'component' && Object.hasOwn(boards, item.type)) actions.append(button(sk.edit, () => {
     sketchBoardId = item.id;
     renderSketch();
     $('#sketch-editor-details').open = true;
-    $('#sketch-source').focus();
+    workspace.openDeck('sketch');
+    $('#sketch-source').focus({ preventScroll: true });
   }));
   if (kind === 'wire') actions.append(button(t.branch, () => splitWire(item.id, null)));
   actions.append(remove);
@@ -913,7 +932,16 @@ function renderStatus() {
     const list = element('ul');
     for (const warning of warnings) {
       const message = t[warning.code === 'ground' ? 'groundWarning' : warning.code];
-      list.append(element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? '')));
+      const row = element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? ''));
+      if (!troubleshooting && state.circuit.components.some(item => item.id === warning.id)) {
+        row.append(' ', button(language === 'id' ? `Lihat ${warning.id}` : `Show ${warning.id}`, () => {
+          state.selection = { kind: 'component', id: warning.id };
+          render();
+          workspace.inspect();
+          board.querySelector(`[data-component="${CSS.escape(warning.id)}"]`)?.focus({ preventScroll: true });
+        }));
+      }
+      list.append(row);
     }
     messages.append(list);
   } else messages.append(element('p', hint));
@@ -970,8 +998,9 @@ function chooseTool(tool) {
   render();
 }
 
-function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready', recovered = null) {
+function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simulation = 'ready', recovered = null, saved = false) {
   entryVisible = false;
+  savedDocument = saved ? circuit.id : null;
   change(() => {
     drafts.clear();
     transient = new TransientRun();
@@ -984,6 +1013,15 @@ function removeSelection() {
   const { kind, id } = state.selection;
   change(() => { erase(state.circuit, kind, id); state.selection = null; state.pending = null; });
   announce(t.removed);
+}
+
+function moveSelection() {
+  if (state.selection?.kind !== 'component') return;
+  state.tool = 'move-selection';
+  state.pending = null;
+  if (compactPointer.matches) workspace.closeProperties();
+  render();
+  workspace.revealCanvas();
 }
 
 function choosePin(key) {
@@ -1085,11 +1123,30 @@ function place(point) {
 let gesture = null;
 let ignoreClick = false;
 let frame = 0;
+let pinch = null;
+const touchPoints = new Map();
 function queueDraw() {
   if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); });
 }
 board.addEventListener('pointerdown', event => {
+  if (!troubleshooting && event.pointerType === 'touch') {
+    touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touchPoints.size === 2 && !pinch) {
+      const [a, b] = touchPoints.values();
+      if (gesture?.component && gesture.active) Object.assign(gesture.component, { x: gesture.originalX, y: gesture.originalY });
+      if (gesture?.active) state.camera = gesture.camera;
+      gesture = null;
+      draw();
+      const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      pinch = { center, anchor: world(center.x, center.y), separation: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        camera: { ...state.camera }, scale: board.getScreenCTM().a, pointers: [...touchPoints.keys()] };
+      for (const id of pinch.pointers) board.setPointerCapture(id);
+      ignoreClick = true;
+      return;
+    }
+  }
   if (!event.isPrimary || ![0, 1].includes(event.button)) return;
+  if (state.tool === 'move-selection') return;
   const moving = event.target.closest('[data-component]');
   const panning = event.button === 1 || state.tool === 'pan';
   if (troubleshooting && !panning) return;
@@ -1100,6 +1157,21 @@ board.addEventListener('pointerdown', event => {
   if (component) Object.assign(gesture, { before: record(), originalX: component.x, originalY: component.y });
 });
 board.addEventListener('pointermove', event => {
+  if (touchPoints.has(event.pointerId)) touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pinch) {
+    const [a, b] = pinch.pointers.map(id => touchPoints.get(id));
+    if (!a || !b) return;
+    const { center, anchor, camera, scale, separation } = pinch;
+    const fraction = separation / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+    const ratio = Math.max(110 / camera.width, Math.min(380000 / camera.width, fraction));
+    state.camera = {
+      x: anchor.x + (camera.x - anchor.x - ((a.x + b.x) / 2 - center.x) / scale) * ratio,
+      y: anchor.y + (camera.y - anchor.y - ((a.y + b.y) / 2 - center.y) / scale) * ratio,
+      width: camera.width * ratio, height: camera.height * ratio
+    };
+    queueDraw();
+    return;
+  }
   if (!gesture || gesture.id !== event.pointerId) return;
   const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
   if (!gesture.active && Math.hypot(dx, dy) < 6) return;
@@ -1115,6 +1187,13 @@ board.addEventListener('pointermove', event => {
   queueDraw();
 });
 function endGesture(event, cancelled = false) {
+  if (touchPoints.delete(event.pointerId) && pinch) {
+    if (!touchPoints.size) {
+      pinch = null;
+      setTimeout(() => { ignoreClick = false; }, 0);
+    }
+    return;
+  }
   if (!gesture || gesture.id !== event.pointerId) return;
   if (gesture.active) {
     if (cancelled) {
@@ -1131,6 +1210,11 @@ window.addEventListener('pointerup', endGesture);
 window.addEventListener('pointercancel', event => endGesture(event, true));
 
 function activateBoard(target, point) {
+  if (!troubleshooting && point && state.tool === 'move-selection') {
+    const item = state.circuit.components.find(component => state.selection?.kind === 'component' && component.id === state.selection.id);
+    if (item) change(() => { item.x = snap(point.x); item.y = snap(point.y); state.tool = null; });
+    return;
+  }
   const pin = target.closest('[data-pin]');
   const forgiving = !troubleshooting && compactPointer.matches && board.hasAttribute('data-picking-terminal');
   if (point && (pin || forgiving)) {
@@ -1175,6 +1259,38 @@ function chooseNearbyTerminal(candidates) {
 board.addEventListener('click', event => {
   if (!ignoreClick) activateBoard(event.target, world(event.clientX, event.clientY));
 });
+if (!troubleshooting) {
+  const contextMenu = $('#app-context');
+  function showContext(target, x, y) {
+    const component = target.closest('[data-component]');
+    const link = target.closest('[data-wire]');
+    if ((!component && !link) || state.pending || state.tool) return false;
+    state.selection = component ? { kind: 'component', id: component.dataset.component } : { kind: 'wire', id: link.dataset.wire };
+    render();
+    contextMenu.querySelector('[data-context=move]').hidden = !component;
+    if (!contextMenu.matches(':popover-open')) contextMenu.showPopover();
+    const rect = contextMenu.getBoundingClientRect();
+    contextMenu.style.left = `${Math.max(4, Math.min(innerWidth - rect.width - 5, x))}px`;
+    contextMenu.style.top = `${Math.max(4, Math.min(innerHeight - rect.height - 5, y))}px`;
+    contextMenu.querySelector('button').focus({ preventScroll: true });
+    return true;
+  }
+  board.addEventListener('contextmenu', event => {
+    if (showContext(event.target, event.clientX, event.clientY)) event.preventDefault();
+  });
+  board.addEventListener('keydown', event => {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+    const { left, bottom } = event.target.getBoundingClientRect();
+    if (showContext(event.target, left, bottom)) event.preventDefault();
+  });
+  contextMenu.addEventListener('click', event => {
+    const action = event.target.closest('button');
+    if (!action) return;
+    contextMenu.hidePopover();
+    if (action.dataset.context === 'inspect') workspace.inspect();
+    if (action.dataset.context === 'move') moveSelection();
+  });
+}
 board.addEventListener('keydown', event => {
   if (!['Enter', ' '].includes(event.key) || event.target === board) return;
   event.preventDefault();
@@ -1218,6 +1334,7 @@ const replaceDialog = $('#replace-dialog');
 let toRename = null;
 let afterSave = null;
 let replacement = null;
+let saveCopy = false;
 
 function replaceCircuit(run) {
   if (!state.dirty) { run(); return; }
@@ -1234,9 +1351,10 @@ replaceDialog?.addEventListener('close', () => {
   if (replaceDialog.returnValue === 'replace') run();
 });
 
-function openSave(item = null, next = null) {
+function openSave(item = null, next = null, asCopy = false) {
   toRename = item;
   afterSave = next;
+  saveCopy = asCopy;
   $('#save-title').textContent = item ? t.rename : t.saveTitle;
   $('#save-name').value = item?.name ?? state.circuit.name;
   $('#save-error').textContent = '';
@@ -1248,13 +1366,21 @@ $('#save-form')?.addEventListener('submit', event => {
   const name = $('#save-name').value.trim();
   if (!name) { $('#save-name').focus(); return; }
   try {
-    const item = saveCircuit(localStorage, { ...(toRename ?? state.circuit), name });
-    if (item.id === state.circuit.id) {
-      if (name !== state.circuit.name) change(() => { state.circuit.name = name; }, { recalc: false, trackDraft: false });
+    const original = state.circuit.id;
+    const item = saveCircuit(localStorage, { ...(toRename ?? state.circuit), ...(saveCopy ? { id: uid() } : {}), name });
+    if (item.id === original || saveCopy) {
+      if (saveCopy) {
+        for (const entry of [...state.past, ...state.future]) {
+          if (entry.circuit.id === original) Object.assign(entry.circuit, { id: item.id, name });
+        }
+      }
+      state.circuit.id = item.id;
+      state.circuit.name = name;
+      savedDocument = item.id;
       state.dirty = false;
-      try { clearDraft(localStorage, language, item.id); } catch { /* The saved circuit is already available. */ }
+      try { clearDraft(localStorage, language, original); } catch { /* The saved circuit is already available. */ }
       refreshDraft();
-      renderDraft();
+      render();
     }
     announce(toRename ? t.renamed : t.saved);
     saveDialog.close();
@@ -1275,7 +1401,11 @@ function renderSaved() {
       const row = element('li');
       const name = element('strong', item.name);
       const actions = element('div', undefined, { className: 'detail-actions' });
-      actions.append(button(t.open, () => replaceCircuit(() => { load(item); openDialog.close(); announce(t.loaded); })), button(t.rename, () => openSave(item)), button(t.remove, () => {
+      actions.append(button(t.open, () => replaceCircuit(() => {
+        load(item, null, Boolean(item.meter), 'ready', null, true);
+        workspace.loaded(state.scopeOpen);
+        announce(t.loaded);
+      })), button(t.rename, () => openSave(item)), button(t.remove, () => {
         try { deleteSaved(localStorage, item.id); announce(t.deleted); renderSaved(); }
         catch { $('#open-error').textContent = t.storageError; }
       }));
@@ -1293,7 +1423,7 @@ function loadJson(text) {
     replaceCircuit(() => {
       load(circuit);
       importDialog.close();
-      openDialog.close();
+      workspace.loaded(state.scopeOpen);
       announce(t.loaded);
     });
   } catch (error) { $('#import-error').textContent = Number.isInteger(error.line) ? sketchMessage(error) : t.invalidJson; }
@@ -1313,7 +1443,7 @@ function downloadJson() {
 }
 
 const actions = {
-  new: () => replaceCircuit(() => { load(emptyCircuit(t.untitled)); workspace.build(); }),
+  new: () => replaceCircuit(() => { load(emptyCircuit(t.untitled)); workspace.loaded(false); workspace.build(); }),
   'entry-new': () => actions.new(),
   'try-ohms': () => replaceCircuit(() => {
     if (state.lesson !== 'ohms-law' || state.dirty) load(templateCircuit('ohms-law', language), 'ohms-law');
@@ -1325,8 +1455,10 @@ const actions = {
     const draft = recovery;
     if (draft) replaceCircuit(() => { load(draft.circuit, draft.lesson, draft.meterOpen, 'ready', draft); workspace.loaded(draft.scopeOpen); });
   },
-  open: () => { $('#open-error').textContent = ''; renderSaved(); openDialog.showModal(); },
+  open: () => workspace.openFiles(),
   save: () => openSave(),
+  'save-as': () => openSave(null, null, true),
+  select: () => { state.tool = null; state.pending = null; render(); board.focus({ preventScroll: true }); },
   undo: () => restore(state.past, state.future),
   redo: () => restore(state.future, state.past),
   start: () => { entryVisible = false; state.simulation = 'running'; update(); },
@@ -1397,7 +1529,7 @@ for (const control of document.querySelectorAll('[data-action]')) control.addEve
 $('[data-workspace-measure]')?.addEventListener('click', () => workspace.measure());
 $('[data-workspace-hide-scope]')?.addEventListener('click', () => {
   actions['scope-toggle']();
-  $('[data-workspace-toggle=instruments]')?.focus({ preventScroll: true });
+  workspace.closeDeck();
 });
 for (const control of document.querySelectorAll('[data-tool]')) control.addEventListener('click', event => {
   chooseTool(control.dataset.tool);
@@ -1426,7 +1558,7 @@ for (const control of document.querySelectorAll('[data-example]')) {
     });
   });
 }
-$('#language-link').addEventListener('click', event => {
+for (const link of document.querySelectorAll('#language-link, [data-language-link]')) link.addEventListener('click', event => {
   if (troubleshooting) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   try {

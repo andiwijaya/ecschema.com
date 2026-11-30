@@ -19,7 +19,7 @@ const message = locale === 'id' ? {
   kinds: { page: 'Page', article: 'Article', example: 'Lab example', guide: 'Guide', exercise: 'Multimeter practice', mission: 'Troubleshooting mission' }
 };
 
-const trigger = document.querySelector('.site-search-trigger');
+const triggers = document.querySelectorAll('.site-search-trigger');
 const dialog = document.querySelector('#site-search');
 const form = dialog.querySelector('#site-search-form');
 const input = dialog.querySelector('#site-search-query');
@@ -84,7 +84,7 @@ async function update() {
 
 retry.textContent = message.retry;
 retry.addEventListener('click', () => { input.focus(); update(); });
-trigger.addEventListener('click', () => {
+for (const trigger of triggers) trigger.addEventListener('click', () => {
   dialog.showModal();
   input.focus();
   loadIndex().catch(() => {});

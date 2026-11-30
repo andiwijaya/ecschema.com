@@ -135,7 +135,7 @@ function shell({ lang, path, title, description, content, bodyClass = 'lesson-pa
   return `<!doctype html>
 <html lang="${lang}">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1${current === 'lab' ? ', interactive-widget=resizes-content' : ''}">
 <title>${eh(title)} | ECSchema</title><meta name="description" content="${eh(description)}">
 <link rel="canonical" href="${canonical}">
 ${alternates}
@@ -151,9 +151,9 @@ ${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main-content">${eh(c.jump)}</a>
-<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>
+${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>`}
 ${content}
-<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>
+${current === 'lab' ? '' : `<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>`}
 ${searchDialog(lang)}
 ${scriptTag('site-search.mjs')}
 ${module ? scriptTag(module) : ''}
@@ -221,12 +221,42 @@ function lab(lang, troubleshooting = false) {
   const ic = icStrings[lang];
   const micro = sketchStrings[lang];
   const bjt = transistorStrings[lang];
+  const app = lang === 'id' ? {
+    file: 'File', edit: 'Edit', view: 'Tampilan', simulation: 'Simulasi', help: 'Bantuan', explorer: 'Explorer', myCircuits: 'Rangkaian Saya',
+    properties: 'Properti', select: 'Pilih', more: 'Lainnya', diagnostics: 'Diagnostik', saveAs: 'Simpan sebagai', shortcut: 'Pintasan keyboard',
+    sketch: 'Sketch / Serial', output: 'Hasil', close: 'Ciutkan panel', measure: 'Ukur', add: 'Komponen',
+    newFile: 'Baru', editor: 'Perintah editor', noOutput: 'Tidak ada output tambahan untuk rangkaian ini.', pan: 'Geser', fit: 'Paskan',
+    examplesHint: 'Cari dan buka contoh bawaan.', savedHint: 'Buka rangkaian yang tersimpan di browser ini.'
+  } : {
+    file: 'File', edit: 'Edit', view: 'View', simulation: 'Simulation', help: 'Help', explorer: 'Explorer', myCircuits: 'My Circuits',
+    properties: 'Properties', select: 'Select', more: 'More', diagnostics: 'Diagnostics', saveAs: 'Save as', shortcut: 'Keyboard shortcuts',
+    sketch: 'Sketch / Serial', output: 'Results', close: 'Collapse panel', measure: 'Measure', add: 'Parts',
+    newFile: 'New', editor: 'Editor commands', noOutput: 'There is no additional output for this circuit.', pan: 'Pan', fit: 'Fit',
+    examplesHint: 'Find and open a built-in example.', savedHint: 'Open circuits saved in this browser.'
+  };
   const controls = (items) => items.map(([action, label, css]) => labButton(action, label, css)).join('');
   const history = (action, label, icon) => `<button type="button" class="lab-button history-button" data-action="${action}" aria-label="${eh(label)}" title="${eh(label)}"><span class="wide-label">${eh(label)}</span><span class="compact-label" aria-hidden="true">${icon}</span></button>`;
   const ux = labExperience[lang];
   const panelToggle = (panel, label, expanded = true, short = label) => `<button class="lab-button workspace-toggle" type="button" data-workspace-toggle="${panel}" aria-controls="workspace-${panel}" aria-expanded="${expanded}"${short === label ? '' : ` aria-label="${eh(label)}"`}>
     ${short === label ? eh(label) : `<span class="workspace-panel-long">${eh(label)}</span><span class="workspace-panel-short">${eh(short)}</span>`}</button>`;
   const run = controls([['start', t.start, 'prominent'], ['stop', t.stop]]);
+  const responsiveLabel = (full, short) => `<span class="app-wide-label">${eh(full)}</span><span class="app-short-label" aria-hidden="true">${eh(short)}</span>`;
+  const canvasTools = troubleshooting
+    ? `${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}`
+    : `<button class="lab-button" data-tool="pan" aria-label="${eh(t.pan)}" aria-pressed="false" type="button">${responsiveLabel(t.pan, app.pan)}</button>
+      <button class="lab-button" data-action="enlarge" aria-label="${eh(t.zoomIn)}" type="button">+</button><button class="lab-button" data-action="shrink" aria-label="${eh(t.zoomOut)}" type="button">−</button>
+      <button class="lab-button" data-action="fit" aria-label="${eh(t.fit)}" type="button">${responsiveLabel(t.fit, app.fit)}</button>`;
+  const command = (action, label, key = '') => `<button class="lab-button" type="button" data-app-command="${action}">${eh(label)}${key ? ` <kbd>${eh(key)}</kbd>` : ''}</button>`;
+  const panelLink = (panel, label) => `<button class="lab-button" type="button" data-app-panel="${panel}">${eh(label)}</button>`;
+  const menu = (label, items, css = '') => `<details class="app-menu ${css}"><summary>${eh(label)}</summary><div class="app-flyout">${items.join('')}</div></details>`;
+  const deck = (key, label) => `<button class="lab-button" type="button" data-workspace-deck="${key}" aria-expanded="false" aria-controls="deck-${key}">${eh(label)}</button>`;
+  const helpItems = [
+    callToAction(tutorialPath(lang), tutorial[lang].navLink), callToAction(troubleshootingPath(lang), s.title),
+    callToAction(lessonsPath(lang), t.circuits), panelLink('exercises', meterStrings[lang].practice), panelLink('shortcuts', app.shortcut),
+    `<a class="lab-link" href="${labPath(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a>`,
+    callToAction(privacyPath(lang), c.privacy), `<button class="lab-button site-search-trigger" type="button" aria-haspopup="dialog" aria-controls="site-search">${eh(searchCopy[lang].title)}</button>`, `<button class="lab-button" data-analytics-preferences type="button">${eh(c.preference)}</button>`
+  ];
+  const viewItems = [panelLink('parts', t.parts), panelLink('inspector', app.properties), command('fit', t.fit), panelLink('fullscreen', w.fullscreen)];
   const simulationTools = `<div class="transient-controls" id="transient-controls" aria-label="${eh(tr.controls)}" hidden>
       <label>${eh(tr.time)} <output id="transient-clock" class="transient-clock" aria-live="off">0 s</output></label>
       <div class="tool-group" id="transient-switch-controls" role="group" aria-label="${eh(tr.switchPosition)}" hidden>
@@ -244,33 +274,59 @@ function lab(lang, troubleshooting = false) {
     </div>`;
   return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page ${troubleshooting ? 'mission-page' : 'workbench-page'}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
 <main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}>
-  <div class="lab-intro" id="main-content"><h1>${eh(troubleshooting ? s.title : t.app)}</h1><div class="lab-intro-links">${troubleshooting ? `<p>${eh(s.intro)}</p>` : callToAction(tutorialPath(lang), tutorial[lang].navLink)}${callToAction(troubleshooting ? labPath(lang) : troubleshootingPath(lang), troubleshooting ? s.freeLab : s.title)}</div></div>
+  ${troubleshooting ? `<div class="lab-intro" id="main-content"><h1>${eh(s.title)}</h1><div class="lab-intro-links"><p>${eh(s.intro)}</p>${callToAction(labPath(lang), s.freeLab)}</div></div>` : ''}
   ${troubleshooting ? missionCatalog(lang) : ''}
   <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ' data-workspace'}>
     ${troubleshooting ? missionBrief(s) : ''}
     ${troubleshooting ? `<div class="lab-toolbar" role="group" aria-label="${eh(t.app)}">
       <div class="tool-group">${missionButton('power', s.disconnect)}${missionButton('feed', s.breakFeed)}${missionButton('switch', s.openSwitch, 'hidden')}${missionButton('isolate', s.isolate, 'hidden')}</div>
       <div class="tool-group">${run}${labButton('reset', t.reset)}</div>
-    </div>` : `<div class="workspace-entry" hidden>
+    </div>` : `<div class="app-titlebar">
+      <a class="brand app-brand" href="${pagePath(lang)}" aria-label="ECSchema">EC<span>Schema</span></a>
+      <h1 id="main-content">${eh(t.app)}</h1>
+      <button type="button" class="lab-button app-phone-file" data-app-panel="files">${eh(app.file)}</button>
+      <span id="app-document" class="app-document"></span>
+      <div class="tool-group workspace-run">${run}</div>
+    </div>
+    <nav class="app-menubar" aria-label="${eh(app.editor)}">
+      ${menu(app.file, [command('new', app.newFile), panelLink('files', t.open), panelLink('examples', t.circuits), command('save', t.save, 'Ctrl+S'), command('save-as', app.saveAs), command('import', t.import), command('export', t.export)])}
+      ${menu(app.edit, [command('undo', t.undo, 'Ctrl+Z'), command('redo', t.redo, 'Ctrl+Y'), command('cancel-tool', ux.cancelTool, 'Esc'), command('delete-selected', t.remove, 'Del')])}
+      ${menu(app.view, viewItems)}
+      ${menu(app.simulation, [command('start', t.start), command('stop', t.stop), command('step', tr.step), command('reset', t.reset), panelLink('controls', w.controls)])}
+      ${menu(app.help, helpItems)}
+    </nav>
+    <div class="workspace-entry" hidden>
       <div class="workspace-start-paths" role="group" aria-label="${eh(ux.chooseStart)}" hidden>${controls([['try-ohms', ux.tryOhm, 'prominent'], ['entry-new', t.new]])}</div>
       ${labButton('resume-draft', ux.resume).replace('type="button"', 'type="button" hidden')}
-    </div><div class="workspace-ribbon">
-      <div class="workspace-tabs" role="group" aria-label="${eh(w.panels)}">
-        ${panelToggle('controls', w.controls)}${panelToggle('parts', t.parts, true, ux.parts)}${panelToggle('instruments', w.instruments, false, ux.tools)}${panelToggle('practice', w.practice, false)}
+    </div><div class="workspace-ribbon" role="group" aria-label="${eh(app.editor)}">
+      <div class="app-tools">
+        ${controls([['new', app.newFile], ['open', t.open], ['save', t.save]])}${labButton('save-as', app.saveAs).replace('type="button"', 'type="button" hidden')}
+      </div><div class="app-tools">
+        ${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}
+      </div><div class="app-tools">
+        ${labButton('select', app.select)}${toolButton('wire', t.wire)}${panelToggle('parts', t.parts, true, ux.parts)}${panelToggle('explorer', app.explorer, false)}
       </div>
-      <a class="workspace-output-link" href="#workspace-results">${eh(w.results)} <span aria-hidden="true">↓</span></a>
-      <button class="lab-button workspace-scope-link" data-workspace-view-scope type="button">${eh(ux.viewScope)} ↓</button>
-      <div class="tool-group workspace-run">${run}</div>
+      <div class="app-tools app-tools-end">${panelToggle('controls', w.controls, false)}${labButton('step', tr.step).replace('type="button"', 'type="button" hidden')}${labButton('reset', t.reset)}</div>
       <button class="lab-button workspace-fullscreen" type="button" data-workspace-fullscreen aria-pressed="false"><span data-fullscreen-label>${eh(w.fullscreen)}</span><span data-fullscreen-label hidden>${eh(w.exitFullscreen)}</span></button>
     </div>`}
     ${troubleshooting ? `<div class="mission-setup"><p id="mission-setup-status" role="status"></p><p id="mission-setup-help">${eh(s.feedHint)}</p></div>` : ''}
     ${troubleshooting ? '' : '<div class="workspace-area">'}
     <div class="lab-layout">
       ${troubleshooting ? '' : `<div class="workspace-left">
+        <div class="app-side-tabs" role="group" aria-label="${eh(w.panels)}">
+          <button class="lab-button" data-app-tab="explorer" type="button" aria-controls="workspace-explorer" aria-pressed="false">${eh(app.explorer)}</button>
+          <button class="lab-button" data-app-tab="parts" type="button" aria-controls="workspace-parts" aria-pressed="true">${eh(t.parts)}</button>
+        </div>
+        <section class="workspace-pane app-explorer" id="workspace-explorer" aria-label="${eh(app.explorer)}" hidden>
+          <div class="workspace-scroll">
+            ${panelToggle('practice', t.circuits, false)}<p>${eh(app.examplesHint)}</p>
+            ${panelLink('files', app.myCircuits)}<p>${eh(app.savedHint)}</p>
+            ${command('resume-draft', ux.resume).replace(' data-app-command', ' hidden data-app-command')}
+          </div>
+        </section>
         <section class="workspace-pane workspace-controls" id="workspace-controls" aria-labelledby="workspace-controls-heading">
           <h2 id="workspace-controls-heading">${eh(w.controls)}</h2>
           <div class="workspace-scroll" tabindex="0" role="group" aria-labelledby="workspace-controls-heading">
-            <div class="workspace-commands">${controls([['new', t.new], ['open', t.open], ['save', t.save]])}${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}${labButton('reset', t.reset)}${labButton('step', tr.step).replace('type="button"', 'type="button" hidden')}</div>
             ${simulationTools}
           </div>
         </section>
@@ -280,29 +336,43 @@ function lab(lang, troubleshooting = false) {
         </div></div></section>
       </div>`}
       <section class="canvas-panel" aria-labelledby="circuit-name">
-        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', w.detail)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${toolButton('pan', t.pan)} ${controls([['enlarge', '+'], ['shrink', '−'], ['fit', t.fit]]).replace('data-action="enlarge"', `data-action="enlarge" aria-label="${eh(t.zoomIn)}"`).replace('data-action="shrink"', `data-action="shrink" aria-label="${eh(t.zoomOut)}"`)}</div></div>
+        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', app.properties, false)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${canvasTools}</div></div>
         ${troubleshooting ? meterPanel(lang, true) : `<div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p>${meterSummary(m)}
           <div id="ohms-reading" class="workspace-reading" hidden><output aria-live="polite"></output><button class="lab-button" data-workspace-measure type="button">${eh(ux.measure)}</button></div>
           <div class="workspace-cue"><span id="canvas-instruction" aria-live="polite"></span>${labButton('cancel-tool', ux.cancelTool).replace('type="button"', 'type="button" hidden')}${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}</div></div>`}
-        <div class="board-shell"><svg id="schematic" role="group"${troubleshooting ? '' : ' tabindex="-1"'} aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(troubleshooting ? t.empty : ux.firstPart)}</p></div>
-        <div class="canvas-footer">${troubleshooting ? `<span id="canvas-instruction" aria-live="polite">${eh(s.boardHelp)}</span>` : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label><span id="workspace-draft-status" role="status" hidden></span>`}</div>
+        <div class="board-shell"><svg id="schematic" role="group"${troubleshooting ? '' : ' tabindex="-1"'} aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(troubleshooting ? t.empty : ux.firstPart)}</p>
+          ${troubleshooting ? '' : `<div id="app-context" class="app-context" popover aria-label="${eh(app.edit)}"><button class="lab-button" type="button" data-context="inspect">${eh(app.properties)}</button><button class="lab-button" type="button" data-context="move">${lang === 'id' ? 'Pindahkan' : 'Move'}</button>${command('delete-selected', t.remove, 'Del')}</div>`}</div>
+        <div class="canvas-footer">${troubleshooting ? `<span id="canvas-instruction" aria-live="polite">${eh(s.boardHelp)}</span>` : `<label class="canvas-keys"><input id="current-toggle" type="checkbox">${eh(t.showCurrent)}</label>`}</div>
       </section>
       <aside class="lab-panel inspector"${troubleshooting ? '' : ' id="workspace-inspector" tabindex="0"'} aria-labelledby="inspector-heading">
-        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : t.inspect)}</h2>${troubleshooting ? '' : `<button class="lab-button" data-workspace-close="inspector" type="button" aria-label="${eh(t.close)}">×</button>`}</div><div id="component-detail"></div></section>
+        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">${eh(troubleshooting ? s.partLabel : app.properties)}</h2>${troubleshooting ? '' : `<button class="lab-button" data-workspace-close="inspector" type="button" aria-label="${eh(t.close)}">×</button>`}</div><div id="component-detail"></div></section>
         ${troubleshooting ? missionNotebook(s) : `<section><h2>${eh(t.basicProbe)}</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
           <dl class="readings"><dt>${eh(t.positive)}</dt><dd id="probe-positive"></dd><dt>${eh(t.negative)}</dt><dd id="probe-negative"></dd></dl>
           <div class="detail-actions">${toolButton('probe-p', t.selectP)} ${toolButton('probe-n', t.selectN)} ${labButton('clear-probe', t.clearProbe)}</div>
           <p class="dim" id="probe-note"></p>
         </section>`}
-        <section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+        ${troubleshooting ? `<section><div class="status-heading"><h2>${eh(t.status)}</h2><span id="simulation-state" class="status-badge" role="status">${eh(t.ready)}</span></div><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>` : ''}
       </aside>
-      ${troubleshooting ? '' : instrumentDock(lang)}
     </div>
-    ${troubleshooting ? '' : `<div class="workspace-scope" id="workspace-scope">${scopePanel(lang)}</div>${practiceDock(lang)}</div>`}
-    <p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>
-    ${troubleshooting ? missionReport(s) : `<div class="workspace-output" id="workspace-results">
-      <div class="workspace-output-heading"><h2>${eh(w.results)}</h2><a href="#workbench">${eh(w.back)} <span aria-hidden="true">↑</span></a></div>
-      ${sketchPanel(micro) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + transientPanel(tr)}
+    ${troubleshooting ? `<p class="live-actions" id="action-status" role="status"></p><p class="sign-help">${eh(t.signHelp)}</p>${missionReport(s)}` : `
+      <div class="app-deck" id="workspace-results">
+        <div class="app-deck-bar" role="group" aria-label="${eh(w.instruments)}">
+          ${deck('meter', m.title)}${deck('scope', scopeStrings[lang].title)}${deck('sketch', app.sketch)}${deck('output', app.output)}${deck('diagnostics', app.diagnostics)}
+          <button class="lab-button app-deck-close" type="button" data-deck-close aria-label="${eh(app.close)}">×</button>
+        </div>
+        <div class="app-deck-body" hidden>
+          <div id="deck-meter" class="app-deck-view" hidden>${panelToggle('instruments', w.instruments, false, ux.tools)}${instrumentDock(lang)}</div>
+          <div id="deck-scope" class="app-deck-view" hidden><div class="workspace-scope" id="workspace-scope">${scopePanel(lang)}</div><div id="app-scope-tools">${scopeTools(lang)}</div></div>
+          <div id="deck-sketch" class="app-deck-view" hidden>${sketchPanel(micro)}<p class="app-empty">${eh(app.noOutput)}</p></div>
+          <div id="deck-output" class="app-deck-view" hidden>${relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + transientPanel(tr)}<p class="app-empty">${eh(app.noOutput)}</p></div>
+          <section id="deck-diagnostics" class="app-deck-view" aria-label="${eh(app.diagnostics)}" hidden><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
+        </div>
+      </div>
+    </div>
+    <div class="app-statusbar"><button type="button" class="status-badge" id="simulation-state" aria-live="polite" aria-controls="deck-diagnostics" data-app-panel="diagnostics">${eh(t.ready)}</button><span id="app-clock" hidden></span><span id="app-selection"></span><p class="live-actions" id="action-status" role="status"></p><span id="workspace-draft-status" role="status"></span></div>
+    <div class="app-bottom" role="group" aria-label="${eh(app.editor)}">
+      ${panelLink('parts', '+ ' + app.add)}${toolButton('wire', t.wire)}${panelLink('measure', app.measure)}
+      ${menu(app.more, [command('undo', t.undo), command('redo', t.redo), command('save', t.save), command('step', tr.step), command('reset', t.reset), panelLink('controls', w.controls), panelLink('scope', scopeStrings[lang].title), panelLink('sketch', app.sketch), panelLink('output', app.output), panelLink('diagnostics', app.diagnostics), panelLink('instructions', w.guide), ...viewItems, ...helpItems.map(item => item.replace('id="language-link"', 'data-language-link'))])}
     </div>`}
   </section>
 </main>
@@ -317,9 +387,12 @@ ${troubleshooting ? '' : `${shareDialog(lang)}
 <dialog class="lab-dialog" id="save-dialog" aria-labelledby="save-title">
   ${dialogClose(t.close)}<h2 id="save-title">${eh(t.saveTitle)}</h2><form id="save-form"><label for="save-name">${eh(t.circuitName)}</label><input id="save-name" maxlength="100" required><p id="save-error" role="alert"></p><div class="detail-actions"><button class="lab-button prominent" type="submit">${eh(t.choiceSave)}</button></div></form>
 </dialog>
-<dialog class="lab-dialog" id="open-dialog" aria-labelledby="open-title">
-  ${dialogClose(t.close)}<h2 id="open-title">${eh(t.openTitle)}</h2><div id="saved-list"></div><p id="open-error" role="alert"></p><div class="detail-actions">${labButton('import', t.import)} ${labButton('export', t.export)}</div>
+<dialog class="lab-dialog app-file-dialog" id="open-dialog" aria-labelledby="open-title">
+  ${dialogClose(t.close)}<h2 id="open-title">${eh(app.explorer)}</h2>
+  <div class="app-file-actions">${command('new', app.newFile)}${command('save-as', app.saveAs)}${command('resume-draft', ux.resume, '').replace(' data-app-command', ' hidden data-app-command')}${labButton('import', t.import)}${labButton('export', t.export)}</div>
+  ${practiceDock(lang, app.myCircuits)}
 </dialog>
+<dialog class="lab-dialog" id="shortcut-dialog" aria-labelledby="shortcut-title">${dialogClose(t.close)}<h2 id="shortcut-title">${eh(app.shortcut)}</h2><dl class="readings"><dt>${eh(t.save)}</dt><dd><kbd>Ctrl/⌘ + S</kbd></dd><dt>${eh(t.undo)}</dt><dd><kbd>Ctrl/⌘ + Z</kbd></dd><dt>${eh(t.redo)}</dt><dd><kbd>Ctrl/⌘ + Shift + Z</kbd></dd><dt>${eh(t.remove)}</dt><dd><kbd>Delete</kbd></dd><dt>${eh(ux.cancelTool)}</dt><dd><kbd>Esc</kbd></dd></dl><p>${eh(t.signHelp)}</p></dialog>
 <dialog class="lab-dialog" id="import-dialog" aria-labelledby="import-title">
   ${dialogClose(t.close)}<h2 id="import-title">${eh(t.import)}</h2><form id="import-form"><label for="import-text">${eh(t.jsonText)}</label><textarea id="import-text" required maxlength="1000000" spellcheck="false"></textarea><div class="detail-actions"><button class="lab-button prominent" type="submit">${eh(t.loadJson)}</button></div></form>
   <label for="import-file">${eh(t.chooseFile)}</label><input type="file" id="import-file" accept=".json,application/json"><p id="import-error" role="alert"></p>
@@ -345,12 +418,11 @@ function workspaceDock(id, title, close, tabs) {
 function instrumentDock(lang) {
   const w = workspaceStrings[lang];
   return workspaceDock('instruments', w.instruments, strings[lang].close, [
-    ['multimeter', meterStrings[lang].title, meterPanel(lang, false)],
-    ['oscilloscope', scopeStrings[lang].title, scopeTools(lang)]
+    ['multimeter', meterStrings[lang].title, meterPanel(lang, false)]
   ]);
 }
 
-function practiceDock(lang) {
+function practiceDock(lang, myCircuits) {
   const w = workspaceStrings[lang];
   const t = strings[lang];
   const m = meterStrings[lang];
@@ -360,6 +432,7 @@ function practiceDock(lang) {
     <label class="visually-hidden" for="example-family">${eh(ux.family)}</label><select id="example-family">${['all', 'dc', 'transient', 'scope', 'micro'].map(key => `<option value="${key}">${eh(ux[key])}</option>`).join('')}</select>
     </div><p id="examples-empty" role="status" hidden>${eh(ux.noExamples)}</p>`;
   return workspaceDock('practice', w.practice, t.close, [
+    ['saved-circuits', myCircuits, '<div id="saved-list"></div><p id="open-error" role="alert"></p>'],
     ['meter-exercises', m.practice, exampleShelf({ lang, id: 'meter-practice', title: m.practice, description: m.practiceIntro,
       cards: meterLessons.map(lesson => `<article class="example-card" id="meter-practice-${lesson.mode}"><h3>${eh(lesson[lang].title)}</h3><p>${eh(lesson[lang].step)}</p><div class="detail-actions"><button class="lab-button" data-meter-lesson="${lesson.mode}" type="button" aria-label="${eh(`${m.load} · ${lesson[lang].title}`)}">${eh(m.load)}</button></div></article>`).join('') })],
     ['circuit-examples', t.circuits, exampleShelf({ lang, id: 'examples', title: t.titleExamples, cards: exampleCards(lang, true), filters })]

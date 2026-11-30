@@ -150,9 +150,15 @@ test('the free lab links each responsive workspace toggle to a panel and keeps c
     for (const action of ['new', 'start', 'stop', 'save', 'reset', 'delete-selected']) {
       assert.equal(lab.split(`data-action="${action}"`).length, 2);
     }
-    assert.match(lab, /href="#workspace-results"/);
-    assert.match(lab, /id="oscilloscope-pane"[\s\S]*id="scope-panel"/);
-    assert.match(lab, /id="workspace-instruments"[\s\S]*?<\/aside>\s*<\/div>\s*<div class="workspace-scope" id="workspace-scope">[\s\S]*?<\/section><\/div><aside class="workspace-dock" id="workspace-practice"[^>]* hidden>/);
+    for (const panel of ['meter', 'scope', 'sketch', 'output', 'diagnostics']) {
+      assert.ok(lab.includes(`data-workspace-deck="${panel}" aria-expanded="false" aria-controls="deck-${panel}"`));
+      assert.equal(lab.split(`id="deck-${panel}"`).length, 2);
+    }
+    assert.match(lab, /id="deck-scope"[\s\S]*?id="scope-panel"[\s\S]*?id="app-scope-tools"/);
+    assert.match(lab, /id="open-dialog"[\s\S]*?id="workspace-practice"[\s\S]*?id="saved-list"[\s\S]*?id="example-query"/);
+    assert.match(lab, /class="app-menubar"[\s\S]*?class="app-statusbar"[\s\S]*?class="app-bottom"/);
+    const ids = [...lab.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
     for (const action of ['try-ohms', 'entry-new', 'resume-draft', 'meter-place-pair', 'cancel-tool']) {
       assert.equal(lab.split(`data-action="${action}"`).length, 2);
     }

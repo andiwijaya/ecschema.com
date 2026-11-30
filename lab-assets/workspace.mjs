@@ -50,228 +50,300 @@ function filterItems(input, items, empty, category, afterFilter) {
   return filter;
 }
 
-export function initializeWorkspace(workspace, { onMeter, preferScope }) {
+export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, preferScope }) {
   const compact = matchMedia('(max-width: 900px)');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas = workspace.querySelector('.canvas-panel');
   const toggles = new Map([...workspace.querySelectorAll('[data-workspace-toggle]')].map(button => [
     button.dataset.workspaceToggle, { button, panel: document.getElementById(button.getAttribute('aria-controls')) }
   ]));
   const left = workspace.querySelector('.workspace-left');
-  const ribbon = workspace.querySelector('.workspace-ribbon');
-  const area = workspace.querySelector('.workspace-area');
-  const canvas = workspace.querySelector('.canvas-panel');
-  const scope = workspace.querySelector('#workspace-scope');
   const fullscreen = workspace.querySelector('[data-workspace-fullscreen]');
   const [enterLabel, exitLabel] = fullscreen.querySelectorAll('[data-fullscreen-label]');
   const guide = workspace.querySelector('[data-workspace-guide]');
   const notes = workspace.querySelector('#workspace-lesson-notes');
-  let desktop = new Set(['controls', 'parts', 'inspector']);
-  let overlay = null;
-  let practiceOrigin = null;
-  let saved = null;
-  let nativeActive = false;
-
-  const instruments = dockTabs(toggles.get('instruments').panel, id => {
-    if (id === 'multimeter-tab' && openPanels().has('instruments')) onMeter();
-  });
-  const practicePanel = toggles.get('practice').panel;
-  const practice = dockTabs(practicePanel);
+  const files = document.getElementById('open-dialog');
+  const fileTabs = dockTabs(toggles.get('practice').panel);
+  const deck = workspace.querySelector('.app-deck-body');
+  const deckButtons = [...workspace.querySelectorAll('[data-workspace-deck]')];
+  const scope = workspace.querySelector('#workspace-scope');
   const partsQuery = workspace.querySelector('#parts-query');
-  filterItems(partsQuery, workspace.querySelectorAll('#workspace-parts [data-tool]'), workspace.querySelector('#parts-empty'));
-  const exampleTrack = workspace.querySelector('#examples-items');
-  filterItems(workspace.querySelector('#example-query'), exampleTrack.children, workspace.querySelector('#examples-empty'), workspace.querySelector('#example-family'), () => {
-    exampleTrack.scrollTo({ left: 0, behavior: 'instant' });
-    exampleTrack.dispatchEvent(new Event('scroll'));
-  });
+  const menus = [...workspace.querySelectorAll('.app-menu')];
+  const desktop = new Set(['parts']);
+  let overlay = null;
+  let output = preferScope && !compact.matches ? 'scope' : null;
+  let expanded = false;
+  let nativeFullscreen = false;
+  let focusMode = false;
+  let lastMenu = null;
+  let deckOrigin = null;
 
-  function openPanels() {
-    return compact.matches || saved ? new Set(overlay ? [overlay] : []) : desktop;
-  }
+  filterItems(partsQuery, workspace.querySelectorAll('#workspace-parts [data-tool]'), workspace.querySelector('#parts-empty'));
+  const exampleTrack = document.getElementById('examples-items');
+  filterItems(document.getElementById('example-query'), exampleTrack.children,
+    document.getElementById('examples-empty'), document.getElementById('example-family'),
+    () => exampleTrack.dispatchEvent(new Event('scroll')));
 
   function render() {
-    const open = openPanels();
+    const visible = compact.matches ? new Set(overlay ? [overlay] : []) : desktop;
     for (const [key, { button, panel }] of toggles) {
-      const visible = key === 'practice' ? practiceOrigin !== null : open.has(key);
-      if (!visible && panel.contains(document.activeElement)) button.focus({ preventScroll: true });
-      panel.hidden = !visible;
-      button.setAttribute('aria-expanded', String(visible));
+      if (key === 'practice') {
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', String(files.open));
+        continue;
+      }
+      const show = key === 'instruments' ? output === 'meter' : visible.has(key);
+      if (!show && panel.contains(document.activeElement) && key !== 'instruments') {
+        const origin = button.getClientRects().length ? button : canvas.querySelector('svg');
+        origin?.focus({ preventScroll: true });
+      }
+      panel.hidden = !show;
+      button.setAttribute('aria-expanded', String(show));
     }
-    left.hidden = !open.has('controls') && !open.has('parts');
-    workspace.toggleAttribute('data-fullscreen', Boolean(saved));
-    fullscreen.setAttribute('aria-pressed', String(Boolean(saved)));
-    enterLabel.hidden = Boolean(saved);
-    exitLabel.hidden = !saved;
-  }
-
-  function show(key) {
-    if (compact.matches || saved) overlay = key;
-    else {
-      if (key === 'inspector') desktop.delete('instruments');
-      if (key === 'instruments') desktop.delete('inspector');
-      desktop.add(key);
+    left.hidden = !['controls', 'parts', 'explorer'].some(key => visible.has(key));
+    for (const tab of left.querySelectorAll('[data-app-tab]')) tab.setAttribute('aria-pressed', String(visible.has(tab.dataset.appTab)));
+    workspace.dataset.sheet = overlay ?? '';
+    deck.hidden = !output;
+    workspace.toggleAttribute('data-deck-open', Boolean(output));
+    workspace.dataset.deck = output ?? '';
+    workspace.toggleAttribute('data-deck-expanded', expanded && output === 'scope');
+    scope.toggleAttribute('data-expanded', expanded && output === 'scope');
+    for (const button of deckButtons) {
+      const active = output === button.dataset.workspaceDeck;
+      button.setAttribute('aria-expanded', String(active));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
     }
-    render();
-    if (key === 'instruments' && instruments.current() === 'multimeter-tab') onMeter();
-  }
-
-  function close(key) {
-    if (compact.matches || saved) {
-      if (overlay === key) overlay = null;
-    } else desktop.delete(key);
-    render();
-  }
-
-  function openPractice(behavior) {
-    if (practiceOrigin === null) practiceOrigin = saved ? area.scrollTop : window.scrollY;
-    overlay = null;
-    render();
-    const top = practicePanel.getBoundingClientRect().top;
-    if (saved) area.scrollTo({ top: area.scrollTop + top - area.getBoundingClientRect().top, behavior });
-    else window.scrollTo({ top: window.scrollY + top - ribbon.offsetHeight, behavior });
-  }
-
-  function closePractice(restoreScroll = true) {
-    if (practiceOrigin === null) return;
-    const top = practiceOrigin;
-    practiceOrigin = null;
-    render();
-    if (restoreScroll) (saved ? area : window).scrollTo({ top, behavior: scrollBehavior() });
+    scope.querySelector('[data-workspace-expand-scope]').setAttribute('aria-pressed', String(expanded && output === 'scope'));
+    workspace.toggleAttribute('data-fullscreen', focusMode);
+    fullscreen.setAttribute('aria-pressed', String(focusMode));
+    enterLabel.hidden = focusMode;
+    exitLabel.hidden = !focusMode;
   }
 
   function revealCanvas() {
-    if (compact.matches && !saved) canvas.scrollIntoView({ block: 'start', behavior: 'instant' });
+    canvas.querySelector('svg').focus({ preventScroll: true });
   }
 
-  function showInstruments() {
-    show('instruments');
-    document.getElementById(instruments.current()).focus({ preventScroll: true });
+  function show(key, toggle = false) {
+    if (compact.matches) overlay = toggle && overlay === key ? null : key;
+    else if (toggle && desktop.has(key)) desktop.delete(key);
+    else {
+      if (key === 'parts') desktop.delete('explorer');
+      if (key === 'explorer') desktop.delete('parts');
+      desktop.add(key);
+    }
+    render();
   }
 
-  const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
+  function close(key) {
+    if (overlay === key) overlay = null;
+    desktop.delete(key);
+    render();
+  }
+
+  function setDeck(next, toggle = false, origin = null) {
+    const previous = output;
+    const closing = !next || (toggle && previous === next);
+    const activeView = previous && document.getElementById('deck-' + previous);
+    const restore = closing && (activeView?.contains(document.activeElement) || document.activeElement.closest('[data-deck-close]'));
+    output = closing ? null : next;
+    if (origin && !closing) deckOrigin = origin;
+    if (previous !== output) expanded = false;
+    if (compact.matches) overlay = null;
+    if (output === 'meter') onMeter();
+    if (output === 'scope') onScope();
+    render();
+    if (restore) {
+      const target = deckOrigin?.getClientRects().length ? deckOrigin
+        : deckButtons.find(button => button.dataset.workspaceDeck === previous && button.getClientRects().length);
+      if (target) target.focus({ preventScroll: true });
+      else revealCanvas();
+    }
+    if (closing) deckOrigin = null;
+  }
+
+  function showFiles(tab = 'saved-circuits-tab', moveFocus = true) {
+    onFiles();
+    fileTabs.select(tab);
+    if (!files.open) files.showModal();
+    if (moveFocus) files.querySelector('#' + tab).focus();
+    render();
+  }
+
+  function toggleFullscreen() {
+    if (focusMode) {
+      focusMode = false;
+      if (document.fullscreenElement === workspace) document.exitFullscreen().catch(() => {});
+    } else {
+      focusMode = true;
+      if (document.fullscreenEnabled && workspace.requestFullscreen) workspace.requestFullscreen().catch(() => {});
+    }
+    render();
+  }
+
+  function closeMenus(except = null) {
+    for (const menu of menus) if (menu !== except) menu.open = false;
+  }
+
+  function prepareMenu(menu) {
+    for (const button of menu.querySelectorAll('[data-app-command]')) {
+      const target = workspace.querySelector(`[data-action="${button.dataset.appCommand}"]`);
+      button.disabled = !target || target.disabled || (target.hidden && button.dataset.appCommand === 'step');
+      if (target && ['start', 'stop', 'reset'].includes(button.dataset.appCommand)) button.textContent = target.textContent;
+    }
+  }
+
+  for (const menu of menus) menu.addEventListener('toggle', () => {
+    if (!menu.open) return;
+    lastMenu = menu;
+    closeMenus(menu);
+    prepareMenu(menu);
+  });
+
   for (const [key, { button }] of toggles) button.addEventListener('click', () => {
-    if (key === 'practice') {
-      if (practiceOrigin !== null) closePractice();
-      else {
-        openPractice(scrollBehavior());
-        document.getElementById(practice.current()).focus({ preventScroll: true });
-      }
+    if (key === 'practice') showFiles('circuit-examples-tab');
+    else if (key === 'instruments') setDeck('meter', true);
+    else show(key, true);
+  });
+  for (const button of left.querySelectorAll('[data-app-tab]')) button.addEventListener('click', () => show(button.dataset.appTab));
+  for (const button of deckButtons) button.addEventListener('click', () => setDeck(button.dataset.workspaceDeck, true, button));
+
+  document.addEventListener('click', event => {
+    const source = event.target;
+    const ownMenu = source.closest('.app-menu');
+    if (!ownMenu) closeMenus();
+    if (ownMenu && source.closest('.app-flyout a, .site-search-trigger, [data-analytics-preferences]')) closeMenus();
+    const command = source.closest('[data-app-command]');
+    if (command) {
+      const target = workspace.querySelector(`[data-action="${command.dataset.appCommand}"]`);
+      if (files.contains(command)) files.close();
+      closeMenus();
+      target?.click();
       return;
     }
-    closePractice();
-    if (openPanels().has(key)) close(key);
-    else if (key === 'instruments') showInstruments();
-    else show(key);
+    const opener = source.closest('[data-app-panel]');
+    if (!opener) return;
+    const panel = opener.dataset.appPanel;
+    if (panel === 'files' || panel === 'examples' || panel === 'exercises') {
+      showFiles(({ examples: 'circuit-examples-tab', exercises: 'meter-exercises-tab' })[panel]);
+    } else if (panel === 'shortcuts') document.getElementById('shortcut-dialog').showModal();
+    else if (panel === 'fullscreen') toggleFullscreen();
+    else if (panel === 'instructions') guide.click();
+    else if (panel === 'measure') setDeck('meter', true, opener);
+    else if (['scope', 'output', 'sketch', 'diagnostics'].includes(panel)) setDeck(panel, false, opener);
+    else if (toggles.has(panel)) {
+      show(panel, true);
+      if (panel === 'parts' && !toggles.get(panel).panel.hidden) partsQuery.focus({ preventScroll: true });
+    }
+    closeMenus();
+  });
+
+  files.addEventListener('close', render);
+  files.addEventListener('click', event => {
+    if (event.target.closest('[data-workspace-close=practice]')) files.close();
   });
   compact.addEventListener('change', () => {
-    if (!saved) overlay = null;
-    render();
-  });
-  fullscreen.addEventListener('click', () => {
-    if (saved) {
-      leaveFullscreen();
-      return;
-    }
-    saved = { overlay, scroll: window.scrollY, practiceOrigin };
     overlay = null;
-    practiceOrigin = null;
     render();
-    if (document.fullscreenEnabled && workspace.requestFullscreen) workspace.requestFullscreen().catch(() => {});
   });
-
-  function leaveFullscreen() {
-    if (!saved) return;
-    const { overlay: previous, scroll, practiceOrigin: previousPractice } = saved;
-    overlay = previous;
-    practiceOrigin = previousPractice;
-    saved = null;
-    render();
-    if (document.fullscreenElement === workspace) document.exitFullscreen().catch(() => {});
-    window.scrollTo({ top: scroll, behavior: 'instant' });
-    fullscreen.focus({ preventScroll: true });
-  }
+  fullscreen.addEventListener('click', toggleFullscreen);
 
   document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement === workspace) {
-      nativeActive = true;
-      if (!saved) document.exitFullscreen().catch(() => {});
-    } else if (nativeActive) {
-      nativeActive = false;
-      leaveFullscreen();
+    if (document.fullscreenElement === workspace) nativeFullscreen = true;
+    else if (nativeFullscreen) {
+      nativeFullscreen = false;
+      focusMode = false;
+      render();
+      fullscreen.focus({ preventScroll: true });
     }
   });
 
   workspace.addEventListener('click', event => {
-    const closeButton = event.target.closest('[data-workspace-close]');
-    if (closeButton?.dataset.workspaceClose === 'practice') closePractice();
-    else if (closeButton) close(closeButton.dataset.workspaceClose);
-    if (event.target.closest('[data-workspace-view-scope]')) {
-      if (compact.matches || saved) close('instruments');
-      scope.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+    const source = event.target;
+    const closeButton = source.closest('[data-workspace-close]');
+    if (closeButton) {
+      if (closeButton.dataset.workspaceClose === 'instruments') setDeck(null);
+      else close(closeButton.dataset.workspaceClose);
+    }
+    if (source.closest('[data-deck-close]')) setDeck(null);
+    if (source.closest('[data-workspace-view-scope]')) {
+      setDeck('scope');
       scope.querySelector('#scope-heading').focus({ preventScroll: true });
     }
-    const expand = event.target.closest('[data-workspace-expand-scope]');
-    if (expand) expand.setAttribute('aria-pressed', String(scope.toggleAttribute('data-expanded')));
-    if (!compact.matches && !saved) return;
-    if (event.target.closest('#workspace-parts button[data-tool]')) { close('parts'); revealCanvas(); }
-    if (event.target.closest('#workspace-instruments button[data-tool], #workspace-instruments [data-action=meter-place-pair]')) { close('instruments'); revealCanvas(); }
+    if (source.closest('[data-workspace-expand-scope]')) {
+      expanded = !expanded;
+      deck.scrollTop = 0;
+      render();
+    }
+    if (!compact.matches) return;
+    if (source.closest('#workspace-parts button[data-tool]')) { close('parts'); revealCanvas(); }
+    if (source.closest('.app-deck-body button[data-tool], .app-deck-body [data-action=meter-place-pair]')) {
+      setDeck(null);
+      revealCanvas();
+    }
   });
+
   workspace.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog')) return;
-    if (overlay) close(overlay);
-    else if (practiceOrigin !== null) closePractice();
-    else if (saved) leaveFullscreen();
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (lastMenu?.open) {
+      lastMenu.open = false;
+      lastMenu.querySelector('summary').focus();
+    } else if (overlay) close(overlay);
+    else if (expanded) { expanded = false; render(); }
+    else if (output) setDeck(null);
+    else if (focusMode) toggleFullscreen();
     else return;
     event.preventDefault();
   });
 
   function revealLink() {
     const id = location.hash.slice(1);
+    if (id === 'workspace-results') setDeck('output');
     if (id !== 'examples' && !/^meter-practice(?:-[a-z]+)?$/.test(id)) return;
     const target = document.getElementById(id);
     if (!target) return;
-    practice.select(id === 'examples' ? 'circuit-examples-tab' : 'meter-exercises-tab');
-    openPractice('instant');
-    // Align native fragment scrolling with the start of the catalog.
-    const offset = target.getBoundingClientRect().top - practicePanel.getBoundingClientRect().top;
-    target.style.scrollMarginBlockStart = `${offset + (saved ? 0 : ribbon.offsetHeight)}px`;
-    const row = target.closest('.example-shelf-items');
-    if (row) row.scrollBy({ left: target.getBoundingClientRect().left - row.getBoundingClientRect().left, behavior: 'instant' });
+    showFiles(id === 'examples' ? 'circuit-examples-tab' : 'meter-exercises-tab');
+    if (id.startsWith('meter-practice-')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   window.addEventListener('hashchange', revealLink);
   workspace.addEventListener('click', event => {
     if (event.target.closest('a[href="#meter-practice"]') && location.hash === '#meter-practice') revealLink();
   });
+
   guide.addEventListener('click', () => {
     notes.hidden = !notes.hidden;
     guide.setAttribute('aria-expanded', String(!notes.hidden));
   });
   render();
-  if (preferScope) instruments.select('oscilloscope-tab');
-  revealLink();
+  if (location.hash) queueMicrotask(revealLink);
 
   return {
+    openFiles: showFiles,
+    openDeck: setDeck,
+    closeDeck() { setDeck(null); },
+    closeProperties() { close('inspector'); },
     build() {
-      closePractice(false);
       partsQuery.value = '';
       partsQuery.dispatchEvent(new Event('input'));
       show('parts');
-      workspace.querySelector('#workspace-parts [data-tool=battery]').focus({ preventScroll: true });
+      partsQuery.focus({ preventScroll: true });
     },
-    measure() { instruments.select('multimeter-tab'); showInstruments(); },
+    measure() { setDeck('meter', false, document.activeElement); },
     revealCanvas,
-    inspect() {
-      if (compact.matches) show('inspector');
-    },
-    loaded(preferScope) {
-      closePractice(false);
-      instruments.select(preferScope ? 'oscilloscope-tab' : 'multimeter-tab');
-      if (!saved) workspace.scrollIntoView({ block: 'start' });
+    inspect() { show('inspector'); },
+    loaded(openScope) {
+      if (files.open) files.close();
+      overlay = null;
+      output = openScope && !compact.matches ? 'scope' : null;
+      expanded = false;
+      render();
+      revealCanvas();
     },
     setInstructions(text) {
       if (notes.textContent === text) return;
       notes.textContent = text;
       notes.hidden = true;
       guide.hidden = !text;
+      workspace.querySelector('[data-app-panel=instructions]').hidden = !text;
       guide.setAttribute('aria-expanded', 'false');
     }
   };
