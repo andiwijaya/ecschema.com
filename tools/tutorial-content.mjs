@@ -14,6 +14,10 @@ export const tutorial = {
       ['jalankan-contoh', 'Jalankan contoh pertama',
         ['Buka contoh Hukum Ohm lewat tombol di atas.', 'Kenali B1, baterai 12 V, dan R1, resistor 1 kΩ.', 'Pilih Jalankan. Bacaan pertama muncul di atas kanvas. Pilih R1 untuk melihat rinciannya di panel Properti.'],
         [['start', 'Tombol Jalankan di bilah atas dan skema Hukum Ohm di tengah ruang kerja.']]],
+      ['layar-penuh', 'Perbesar ruang kerja', [
+        'Di desktop, pilih Layar penuh di toolbar. Panel Komponen, kanvas, dan Properti tetap berdampingan.',
+        'Di HP, buka Lainnya → Layar penuh. Gunakan tombol layar penuh lagi untuk kembali.'
+      ], [['fullscreen', 'Tampilan layar penuh dengan panel Komponen, kanvas Hukum Ohm, dan panel Properti R1.']]],
       ['ukur-tegangan', 'Ukur tegangan dengan multimeter',
         ['Pilih Ukur sendiri. Kamu juga bisa memilih Multimeter di bilah bawah desktop, atau Ukur di HP. Gunakan Tegangan DC, port V/Ω untuk probe merah, dan COM untuk probe hitam.', 'Pilih Pasang kedua probe. Ketuk terminal R1 yang menuju positif B1, lalu ujung R1 yang menuju negatif B1.', 'Periksa hasil 12 V pada bilah bacaan di atas kanvas.'],
         [['meter', 'Probe merah dan hitam terpasang pada kedua ujung R1. Multimeter membaca 12 V.'],
@@ -47,6 +51,10 @@ export const tutorial = {
       ['run-the-example', 'Run your first example',
         ['Open the Ohm’s law example using the button above.', 'Find B1, the 12 V battery, and R1, the 1 kΩ resistor.', 'Select Start to see a reading above the canvas. Select R1 for more detail in Properties.'],
         [['start', 'The Start button in the top bar and the Ohm’s law schematic in the workspace.']]],
+      ['full-screen', 'Give the workspace more room', [
+        'On desktop, select Full screen in the toolbar. Components, the canvas, and Properties stay side by side.',
+        'On a phone, open More → Full screen. Use the full-screen control again to return.'
+      ], [['fullscreen', 'Full-screen view with Components, the Ohm’s law canvas, and Properties for R1.']]],
       ['measure-voltage', 'Measure voltage with the multimeter',
         ['Select Measure it yourself, Multimeter in the desktop panel bar, or Measure on a phone. Use DC voltage, V/Ω for the red probe, and COM for the black probe.', 'Select Place both probes. Tap the R1 lead connected to B1 positive, then the R1 lead connected to B1 negative.', 'Check for 12 V in the reading above the canvas.'],
         [['meter', 'The red and black probes are attached across R1 and the multimeter reads 12 V.'],
@@ -69,6 +77,7 @@ export const tutorial = {
 
 const screenshotSizes = {
   start: [1280, 720],
+  fullscreen: [1280, 720],
   meter: [1280, 720],
   'meter-phone': [390, 844],
   resistor: [322, 405],

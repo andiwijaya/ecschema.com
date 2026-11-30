@@ -57,7 +57,7 @@ test('bilingual sitemap, article share and example deep links agree', () => {
 });
 
 test('the bilingual beginner’s guide links the homepage, Ohm’s law and the lab with shareable URLs', () => {
-  const filenames = ['start', 'meter', 'meter-phone', 'resistor', 'parts', 'wire-start', 'wire-remove', 'wire-done', 'save', 'saved'];
+  const filenames = ['start', 'fullscreen', 'meter', 'meter-phone', 'resistor', 'parts', 'wire-start', 'wire-remove', 'wire-done', 'save', 'saved'];
   const sitemap = read('sitemap.xml');
   for (const lang of ['id', 'en']) {
     const path = `/${lang}/tutorial/`;
@@ -67,6 +67,13 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
     const home = read(`${lang}/index.html`);
     assert.ok(home.indexOf('class="home-lab"') < home.indexOf('class="tutorial-promo"'));
     assert.ok(home.indexOf('class="tutorial-promo"') < home.indexOf('id="home-examples"'));
+    for (const [device, size, attr] of [['phone', [390, 700], 'srcset'], ['desktop', [1280, 720], 'src']]) {
+      const asset = home.match(new RegExp(`${attr}="/([^"]+/home-${lang}-${device}\\.webp)"[^>]*width="${size[0]}" height="${size[1]}"`));
+      assert.ok(asset, device);
+      const bytes = readFileSync(new URL(asset[1], output));
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      assert.ok(bytes.length < 95_000, asset[1]);
+    }
     assert.ok(home.includes(`href="${path}" data-analytics-event="tutorial_promo_click"`));
     assert.ok(read(`${lang}/lab/index.html`).includes(`href="${path}"`));
     assert.ok(read(`${lang}/circuits/ohms-law/index.html`).includes(`href="${path}"`));
@@ -88,7 +95,7 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
     }
     assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`));
     const ids = [...guide.matchAll(/class="tutorial-step" id="([^"]+)"/g)].map(match => match[1]);
-    assert.equal(ids.length, 5);
+    assert.equal(ids.length, 6);
     for (const id of ids) assert.ok(guide.includes(`href="#${id}"`));
     for (const shot of filenames) {
       const picture = guide.match(new RegExp(`<img src="/([^"]+/tutorial-${lang}-${shot}\\.jpg)" width="\\d+" height="\\d+" alt="[^"]+"`));

@@ -26,7 +26,8 @@ test('the search index covers the sitemap, private-policy pages and specific lab
   const sitemap = [...read('sitemap.xml').matchAll(/<loc>https:\/\/ecschema\.com([^<]+)<\/loc>/g)].map(([, route]) => route);
   const routes = new Set(index.map(entry => entry.url));
   for (const route of [...sitemap, '/id/privacy/', '/en/privacy/']) assert.ok(routes.has(route), route);
-  assert.equal(routes.size, 2 * (templates.length * 2 + 21));
+  assert.equal(routes.size, 2 * (templates.length * 2 + 22));
+  for (const route of ['/id/tutorial/#layar-penuh', '/en/tutorial/#full-screen']) assert.ok(routes.has(route), route);
   for (const entry of index) {
     const url = new URL(entry.url, 'https://ecschema.com');
     assert.equal(url.origin, 'https://ecschema.com');

@@ -44,7 +44,7 @@ const copy = {
     description: 'Simulate electronics in your browser. Build a two-transistor oscillator, measure amplifiers and power supplies, and run Arduino or ESP32 sketches.',
     jump: 'Skip to content', language: 'Indonesia', homeTitle: 'Learn electronics by building circuits', headline: 'Build the circuit. Then measure it.',
     homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
-    launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Ohm’s law schematic with a 12 V battery, 1 kΩ resistor and 12 mA current',
+    launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'ECSchema Virtual Lab running an Ohm’s law circuit at 12 V and 12 mA',
     practice: 'Start with a circuit', practiceText: 'Every example has a circuit you can run and an article with the calculations behind it.',
     articleIndex: 'DC circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
@@ -56,7 +56,7 @@ const copy = {
     description: 'Simulasikan elektronika di browser. Rakit osilator dua transistor, ukur penguat dan catu daya, atau jalankan sketch Arduino dan ESP32.',
     jump: 'Lewati ke konten', language: 'English', homeTitle: 'Belajar elektronika dengan merakit rangkaian', headline: 'Rakit rangkaiannya. Lalu ukur hasilnya.',
     homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
-    launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Skema Hukum Ohm dengan baterai 12 V, resistor 1 kΩ, dan arus 12 mA',
+    launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Virtual Lab ECSchema menjalankan rangkaian Hukum Ohm dengan tegangan 12 V dan arus 12 mA',
     practice: 'Mulai dari satu rangkaian', practiceText: 'Setiap contoh bisa dijalankan di lab dan dilengkapi artikel yang menjelaskan perhitungannya.',
     articleIndex: 'Artikel rangkaian DC', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
@@ -198,7 +198,10 @@ function home(lang) {
 <main id="main-content">
   <section class="home-lab" aria-labelledby="home-headline">
     <div><h1 id="home-headline">${eh(c.headline)}</h1><p>${eh(c.homeText)}</p><div class="detail-actions">${callToAction(labPath(lang), c.launch, 'prominent')} ${callToAction(lessonsPath(lang), c.explore)}</div></div>
-    <img src="${labAsset('preview.svg')}" alt="${eh(c.preview)}" width="640" height="400" fetchpriority="high">
+    <picture class="home-lab-preview">
+      <source media="(max-width: 670px)" srcset="${labAsset(`home-${lang}-phone.webp`)}" width="390" height="700">
+      <img src="${labAsset(`home-${lang}-desktop.webp`)}" alt="${eh(c.preview)}" width="1280" height="720" fetchpriority="high" decoding="async">
+    </picture>
   </section>
   <section class="tutorial-promo" aria-labelledby="tutorial-promo-title">
     <div><h2 id="tutorial-promo-title">${eh(guide.promoTitle)}</h2><p>${eh(guide.promoText)}</p>
