@@ -1,6 +1,28 @@
 .lab-nav { gap: clamp(8px, 1.5vw, 23px); }
 .lab-nav .lab-nav-links { flex: 1 1 auto; min-width: 0; }
 .lab-nav .lab-nav-links a { white-space: nowrap; }
+.lab-nav .site-menu-toggle { display: none; }
+.site-menu-icon,
+.site-menu-icon::before,
+.site-menu-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.site-menu-icon { position: relative; }
+.site-menu-icon::before,
+.site-menu-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.site-menu-icon::before { transform: translateY(-6px); }
+.site-menu-icon::after { transform: translateY(6px); }
+.site-menu-toggle[aria-expanded="true"] .site-menu-icon { background: transparent; }
+.site-menu-toggle[aria-expanded="true"] .site-menu-icon::before { transform: rotate(45deg); }
+.site-menu-toggle[aria-expanded="true"] .site-menu-icon::after { transform: rotate(-45deg); }
 .lab-nav .site-header-search {
   display: block;
   position: relative;
@@ -102,6 +124,42 @@
 
 @media (max-width: 820px) {
   .lab-nav { flex-wrap: wrap; }
+  .lab-nav[data-menu-ready] .site-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin-inline-start: auto;
+    padding: 0;
+    color: #124b42;
+    background: #f1f8f5;
+    border-color: #b9d1cb;
+  }
+  .lab-nav[data-menu-ready] .lab-nav-links {
+    display: grid;
+    flex: 1 1 100%;
+    justify-content: stretch;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--lab-line);
+    border-radius: 9px;
+    background: #f8fbfa;
+  }
+  .lab-nav[data-menu-ready] .site-menu-toggle[aria-expanded="false"] + .lab-nav-links { display: none; }
+  .lab-nav[data-menu-ready] .lab-nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: .9rem;
+    text-decoration: none;
+  }
+  .lab-nav[data-menu-ready] .lab-nav-links a:is(:hover, :focus-visible, [aria-current="page"]) {
+    background: #eaf7f1;
+    text-decoration: underline;
+  }
   .lab-nav .site-header-search { flex: 1 1 100%; max-width: none; min-width: 0; }
   .site-search-panel { inset-inline: 0; width: auto; }
 }

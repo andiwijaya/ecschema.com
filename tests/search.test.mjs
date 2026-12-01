@@ -17,8 +17,11 @@ test('site headers expose a search field and the lab toolbar exposes its search 
     const html = read(file.replaceAll('\\', '/'));
     if (/<body class="lab-page workbench-page">/.test(html)) {
       assert.match(html, /class="app-titlebar"[\s\S]*?class="lab-button site-search-trigger"[^>]*aria-haspopup="dialog" aria-controls="site-search"/);
+      assert.doesNotMatch(html, /site-menu-toggle|site-menu\.mjs/);
     } else {
       assert.match(html, /<header class="lab-nav"[\s\S]*?<form class="site-search-form" role="search"/);
+      assert.match(html, /<button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false"[^>]*>[\s\S]*?<nav class="lab-nav-links" id="site-navigation"/);
+      assert.ok(html.includes(`src="/lab-assets/${version}/site-menu.mjs"`), file);
       const label = html.includes('<html lang="id">') ? 'Cari di ECSchema' : 'Search ECSchema';
       const input = html.match(/<input [^>]* id="site-header-query"[^>]*>/)?.[0];
       assert.ok(input?.includes(`aria-label="${label}"`), file);

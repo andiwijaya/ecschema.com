@@ -188,10 +188,21 @@ ${current === 'courses' || current === 'course' ? `<link rel="stylesheet" href="
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main-content">${eh(c.jump)}</a>
-${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}">${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${coursesPath(lang)}"${current === 'courses' ? ' aria-current="page"' : ''}>${eh(radioCourse[lang].menu)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div>${headerSearch(lang)}</header>`}
+${current === 'lab' ? '' : `<header class="lab-nav">
+  <a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="${lang === 'id' ? 'Menu utama' : 'Main menu'}"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="${lang === 'id' ? 'Navigasi utama' : 'Main navigation'}">
+    <a href="${labPath(lang)}">${eh(t.lab)}</a>
+    <a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a>
+    <a href="${coursesPath(lang)}"${current === 'courses' ? ' aria-current="page"' : ''}>${eh(radioCourse[lang].menu)}</a>
+    <a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a>
+  </nav>
+  ${headerSearch(lang)}
+</header>`}
 ${content}
 ${current === 'lab' ? '' : `<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>`}
 ${searchDialog(lang)}
+${current === 'lab' ? '' : scriptTag('site-menu.mjs')}
 ${scriptTag('site-search.mjs')}
 ${module ? scriptTag(module) : ''}
 ${current === 'home' || current === 'lab' ? scriptTag('example-shelf.mjs') : ''}
