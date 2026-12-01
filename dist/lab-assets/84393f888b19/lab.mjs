@@ -1,7 +1,7 @@
 import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire, zenerVoltageValid } from './model.mjs';
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
-import { templateCircuit, templates } from './templates.mjs';
+import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
 import { icStrings, labExperience, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
@@ -40,10 +40,10 @@ const compactPointer = matchMedia('(pointer: coarse), (max-width: 900px)');
 const labParams = new URLSearchParams(location.search);
 const circuitParam = labParams.get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
-const radioAssembly = !troubleshooting && circuitParam === 'radio-mw-am' && labParams.get('setup') === 'assembly';
+const courseAssembly = !troubleshooting && assemblyTemplateSlugs.includes(circuitParam) && labParams.get('setup') === 'assembly';
 const handoffKey = 'ecschema.lab.language';
 const state = {
-  circuit: templateCircuit(defaultLesson.slug, language, { assembly: radioAssembly }), lesson: radioAssembly ? null : defaultLesson.slug,
+  circuit: templateCircuit(defaultLesson.slug, language, { assembly: courseAssembly }), lesson: courseAssembly ? null : defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
   simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
   meterOpen: Boolean(!troubleshooting && !defaultLesson.instrument && (defaultLesson.transient || defaultLesson.type === 'bjt')),
@@ -96,7 +96,7 @@ if (!troubleshooting) {
   refreshDraft();
   if (state.dirty) storeDraft();
 }
-const framing = radioAssembly && state.lesson === null && !state.dirty
+const framing = courseAssembly && state.lesson === null && !state.dirty
   ? templateCircuit(defaultLesson.slug, language) : state.circuit;
 state.camera = circuitBounds(framing);
 const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'), {

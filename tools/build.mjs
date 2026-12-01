@@ -14,6 +14,8 @@ import { templates } from '../lab-assets/templates.mjs';
 import { tutorial, tutorialImage } from './tutorial-content.mjs';
 import { radioCourse, radioModuleExamples, radioModuleIds } from './radio-course.mjs';
 import { radioAssemblySearch } from '../lab-assets/radio-templates.mjs';
+import { speakerCourse, speakerModuleExamples, speakerModuleIds } from './speaker-course.mjs';
+import { speakerAssemblySearch } from '../lab-assets/speaker-templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -38,6 +40,13 @@ const privacyPath = lang => pagePath(lang, 'privacy/');
 const tutorialPath = lang => pagePath(lang, 'tutorial/');
 const coursesPath = lang => pagePath(lang, lang === 'id' ? 'kursus/' : 'courses/');
 const radioCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-radio/' : 'radio-repair/');
+const speakerCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-speaker/' : 'speaker-repair/');
+const courseCatalog = [
+  { key: 'radio', path: radioCoursePath, copy: radioCourse, ids: radioModuleIds, examples: radioModuleExamples,
+    assembly: { query: radioAssemblySearch, diagram: 'radio-mw-schematic.png', width: 1322, height: 556 } },
+  { key: 'speaker', path: speakerCoursePath, copy: speakerCourse, ids: speakerModuleIds, examples: speakerModuleExamples,
+    assembly: { query: speakerAssemblySearch, diagram: 'speaker-mono-schematic.png', width: 1360, height: 756 } }
+];
 const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
 const assetPath = file => resolve(output, file.replace(/^\//, ''));
@@ -209,8 +218,7 @@ function exampleShelf({ lang, id, title, description, cards, className = '', fil
       </div>
     </div>
     ${description ? `<p class="example-shelf-intro">${eh(description)}</p>` : ''}
-    ${filters}
-    <div class="example-shelf-items" id="${id}-items" role="region" aria-labelledby="${id}-heading" tabindex="0">${cards}</div>
+    ${filters ? filters + '\n    ' : ''}<div class="example-shelf-items" id="${id}-items" role="region" aria-labelledby="${id}-heading" tabindex="0">${cards}</div>
   </section>`;
 }
 
@@ -683,7 +691,7 @@ function lessonPage(lang, lesson) {
     ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
-    ${lesson.type === 'radio' ? '<p>' + callToAction(radioCoursePath(lang), radioCourse[lang].title) + '</p>' : ''}
+    ${courseCatalog.filter(course => course.key === lesson.type).map(course => '<p>' + callToAction(course.path(lang), course.copy[lang].title) + '</p>').join('')}
     ${lesson.slug === 'ohms-law' ? `<p><a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>` : ''}
     ${lesson.related?.length ? `<h2>${eh(powerStrings[lang].related)}</h2><ul>${lesson.related.map(slug =>
       `<li><a href="${articlePath(lang, slug)}">${eh(templates.find(item => item.slug === slug)[lang][0])}</a></li>`).join('')}</ul>` : ''}
@@ -720,20 +728,25 @@ ${shareDialog(lang)}` });
 }
 
 function coursesPage(lang) {
-  const course = radioCourse[lang];
-  return shell({ lang, path: coursesPath, title: course.menu, description: course.indexIntro,
+  const { menu, indexIntro, share } = radioCourse[lang];
+  return shell({ lang, path: coursesPath, title: menu, description: indexIntro,
     module: 'share.mjs', current: 'courses', content: `
 <main class="lesson-main" id="main-content">
-  <header class="lesson-hero"><h1>${eh(course.menu)}</h1><p>${eh(course.indexIntro)}</p></header>
-  <article class="lab-panel course-card" aria-labelledby="radio-course-title">
+  <header class="lesson-hero"><h1>${eh(menu)}</h1><p>${eh(indexIntro)}</p></header>
+  <div class="course-list">
+  ${courseCatalog.map(({ key, path, copy }) => {
+    const course = copy[lang];
+    return `<article class="lab-panel course-card" aria-labelledby="${key}-course-title">
     <div>
-      <h2 id="radio-course-title"><a href="${radioCoursePath(lang)}">${eh(course.title)}</a></h2>
+      <h2 id="${key}-course-title"><a href="${path(lang)}">${eh(course.title)}</a></h2>
       <p>${eh(course.intro)}</p>
       <p class="dim">${course.modules.length} ${lang === 'id' ? 'modul simulasi' : 'simulation modules'}</p>
     </div>
-    <div class="detail-actions">${callToAction(radioCoursePath(lang), lang === 'id' ? 'Lihat silabus' : 'View syllabus', 'prominent')}
-      ${shareButton(radioCoursePath(lang), course.share, course.title)}</div>
-  </article>
+    <div class="detail-actions">${callToAction(path(lang), lang === 'id' ? 'Lihat silabus' : 'View syllabus', 'prominent')}
+      ${shareButton(path(lang), share, course.title)}</div>
+  </article>`;
+  }).join('\n')}
+  </div>
 </main>
 ${shareDialog(lang)}` });
 }
@@ -747,15 +760,15 @@ function courseTable(columns, rows) {
     <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function radioAssemblySection(lang, course) {
+function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }) {
   const exercise = course.assembly;
-  const diagram = labAsset('radio-mw-schematic.png');
+  const diagram = labAsset(diagramFile);
   return `<section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">${eh(exercise.title)}</h3>
     <p>${eh(exercise.lead)}</p>
-    <div class="detail-actions">${courseLabLink(lang, course, radioAssemblySearch, exercise.button)}</div>
+    <div class="detail-actions">${courseLabLink(lang, course, query, exercise.button)}</div>
     <figure class="course-schematic">
-      <a href="${diagram}" target="_blank" rel="noopener" aria-label="${eh(exercise.diagramLink)} (${eh(course.newTab)})"><img src="${diagram}" width="1322" height="556" loading="lazy" alt="${eh(exercise.diagram)}"></a>
+      <a href="${diagram}" target="_blank" rel="noopener" aria-label="${eh(exercise.diagramLink)} (${eh(course.newTab)})"><img src="${diagram}" width="${width}" height="${height}" loading="lazy" alt="${eh(exercise.diagram)}"></a>
       <figcaption><a href="${diagram}" target="_blank" rel="noopener">${eh(exercise.diagramLink)} (${eh(course.newTab)})</a></figcaption>
     </figure>
     <h4>${eh(exercise.partsHeading)}</h4>
@@ -769,26 +782,26 @@ function radioAssemblySection(lang, course) {
   </section>`;
 }
 
-function radioCoursePage(lang) {
-  const course = radioCourse[lang];
-  return shell({ lang, path: radioCoursePath, title: course.title, description: course.intro,
+function coursePage(lang, { path, copy, ids, examples, assembly }) {
+  const course = { ...radioCourse[lang], ...copy[lang] };
+  return shell({ lang, path, title: course.title, description: course.intro,
     module: 'share.mjs', current: 'course', content: `
 <main class="lesson-main course-main" id="main-content">
   <header class="lesson-hero">
     <a href="${coursesPath(lang)}">${eh(course.menu)}</a>
     <h1>${eh(course.title)}</h1><p>${eh(course.intro)}</p>
-    <div class="detail-actions">${callToAction('#' + radioModuleIds[0], course.start, 'prominent')}
-      ${shareButton(radioCoursePath(lang), course.share, course.title)}</div>
+    <div class="detail-actions">${callToAction('#' + ids[0], course.start, 'prominent')}
+      ${shareButton(path(lang), course.share, course.title)}</div>
   </header>
   <p>${eh(course.preparation)} <a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>
   <p class="dim">${eh(course.scaled)}</p>
   <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
     <h2 id="module-list-heading">${eh(course.contents)}</h2>
-    <ol>${course.modules.map(({ title }, index) => `<li><a href="#${radioModuleIds[index]}">${eh(title)}</a></li>`).join('')}</ol>
+    <ol>${course.modules.map(({ title }, index) => `<li><a href="#${ids[index]}">${eh(title)}</a></li>`).join('')}</ol>
   </nav>
   ${course.modules.map(({ title, goal, steps, target, check, note, example }, index) => {
-    const id = radioModuleIds[index];
-    const slug = radioModuleExamples[index];
+    const id = ids[index];
+    const slug = examples[index];
     return `<section class="lab-panel lesson-content course-module" id="${id}" aria-labelledby="${id}-heading">
     <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
     <p>${eh(goal)}</p>
@@ -798,12 +811,12 @@ function radioCoursePage(lang) {
     <ol class="tutorial-instructions">${steps.map(step => `<li>${eh(step)}</li>`).join('')}</ol>
     <h3>${eh(course.target)}</h3><p>${eh(target)}</p>
     ${note ? `<p class="dim">${eh(note)}</p>` : ''}
-    ${id === 'assembly' ? radioAssemblySection(lang, course) : ''}
+    ${id === 'assembly' ? courseAssemblySection(lang, course, assembly) : ''}
     <h3>${eh(course.check)}</h3><p>${eh(check)}</p>
     <div class="course-module-links">
-      ${index > 0 ? `<a href="#${radioModuleIds[index - 1]}">${eh(course.previous)}</a>` : ''}
+      ${index > 0 ? `<a href="#${ids[index - 1]}">${eh(course.previous)}</a>` : ''}
       <a href="#modules">${eh(course.contents)}</a>
-      <a href="#${radioModuleIds[index + 1] ?? 'finish'}">${eh(index + 1 < course.modules.length ? course.next : course.finish)}</a>
+      <a href="#${ids[index + 1] ?? 'finish'}">${eh(index + 1 < course.modules.length ? course.next : course.finish)}</a>
     </div>
   </section>`;
   }).join('')}
@@ -843,13 +856,16 @@ function searchEntries(lang) {
   add('articles', 'page', lessonsPath(lang), c.articleIndex, c.listDescription);
   add('troubleshooting', 'page', troubleshootingPath(lang), missionCopy.title, missionCopy.intro, [missionCopy.catalog]);
   add('tutorial', 'guide', tutorialPath(lang), guide.title, guide.intro, [guide.cta]);
-  const course = radioCourse[lang];
-  add('courses', 'page', coursesPath(lang), course.menu, course.indexIntro);
-  add('radio-course', 'course', radioCoursePath(lang), course.title, course.intro,
-    [course.preparation, course.modules.map(({ title, goal }) => [title, goal]), course.result]);
-  for (const [index, { title, goal, steps, target }] of course.modules.entries()) {
-    add(`radio-course:${index}`, 'module', `${radioCoursePath(lang)}#${radioModuleIds[index]}`, title, goal,
-      [course.title, steps, target]);
+  const { menu, indexIntro } = radioCourse[lang];
+  add('courses', 'page', coursesPath(lang), menu, indexIntro);
+  for (const { key, path, copy, ids } of courseCatalog) {
+    const course = copy[lang];
+    add(`${key}-course`, 'course', path(lang), course.title, course.intro,
+      [course.preparation, course.modules.map(({ title, goal }) => [title, goal]), course.result]);
+    for (const [index, { title, goal, steps, target }] of course.modules.entries()) {
+      add(`${key}-course:${index}`, 'module', `${path(lang)}#${ids[index]}`, title, goal,
+        [course.title, steps, target]);
+    }
   }
   add('privacy', 'page', privacyPath(lang), c.privacy, c.privacyText, [c.analyticsText, c.preference]);
   for (const [number, [id, title, instructions, figures]] of guide.steps.entries()) {
@@ -888,10 +904,10 @@ for (const lang of ['en', 'id']) {
   pages.set(privacyPath(lang), privacy(lang));
   pages.set(tutorialPath(lang), tutorialPage(lang));
   pages.set(coursesPath(lang), coursesPage(lang));
-  pages.set(radioCoursePath(lang), radioCoursePage(lang));
+  for (const course of courseCatalog) pages.set(course.path(lang), coursePage(lang, course));
   for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
 }
-const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, coursesPath, radioCoursePath,
+const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, coursesPath, ...courseCatalog.map(course => course.path),
   ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

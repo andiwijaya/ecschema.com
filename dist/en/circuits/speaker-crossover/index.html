@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker · Woofer and tweeter crossover | ECSchema</title><meta name="description" content="See which branch passes low and high frequencies.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/speaker-crossover/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/speaker-crossover/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/speaker-crossover/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/speaker-crossover/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Speaker · Woofer and tweeter crossover"><meta property="og:description" content="See which branch passes low and high frequencies."><meta property="og:url" content="https://ecschema.com/en/circuits/speaker-crossover/"><meta property="og:locale" content="en_US">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/base.css"><link rel="stylesheet" href="/lab-assets/84393f888b19/lab.css">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/site-search.css">
+
+
+<script defer src="/lab-assets/84393f888b19/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/en/courses/">Courses</a><a href="/id/circuits/speaker-crossover/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Speaker · Woofer and tweeter crossover</h1><p>See which branch passes low and high frequencies.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-crossover">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/speaker-crossover/" data-title="Speaker · Woofer and tweeter crossover">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>CH1 reads woofer load R1 after L1. CH2 reads tweeter load R2 after C1 and S1. Both loads are 8 Ω. The test frequencies are scaled for the simulator.</p>
+    
+    
+    <h2>Try it in the lab</h2><p>Compare the channels at 1 Hz and 20 Hz. At 20 Hz, set the scope to 20 ms/div, then open S1 to see CH2 fall while CH1 still has a signal. Close S1 to restore the branch.</p>
+    <p><a class="lab-link " href="/en/courses/speaker-repair/">Speaker Repair</a></p>
+    
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/rc-low-pass/">RC low-pass filter</a></li><li><a href="/en/circuits/rl-step-response/">RL current step response</a></li><li><a href="/en/circuits/speaker-mono/">Mono active speaker · Amplifier and load</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/84393f888b19/site-search.mjs"></script>
+<script type="module" src="/lab-assets/84393f888b19/share.mjs"></script>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montir Speaker | ECSchema</title><meta name="description" content="Periksa kabel dan beban speaker, telusuri sinyal, dan diagnosis gangguan dengan alat ukur virtual. Akhiri dengan merakit speaker aktif mono satu driver dari skema.">
+<link rel="canonical" href="https://ecschema.com/id/kursus/montir-speaker/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/speaker-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-speaker/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/speaker-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Montir Speaker"><meta property="og:description" content="Periksa kabel dan beban speaker, telusuri sinyal, dan diagnosis gangguan dengan alat ukur virtual. Akhiri dengan merakit speaker aktif mono satu driver dari skema."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-speaker/"><meta property="og:locale" content="id_ID">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/base.css"><link rel="stylesheet" href="/lab-assets/84393f888b19/lab.css">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/84393f888b19/courses.css">
+<script defer src="/lab-assets/84393f888b19/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/id/kursus/">Kursus</a><a href="/en/courses/speaker-repair/" id="language-link" hreflang="en" lang="en">English</a></div><div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Cari di ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Cari di ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari di ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/id/kursus/">Kursus</a>
+    <h1>Montir Speaker</h1><p>Periksa kabel dan beban speaker, telusuri sinyal, dan diagnosis gangguan dengan alat ukur virtual. Akhiri dengan merakit speaker aktif mono satu driver dari skema.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#kabel">Mulai Modul 1</a>
+      <button class="lab-button" type="button" data-share="/id/kursus/montir-speaker/" data-title="Montir Speaker">Bagikan kursus</button></div>
+  </header>
+  <p>Mulai dari panduan pemula jika baru memasang probe atau menarik kabel di Virtual Lab. <a href="/id/tutorial/">Panduan Pemula Virtual Lab</a></p>
+  <p class="dim">Resistor 8 Ω mewakili beban speaker. Pada driver asli, impedansi nominal dan resistansi DC adalah dua besaran berbeda. Frekuensi uji sengaja direndahkan agar bentuk gelombang mudah diperiksa. Hasil latihan dibaca di alat ukur virtual.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Daftar modul</h2>
+    <ol><li><a href="#kabel">Periksa kabel dan beban speaker</a></li><li><a href="#volume">Ikuti sinyal dari input ke volume</a></li><li><a href="#penguat">Periksa catu dan penguat</a></li><li><a href="#crossover">Uji crossover woofer dan tweeter</a></li><li><a href="#troubleshooting">Diagnosis speaker bermasalah</a></li><li><a href="#assembly">Rakit speaker aktif mono sendiri</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="kabel" aria-labelledby="kabel-heading">
+    <h2 id="kabel-heading">1. Periksa kabel dan beban speaker</h2>
+    <p>Bedakan speaker pasif, yang menerima keluaran penguat, dan speaker aktif, yang memiliki penguat sendiri. Mulai dari pengukuran kabel dan beban.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-continuity" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/speaker-continuity/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka simulasi dan pilih Multimeter. Rangkaian S1 dan R1 sudah terlepas dari catu. S1 mewakili sambungan kabel dan R1 mewakili beban speaker.</li><li>Pilih Kontinuitas. Probe sudah terpasang di kedua terminal S1. Pilih S1, ubah posisi sakelar ke terbuka, lalu tutup lagi sambil membandingkan bacaan.</li><li>Pilih Resistansi dan pindahkan probe merah serta COM ke kedua terminal R1.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>S1 tertutup sekitar 0 Ω. S1 terbuka menunjukkan OL. Resistansi R1 sekitar 8 Ω pada model ini.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan titik ukur kabel dan beban, serta menjelaskan arti OL.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Daftar modul</a>
+      <a href="#volume">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="volume" aria-labelledby="volume-heading">
+    <h2 id="volume-heading">2. Ikuti sinyal dari input ke volume</h2>
+    <p>Lihat bagaimana pembagi tegangan mengubah besar sinyal yang masuk ke penguat.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-volume" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/speaker-volume/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Pilih Jalankan dan buka Osiloskop. CH1 mengukur langsung dari FG1 dan CH2 mengukur di pertemuan R1 dan R2.</li><li>Baca Vpp dan Frekuensi. Vpp adalah selisih puncak tertinggi dan terendah gelombang.</li><li>Pilih R2. Di Properti atur menjadi 3 kΩ, pilih Terapkan dan ukur lagi. Kembalikan R2 ke 1 kΩ.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH1 tetap 2 Vpp. CH2 naik dari 1 Vpp menjadi 1,5 Vpp saat R2 dinaikkan. Kedua kanal tetap sekitar 10 Hz.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan titik keluaran volume dan melihat perubahan amplitudo pada CH2.</p>
+    <div class="course-module-links">
+      <a href="#kabel">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#penguat">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="penguat" aria-labelledby="penguat-heading">
+    <h2 id="penguat-heading">3. Periksa catu dan penguat</h2>
+    <p>Ukur catu DC, hitung penguatan, dan kenali puncak gelombang yang terpotong (clipping).</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=opamp-non-inverting" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/opamp-non-inverting/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh penguat non-inverting. Pilih Jalankan. Dengan Multimeter pada Tegangan DC, pasang merah ke U2 V+ dan COM ke U2 V− untuk mengukur catu.</li><li>Buka Osiloskop. Bagi Vpp CH2 di keluaran dengan Vpp CH1 di masukan untuk mendapatkan penguatan.</li><li>Ubah amplitudo FG1 dari 1 Vpp ke 6 Vpp. Lihat puncak CH2 mendatar di batas catu. Kembalikan FG1 ke 1 Vpp dan ukur lagi.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Catu sekitar 12 V. Pada setelan awal, CH1 sekitar 1 Vpp dan CH2 sekitar 3 Vpp. Saat clipping, keluaran mendekati batas 0 dan 12 V.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa mengukur penguatan sekitar tiga kali dan memulihkan bentuk sinus.</p>
+    <div class="course-module-links">
+      <a href="#volume">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#crossover">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="crossover" aria-labelledby="crossover-heading">
+    <h2 id="crossover-heading">4. Uji crossover woofer dan tweeter</h2>
+    <p>Bandingkan dua jalur. Induktor L1 meneruskan frekuensi rendah ke woofer. Kapasitor C1 meneruskan frekuensi tinggi ke tweeter.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-crossover" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/speaker-crossover/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Pilih Jalankan. Tunggu waktu simulasi sekitar 3 s pada frekuensi awal 1 Hz. Catat Vpp CH1 pada R1 (woofer) dan CH2 pada R2 (tweeter).</li><li>Pilih FG1 dan atur frekuensi ke 20 Hz, lalu pilih Terapkan. Di Pengaturan osiloskop, pilih 20 ms pada Time/div. Pilih Ulang dari 0 V dan Jalankan. Tunggu sekitar 3 s dan bandingkan kedua kanal lagi.</li><li>Pada 20 Hz, buka S1 untuk memutus jalur tweeter. Amati kedua kanal, lalu tutup S1 dan pastikan sinyal CH2 kembali.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada 1 Hz, woofer sekitar 1,96 Vpp dan tweeter 0,39 Vpp. Pada 20 Hz, woofer sekitar 0,49 Vpp dan tweeter 1,94 Vpp. Saat S1 terbuka, CH2 datar dan CH1 tetap bergerak.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa memilih cabang yang dominan pada tiap frekuensi dan menunjukkan gangguan yang hanya memengaruhi tweeter.</p>
+    <div class="course-module-links">
+      <a href="#penguat">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#troubleshooting">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnosis speaker bermasalah</h2>
+    <p>Lacak tiga gejala dengan memeriksa catu, keluaran volume, keluaran U1, dan tegangan pada beban R5.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-mono" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/speaker-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Jalankan rangkaian mono dengan S1 dan S2 tertutup. Catat Vpp pada CH1 dan CH2 serta tegangan DC U1 V+ terhadap G1. Probe multimeter sudah disiapkan untuk mengukur catu positif.</li><li>Catu putus. Buka S1. Ukur kembali tegangan V+ dan lihat CH1 serta CH2. Tutup S1 dan pastikan catu serta keluaran pulih.</li><li>Kabel driver putus. Buka S2 dan cek catu tetap normal. CH2 pada R5 mendatar. Pindahkan probe CH2 ke U1 OUT untuk membuktikan penguat masih mengeluarkan sinyal.</li><li>Clipping. Biarkan S2 terbuka untuk mengisolasi penguat dari beban. Di pengaturan Osiloskop, atur CH1 dan CH2 ke 1 V/div. Naikkan FG1 ke 6 Vpp dan perhatikan bagian datar pada CH2. Turunkan FG1 ke 0,4 Vpp hingga sinus pulih.</li><li>Tutup S2. Kembalikan CH2 ke terminal atas R5 dan skala kedua kanal ke 0,1 V/div. Bandingkan dengan bacaan awal.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Sehat: catu positif 2 V, CH1 sekitar 0,20 Vpp dan CH2 sekitar 0,40 Vpp. Jika S1 terbuka, catu positif turun ke 0 V. Jika S2 terbuka, U1 OUT masih sekitar 0,40 Vpp tetapi R5 datar. Saat clipping, keluaran U1 terbatas sekitar −2 V dan +2 V.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Untuk setiap gejala, kamu bisa menunjuk bagian yang bermasalah dan mencatat perubahan bacaan setelah perbaikan.</p>
+    <div class="course-module-links">
+      <a href="#crossover">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#assembly">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Rakit speaker aktif mono sendiri</h2>
+    <p>Rakit pengatur volume, penguat, dan satu beban dari skema. Ulangi pengukuran pada rangkaian buatanmu.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-mono" target="_blank" rel="noopener">Lihat contoh yang sudah dirakit <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/speaker-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh yang sudah dirakit untuk melihat posisi komponen, jalur catu, dan titik ukur.</li><li>Buka lab dengan sumber uji di bawah ini. Gunakan skema, daftar komponen, dan tabel sambungan untuk merakit rangkaian.</li><li>Setelah bacaan normal muncul, ubah R2 dari 1 kΩ ke 3 kΩ. Ukur lagi, kembalikan ke 1 kΩ, lalu buktikan bahwa menutup S2 memulihkan sinyal setelah jalurnya dibuka.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada R2 = 1 kΩ, CH1 sekitar 0,20 Vpp dan CH2 sekitar 0,40 Vpp pada 10 Hz. Pada R2 = 3 kΩ, CH1 sekitar 0,30 Vpp dan CH2 sekitar 0,60 Vpp.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Rakit dari skema</h3>
+    <p>FG1, G1, B1, B2, dan sakelar catu S1 sudah tersedia. Kedua sumber DC menghasilkan +2 V dan −2 V terhadap G1. S1 mulai dalam posisi tertutup.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=speaker-mono&amp;setup=assembly" target="_blank" rel="noopener">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/84393f888b19/speaker-mono-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/84393f888b19/speaker-mono-schematic.png" width="1360" height="756" loading="lazy" alt="Skema speaker mono dengan sumber uji, pembagi volume R1–R2, penguat U1, sakelar keluaran S2, dan beban 8 Ω R5."></a>
+      <figcaption><a href="/lab-assets/84393f888b19/speaker-mono-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+    </figure>
+    <h4>Komponen dan nilai</h4>
+    <p>Tambahkan komponen sesuai urutan tabel agar nomor komponennya cocok. Putar sekali R2, R3, R5, dan R6 sehingga terminalnya berada di atas dan bawah. Biarkan R1, R4, U1, dan S2 pada orientasi awal.</p>
+    <table><thead><tr><th scope="col">Komponen</th><th scope="col">Setelan</th></tr></thead>
+    <tbody><tr><th scope="row">R1</th><td>1 kΩ</td></tr><tr><th scope="row">R2</th><td>1 kΩ</td></tr><tr><th scope="row">U1</th><td>Op-amp</td></tr><tr><th scope="row">R3</th><td>10 kΩ</td></tr><tr><th scope="row">R4</th><td>10 kΩ</td></tr><tr><th scope="row">S2</th><td>Sakelar tertutup</td></tr><tr><th scope="row">R5</th><td>8 Ω</td></tr><tr><th scope="row">R6</th><td>100 kΩ</td></tr></tbody></table>
+    <h4>Sambungan terminal</h4>
+    <p>Pilih Kabel, lalu sentuh terminal awal dan terminal tujuan. Jika satu baris punya beberapa tujuan, ulangi dari terminal awal untuk setiap sambungan. Pada B2, terminal minus ada di kanan. Pada U1, V+ dan V− adalah pin catu, sedangkan + dan − di kiri adalah pin input.</p>
+    <table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">FG1 +</th><td>R1 kiri</td></tr><tr><th scope="row">R1 kanan</th><td>R2 atas, U1 + (input)</td></tr><tr><th scope="row">R2 bawah</th><td>G1</td></tr><tr><th scope="row">R3 atas</th><td>U1 − (input), R4 kiri</td></tr><tr><th scope="row">R3 bawah</th><td>G1</td></tr><tr><th scope="row">R4 kanan</th><td>U1 OUT</td></tr><tr><th scope="row">U1 OUT</th><td>S2 kiri</td></tr><tr><th scope="row">S2 kanan</th><td>R5 atas</td></tr><tr><th scope="row">R5 bawah</th><td>G1</td></tr><tr><th scope="row">S1 kanan</th><td>U1 V+, R6 atas</td></tr><tr><th scope="row">R6 bawah</th><td>G1</td></tr><tr><th scope="row">B2 −</th><td>U1 V−</td></tr></tbody></table>
+    <p>Referensi osiloskop sudah di G1. Pilih Pasang CH1 lalu sentuh terminal kanan R1. Pilih Pasang CH2 lalu sentuh terminal atas R5. Atur S1 dan S2 tertutup.</p>
+    <p>Jalankan. Jika gelombang belum muncul, periksa catu U1 (V+ sekitar +2 V dan V− sekitar −2 V terhadap G1), lalu cek sambungan dari S2 ke R5. Jika bacaan sudah cocok, pilih File → Simpan. Di ponsel, pilih Lainnya → Simpan.</p>
+  </section>
+    <h3>Cek selesai</h3><p>Rakitan tersimpan dan bekerja pada kedua setelan volume. Kamu bisa menunjukkan jalur sinyal dari FG1 hingga R5 dan membuktikan satu perbaikan.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#finish">Bukti selesai kursus</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Bukti selesai kursus</h2><p>Simpan rangkaian speaker mono. Catat Vpp pada dua setelan volume serta tiga bacaan dari satu kasus: kondisi sehat, saat gangguan, dan setelah perbaikan.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari kursus, rangkaian, panduan…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/84393f888b19/site-search.mjs"></script>
+<script type="module" src="/lab-assets/84393f888b19/share.mjs"></script>
+
+</body>
+</html>

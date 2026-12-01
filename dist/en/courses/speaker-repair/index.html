@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker Repair | ECSchema</title><meta name="description" content="Check speaker cables and loads, trace signals, and diagnose faults with virtual instruments. Finish by building a single-driver mono active speaker from a schematic.">
+<link rel="canonical" href="https://ecschema.com/en/courses/speaker-repair/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/speaker-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-speaker/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/speaker-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Speaker Repair"><meta property="og:description" content="Check speaker cables and loads, trace signals, and diagnose faults with virtual instruments. Finish by building a single-driver mono active speaker from a schematic."><meta property="og:url" content="https://ecschema.com/en/courses/speaker-repair/"><meta property="og:locale" content="en_US">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/base.css"><link rel="stylesheet" href="/lab-assets/84393f888b19/lab.css">
+<link rel="stylesheet" href="/lab-assets/84393f888b19/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/84393f888b19/courses.css">
+<script defer src="/lab-assets/84393f888b19/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/en/courses/">Courses</a><a href="/id/kursus/montir-speaker/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/en/courses/">Courses</a>
+    <h1>Speaker Repair</h1><p>Check speaker cables and loads, trace signals, and diagnose faults with virtual instruments. Finish by building a single-driver mono active speaker from a schematic.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#kabel">Start Module 1</a>
+      <button class="lab-button" type="button" data-share="/en/courses/speaker-repair/" data-title="Speaker Repair">Share course</button></div>
+  </header>
+  <p>Start with the beginner’s guide if you are new to placing probes or wiring in the Virtual Lab. <a href="/en/tutorial/">Virtual Lab Beginner’s Guide</a></p>
+  <p class="dim">An 8 Ω resistor represents the speaker load. A real driver’s nominal impedance and DC resistance are separate measurements. Test frequencies are scaled down so the waveforms are easy to inspect. Read the results on the virtual instruments.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Module list</h2>
+    <ol><li><a href="#kabel">Check the cable and speaker load</a></li><li><a href="#volume">Trace the signal from input to volume control</a></li><li><a href="#penguat">Check the supply and amplifier</a></li><li><a href="#crossover">Test the woofer and tweeter crossover</a></li><li><a href="#troubleshooting">Diagnose speaker faults</a></li><li><a href="#assembly">Build a mono active speaker</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="kabel" aria-labelledby="kabel-heading">
+    <h2 id="kabel-heading">1. Check the cable and speaker load</h2>
+    <p>Identify a passive speaker, which receives an amplifier output, and an active speaker, which includes its own amplifier. Start by measuring the cable and load.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-continuity" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/speaker-continuity/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the simulation and select Multimeter. The S1 and R1 circuit is disconnected from power. S1 represents a cable connection and R1 represents the speaker load.</li><li>Select Continuity. The probes are already across S1. Select S1, toggle it open, then close it again and compare the readings.</li><li>Select Resistance and move the red and COM probes across R1.</li></ol>
+    <h3>Expected readings</h3><p>Closed S1 reads around 0 Ω. Open S1 reads OL. R1 measures around 8 Ω in this model.</p>
+    
+    
+    <h3>Completion check</h3><p>You can point out the cable and load test points and explain what OL means.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Module list</a>
+      <a href="#volume">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="volume" aria-labelledby="volume-heading">
+    <h2 id="volume-heading">2. Trace the signal from input to volume control</h2>
+    <p>See how a voltage divider changes the size of the signal going into an amplifier.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-volume" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/speaker-volume/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Select Start and open the oscilloscope. CH1 reads FG1 directly and CH2 reads the junction between R1 and R2.</li><li>Read Vpp and Frequency. Vpp is the difference between the highest and lowest points of the waveform.</li><li>Select R2. Set it to 3 kΩ in Properties, select Apply, and measure again. Return R2 to 1 kΩ.</li></ol>
+    <h3>Expected readings</h3><p>CH1 stays at 2 Vpp. CH2 rises from 1 Vpp to 1.5 Vpp when R2 increases. Both channels stay at about 10 Hz.</p>
+    
+    
+    <h3>Completion check</h3><p>You can locate the volume output and observe its amplitude change on CH2.</p>
+    <div class="course-module-links">
+      <a href="#kabel">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#penguat">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="penguat" aria-labelledby="penguat-heading">
+    <h2 id="penguat-heading">3. Check the supply and amplifier</h2>
+    <p>Measure the DC supply, calculate gain, and identify flat peaks caused by clipping.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=opamp-non-inverting" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/opamp-non-inverting/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the non-inverting amplifier example and select Start. In the multimeter’s DC voltage mode, connect red to U2 V+ and COM to U2 V−.</li><li>Open the oscilloscope. Divide output Vpp on CH2 by input Vpp on CH1 to calculate the gain.</li><li>Change FG1 from 1 Vpp to 6 Vpp. Look for flat peaks at the supply limits on CH2. Return FG1 to 1 Vpp and measure again.</li></ol>
+    <h3>Expected readings</h3><p>The supply is about 12 V. At the initial setting, CH1 reads about 1 Vpp and CH2 reads about 3 Vpp. When clipped, the output approaches the 0 V and 12 V limits.</p>
+    
+    
+    <h3>Completion check</h3><p>You can measure a gain of about three and restore the sine wave.</p>
+    <div class="course-module-links">
+      <a href="#volume">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#crossover">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="crossover" aria-labelledby="crossover-heading">
+    <h2 id="crossover-heading">4. Test the woofer and tweeter crossover</h2>
+    <p>Compare two branches. Inductor L1 passes low frequencies to the woofer. Capacitor C1 passes high frequencies to the tweeter.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-crossover" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/speaker-crossover/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Select Start. Wait for about 3 s of simulation time at the initial 1 Hz. Record the Vpp on CH1 at R1 (woofer) and CH2 at R2 (tweeter).</li><li>Select FG1, set the frequency to 20 Hz, and select Apply. In the oscilloscope settings, choose 20 ms for Time/div. Select Reset to 0 V and Start. Wait for about 3 s and compare the channels again.</li><li>At 20 Hz, open S1 to break the tweeter branch. Watch both channels, then close S1 and confirm the CH2 signal returns.</li></ol>
+    <h3>Expected readings</h3><p>At 1 Hz, the woofer reads about 1.96 Vpp and the tweeter 0.39 Vpp. At 20 Hz, the woofer reads about 0.49 Vpp and the tweeter 1.94 Vpp. With S1 open, CH2 is flat and CH1 still has a signal.</p>
+    
+    
+    <h3>Completion check</h3><p>You can identify which branch dominates at each frequency and demonstrate a fault that affects only the tweeter.</p>
+    <div class="course-module-links">
+      <a href="#penguat">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#troubleshooting">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnose speaker faults</h2>
+    <p>Trace three symptoms by checking the supply, volume output, U1 output, and voltage at load R5.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-mono" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/speaker-mono/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Run the mono circuit with S1 and S2 closed. Record Vpp on CH1 and CH2 and the DC voltage from U1 V+ to G1. The multimeter probes are already set to measure the positive supply.</li><li>Power fault. Open S1. Measure V+ again and inspect CH1 and CH2. Close S1 and verify the supply and output recover.</li><li>Broken driver cable. Open S2 and confirm the supply is still normal. CH2 at R5 goes flat. Move the CH2 probe to U1 OUT to verify the amplifier still produces a signal.</li><li>Clipping. Leave S2 open to isolate the amplifier from the load. Set both channels to 1 V/div in the oscilloscope settings. Raise FG1 to 6 Vpp and look for flat peaks on CH2. Lower FG1 to 0.4 Vpp to restore the sine wave.</li><li>Close S2. Move CH2 back to the top of R5 and set both channels to 0.1 V/div. Compare with the initial readings.</li></ol>
+    <h3>Expected readings</h3><p>Healthy: 2 V positive supply, about 0.20 Vpp on CH1 and 0.40 Vpp on CH2. Opening S1 drops the positive supply to 0 V. Opening S2 leaves about 0.40 Vpp at U1 OUT while R5 is flat. Clipping limits U1’s output to about −2 V and +2 V.</p>
+    
+    
+    <h3>Completion check</h3><p>For each symptom, you can locate the faulty block and record how the reading changes after repair.</p>
+    <div class="course-module-links">
+      <a href="#crossover">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#assembly">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Build a mono active speaker</h2>
+    <p>Wire the volume control, amplifier, and a single load from a schematic, then repeat the measurements on your own build.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-mono" target="_blank" rel="noopener">See the completed circuit <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/speaker-mono/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the completed example to see the component layout, supply paths, and probe points.</li><li>Open the workbench with the test source below. Build the circuit using the schematic, parts list, and wiring table.</li><li>When the readings match, change R2 from 1 kΩ to 3 kΩ. Measure again, return to 1 kΩ, then verify that closing S2 restores the signal after opening the driver path.</li></ol>
+    <h3>Expected readings</h3><p>At R2 = 1 kΩ, CH1 is about 0.20 Vpp and CH2 about 0.40 Vpp at 10 Hz. At R2 = 3 kΩ, CH1 is about 0.30 Vpp and CH2 about 0.60 Vpp.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Build from the schematic</h3>
+    <p>FG1, G1, B1, B2, and supply switch S1 are prewired. The two DC sources provide +2 V and −2 V relative to G1. S1 starts closed.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-mono&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/84393f888b19/speaker-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/84393f888b19/speaker-mono-schematic.png" width="1360" height="756" loading="lazy" alt="Mono speaker schematic with the test source, R1–R2 volume divider, U1 amplifier, S2 output switch, and 8 Ω load R5."></a>
+      <figcaption><a href="/lab-assets/84393f888b19/speaker-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+    </figure>
+    <h4>Parts and values</h4>
+    <p>Add the parts in table order so their numbers match. Rotate R2, R3, R5, and R6 once so their terminals are at the top and bottom. Leave R1, R4, U1, and S2 in their original orientation.</p>
+    <table><thead><tr><th scope="col">Part</th><th scope="col">Setting</th></tr></thead>
+    <tbody><tr><th scope="row">R1</th><td>1 kΩ</td></tr><tr><th scope="row">R2</th><td>1 kΩ</td></tr><tr><th scope="row">U1</th><td>Op-amp</td></tr><tr><th scope="row">R3</th><td>10 kΩ</td></tr><tr><th scope="row">R4</th><td>10 kΩ</td></tr><tr><th scope="row">S2</th><td>Closed switch</td></tr><tr><th scope="row">R5</th><td>8 Ω</td></tr><tr><th scope="row">R6</th><td>100 kΩ</td></tr></tbody></table>
+    <h4>Terminal connections</h4>
+    <p>Choose Wire, then tap the starting terminal and the destination. When a row lists several destinations, start again at the same terminal for each connection. B2’s negative terminal is on the right. On U1, V+ and V− are the supply pins and the + and − on the left are the inputs.</p>
+    <table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+    <tbody><tr><th scope="row">FG1 +</th><td>R1 left</td></tr><tr><th scope="row">R1 right</th><td>R2 top, U1 + (input)</td></tr><tr><th scope="row">R2 bottom</th><td>G1</td></tr><tr><th scope="row">R3 top</th><td>U1 − (input), R4 left</td></tr><tr><th scope="row">R3 bottom</th><td>G1</td></tr><tr><th scope="row">R4 right</th><td>U1 OUT</td></tr><tr><th scope="row">U1 OUT</th><td>S2 left</td></tr><tr><th scope="row">S2 right</th><td>R5 top</td></tr><tr><th scope="row">R5 bottom</th><td>G1</td></tr><tr><th scope="row">S1 right</th><td>U1 V+, R6 top</td></tr><tr><th scope="row">R6 bottom</th><td>G1</td></tr><tr><th scope="row">B2 −</th><td>U1 V−</td></tr></tbody></table>
+    <p>The scope reference is already at G1. Choose Attach CH1 and tap the right terminal of R1. Choose Attach CH2 and tap the top terminal of R5. Set S1 and S2 closed.</p>
+    <p>Select Start. If the waveforms do not appear, check the U1 supplies (about +2 V at V+ and −2 V at V− relative to G1) and the connection from S2 to R5. Once the readings match, use File → Save. On a phone, use More → Save.</p>
+  </section>
+    <h3>Completion check</h3><p>Your saved circuit works at both volume settings. You can trace the signal from FG1 to R5 and verify one repair.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#finish">Course completion evidence</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Course completion evidence</h2><p>Save your mono speaker circuit. Record Vpp at two volume settings and three readings for one fault: healthy, faulty, and repaired.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/84393f888b19/site-search.mjs"></script>
+<script type="module" src="/lab-assets/84393f888b19/share.mjs"></script>
+
+</body>
+</html>

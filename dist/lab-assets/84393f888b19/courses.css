@@ -1,3 +1,8 @@
+.course-list {
+  display: grid;
+  gap: 16px;
+}
+
 .course-card {
   display: grid;
   gap: 12px;
