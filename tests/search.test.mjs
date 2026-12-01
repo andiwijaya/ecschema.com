@@ -10,12 +10,17 @@ const [version] = readdirSync(new URL('lab-assets/', dist));
 const index = JSON.parse(read(`lab-assets/${version}/search-index.json`));
 const search = prepareSearch(index);
 
-test('all published pages expose the search dialog and its fingerprinted assets', () => {
+test('site headers expose a search field and the lab toolbar exposes its search dialog', () => {
   const files = readdirSync(dist, { recursive: true }).filter(path => path.endsWith('.html'));
   assert.equal(files.length, 104);
   for (const file of files) {
     const html = read(file.replaceAll('\\', '/'));
-    assert.match(html, /class="lab-button site-search-trigger"[^>]*aria-haspopup="dialog" aria-controls="site-search"/);
+    if (/<body class="lab-page workbench-page">/.test(html)) {
+      assert.match(html, /class="app-titlebar"[\s\S]*?class="lab-button site-search-trigger"[^>]*aria-haspopup="dialog" aria-controls="site-search"/);
+    } else {
+      assert.match(html, /<header class="lab-nav"[\s\S]*?<form class="site-search-form" role="search"/);
+      assert.match(html, /type="search" id="site-header-query" aria-controls="site-search-results-header"/);
+    }
     assert.match(html, /<dialog class="lab-dialog site-search-dialog" id="site-search"/);
     assert.ok(html.includes(`src="/lab-assets/${version}/site-search.mjs"`), file);
     assert.ok(html.includes(`href="/lab-assets/${version}/site-search.css"`), file);
@@ -57,8 +62,10 @@ test('search reaches article prose, tutorial steps, troubleshooting cards, and m
   assert.ok(findMatches(search, 'rakit dari nol', 'id').some(entry => entry.url === '/id/tutorial/#rakit-dari-nol'));
   assert.ok(findMatches(search, 'two 1 kΩ resistors together measure 500 Ω', 'en').some(entry => entry.url === '/en/lab/#meter-practice-resistance'));
   assert.ok(findMatches(search, 'LED tidak menyala', 'id').some(entry => entry.url === '/id/lab/troubleshooting/#mission-led'));
-  assert.ok(findMatches(search, 'Montir Radio', 'id').some(entry => entry.url === '/id/kursus/montir-radio/'));
-  assert.ok(findMatches(search, 'Diagnosis dan rakit sendiri', 'id').some(entry => entry.url === '/id/kursus/montir-radio/#assembly'));
+  const radio = findMatches(search, 'Montir Radio', 'id')[0];
+  assert.equal(radio.kind, 'course');
+  assert.equal(radio.url, '/id/kursus/montir-radio/');
+  assert.ok(findMatches(search, 'Diagnosis dan rakit sendiri', 'id').some(entry => entry.kind === 'module' && entry.url === '/id/kursus/montir-radio/#assembly'));
   assert.deepEqual(findMatches(search, 'qzxnovalue', 'en'), []);
   assert.deepEqual(findMatches(search, ' ', 'id'), []);
 });

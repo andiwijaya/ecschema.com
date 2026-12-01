@@ -103,21 +103,40 @@ const dialogClose = label => `<form method="dialog"><button class="lab-button di
 const scriptTag = file => `<script type="module" src="${labAsset(file)}"></script>`;
 const alternateEntries = (lang, path) => ['en', 'id'].map(locale => ({ locale, url: origin + path(locale) })).concat({ locale: 'x-default', url: origin + path('en') });
 const searchCopy = {
-  id: { button: 'Cari', title: 'Cari di ECSchema', input: 'Kata kunci', placeholder: 'Hukum Ohm, ESP32, multimeter…' },
-  en: { button: 'Search', title: 'Search ECSchema', input: 'Search terms', placeholder: 'Ohm’s law, ESP32, multimeter…' }
+  id: { button: 'Cari', title: 'Cari di ECSchema', input: 'Kata kunci', placeholder: 'Cari kursus, rangkaian, panduan…' },
+  en: { button: 'Search', title: 'Search ECSchema', input: 'Search terms', placeholder: 'Search courses, circuits, guides…' }
 };
+
+const searchIcon = '<span class="site-search-icon" aria-hidden="true"></span>';
+const searchTrigger = lang => `<button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search">${searchIcon}<span>${eh(searchCopy[lang].button)}</span></button>`;
+
+function searchResults(suffix) {
+  return `<p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results${suffix}"></ul>`;
+}
+
+function headerSearch(lang) {
+  const s = searchCopy[lang];
+  return `<section class="site-header-search" aria-label="${eh(s.title)}">
+  <form class="site-search-form" role="search" aria-label="${eh(s.title)}">
+    <label class="visually-hidden" for="site-header-query">${eh(s.title)}</label>
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.placeholder)}">
+    <button class="lab-button site-search-submit" type="submit">${searchIcon}<span>${eh(s.button)}</span></button>
+  </form>
+  <div class="site-search-panel" hidden>${searchResults('-header')}</div>
+</section>`;
+}
 
 function searchDialog(lang) {
   const s = searchCopy[lang];
   return `<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">${eh(s.title)}</h2>${dialogClose(strings[lang].close)}</div>
-  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
     <label for="site-search-query">${eh(s.input)}</label>
-    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.placeholder)}" autofocus>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.placeholder)}" autofocus>
   </form>
-  <p id="site-search-status" role="status" aria-live="polite"></p>
-  <button class="lab-button site-search-retry" type="button" hidden></button>
-  <ul id="site-search-results"></ul>
+  ${searchResults('')}
 </dialog>`;
 }
 
@@ -156,7 +175,7 @@ ${current === 'courses' || current === 'course' ? `<link rel="stylesheet" href="
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main-content">${eh(c.jump)}</a>
-${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}">${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${coursesPath(lang)}"${current === 'courses' ? ' aria-current="page"' : ''}>${eh(radioCourse[lang].menu)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>`}
+${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}">${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${coursesPath(lang)}"${current === 'courses' ? ' aria-current="page"' : ''}>${eh(radioCourse[lang].menu)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div>${headerSearch(lang)}</header>`}
 ${content}
 ${current === 'lab' ? '' : `<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>`}
 ${searchDialog(lang)}
@@ -294,6 +313,7 @@ function lab(lang, troubleshooting = false) {
       <h1 id="main-content">${eh(t.app)}</h1>
       <button type="button" class="lab-button app-phone-file" data-app-panel="files">${eh(app.file)}</button>
       <span id="app-document" class="app-document"></span>
+      ${searchTrigger(lang)}
       <div class="tool-group workspace-run">${run}</div>
     </div>
     <nav class="app-menubar" aria-label="${eh(app.editor)}">
@@ -826,10 +846,10 @@ function searchEntries(lang) {
   add('tutorial', 'guide', tutorialPath(lang), guide.title, guide.intro, [guide.cta]);
   const course = radioCourse[lang];
   add('courses', 'page', coursesPath(lang), course.menu, course.indexIntro);
-  add('radio-course', 'guide', radioCoursePath(lang), course.title, course.intro,
+  add('radio-course', 'course', radioCoursePath(lang), course.title, course.intro,
     [course.preparation, course.modules.map(({ title, goal }) => [title, goal]), course.result]);
   for (const [index, { title, goal, steps, target }] of course.modules.entries()) {
-    add(`radio-course:${index}`, 'guide', `${radioCoursePath(lang)}#${radioModuleIds[index]}`, title, goal,
+    add(`radio-course:${index}`, 'module', `${radioCoursePath(lang)}#${radioModuleIds[index]}`, title, goal,
       [course.title, steps, target]);
   }
   add('privacy', 'page', privacyPath(lang), c.privacy, c.privacyText, [c.analyticsText, c.preference]);

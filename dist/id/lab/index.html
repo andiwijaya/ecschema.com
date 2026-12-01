@@ -12,11 +12,11 @@
 <meta property="og:title" content="Lab Virtual Elektronika"><meta property="og:description" content="Simulasikan elektronika di browser. Rakit osilator dua transistor, ukur penguat dan catu daya, atau jalankan sketch Arduino dan ESP32."><meta property="og:url" content="https://ecschema.com/id/lab/"><meta property="og:locale" content="id_ID">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/ff09fb908e39/base.css"><link rel="stylesheet" href="/lab-assets/ff09fb908e39/lab.css">
-<link rel="stylesheet" href="/lab-assets/ff09fb908e39/site-search.css">
-<link rel="stylesheet" href="/lab-assets/ff09fb908e39/workspace.css">
+<link rel="stylesheet" href="/lab-assets/1a7578b235c8/base.css"><link rel="stylesheet" href="/lab-assets/1a7578b235c8/lab.css">
+<link rel="stylesheet" href="/lab-assets/1a7578b235c8/site-search.css">
+<link rel="stylesheet" href="/lab-assets/1a7578b235c8/workspace.css">
 
-<script defer src="/lab-assets/ff09fb908e39/analytics.js"></script>
+<script defer src="/lab-assets/1a7578b235c8/analytics.js"></script>
 </head>
 <body class="lab-page workbench-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -32,6 +32,7 @@
       <h1 id="main-content">Lab Virtual Elektronika</h1>
       <button type="button" class="lab-button app-phone-file" data-app-panel="files">File</button>
       <span id="app-document" class="app-document"></span>
+      <button class="lab-button site-search-trigger" type="button" aria-label="Cari di ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
       <div class="tool-group workspace-run"><button class="lab-button prominent" data-action="start" type="button">Jalankan</button><button class="lab-button " data-action="stop" type="button">Hentikan</button></div>
     </div>
     <nav class="app-menubar" aria-label="Perintah editor">
@@ -354,16 +355,16 @@
 
 <dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
   <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
-  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
     <label for="site-search-query">Kata kunci</label>
-    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Hukum Ohm, ESP32, multimeter…" autofocus>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari kursus, rangkaian, panduan…" autofocus>
   </form>
-  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
   <button class="lab-button site-search-retry" type="button" hidden></button>
-  <ul id="site-search-results"></ul>
+  <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/ff09fb908e39/site-search.mjs"></script>
-<script type="module" src="/lab-assets/ff09fb908e39/lab.mjs"></script>
-<script type="module" src="/lab-assets/ff09fb908e39/example-shelf.mjs"></script>
+<script type="module" src="/lab-assets/1a7578b235c8/site-search.mjs"></script>
+<script type="module" src="/lab-assets/1a7578b235c8/lab.mjs"></script>
+<script type="module" src="/lab-assets/1a7578b235c8/example-shelf.mjs"></script>
 </body>
 </html>
