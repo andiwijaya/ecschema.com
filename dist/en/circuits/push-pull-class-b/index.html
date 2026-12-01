@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class B push-pull · NPN and PNP | ECSchema</title><meta name="description" content="Observe the alternating current paths and distortion near zero.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/push-pull-class-b/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/push-pull-class-b/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/push-pull-class-b/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/push-pull-class-b/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Class B push-pull · NPN and PNP"><meta property="og:description" content="Observe the alternating current paths and distortion near zero."><meta property="og:url" content="https://ecschema.com/en/circuits/push-pull-class-b/"><meta property="og:locale" content="en_US">
+
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+
+
+<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav">
+  <a class="brand" href="/en/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Main menu"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Main navigation">
+    <a href="/en/lab/">Virtual Lab</a>
+    <a href="/en/circuits/">Circuit examples</a>
+    <a href="/en/courses/">Courses</a>
+    <a href="/id/circuits/push-pull-class-b/" id="language-link" hreflang="id" lang="id">Indonesia</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Class B push-pull · NPN and PNP</h1><p>Observe the alternating current paths and distortion near zero.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-b">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/push-pull-class-b/" data-title="Class B push-pull · NPN and PNP">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>The NPN and PNP drive a 220 Ω load from ±5 V supplies. Each base receives the input through a 220 Ω resistor. Near zero neither transistor conducts in this model.</p>
+    
+    
+    <h2>Try it in the lab</h2><p>Run the 4 Vpp, 10 Hz sine wave. Compare CH1 and CH2 near zero. The output is about 2.46 Vpp and briefly goes flat.</p>
+    <p><a class="lab-link " href="/en/courses/amplifier-repair/class-ab/">Class AB Amplifier</a></p>
+    
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/push-pull-class-ab/">Class AB amplifier · Push-pull bias</a></li><li><a href="/en/circuits/bjt-emitter-follower/">Emitter-follower transistor buffer</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+
+</body>
+</html>

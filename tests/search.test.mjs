@@ -12,7 +12,7 @@ const search = prepareSearch(index);
 
 test('site headers expose a search field and the lab toolbar exposes its search dialog', () => {
   const files = readdirSync(dist, { recursive: true }).filter(path => path.endsWith('.html'));
-  assert.equal(files.length, 2 * templates.length + 22);
+  assert.equal(files.length, 2 * templates.length + 24);
   for (const file of files) {
     const html = read(file.replaceAll('\\', '/'));
     if (/<body class="lab-page workbench-page">/.test(html)) {
@@ -38,7 +38,7 @@ test('the search index covers the sitemap, private-policy pages and specific lab
   const sitemap = [...read('sitemap.xml').matchAll(/<loc>https:\/\/ecschema\.com([^<]+)<\/loc>/g)].map(([, route]) => route);
   const routes = new Set(index.map(entry => entry.url));
   for (const route of [...sitemap, '/id/privacy/', '/en/privacy/']) assert.ok(routes.has(route), route);
-  assert.equal(routes.size, 2 * (templates.length * 2 + 44));
+  assert.equal(routes.size, 2 * (templates.length * 2 + 51));
   for (const route of ['/id/tutorial/#layar-penuh', '/en/tutorial/#full-screen']) assert.ok(routes.has(route), route);
   for (const entry of index) {
     const url = new URL(entry.url, 'https://ecschema.com');
@@ -81,6 +81,8 @@ test('search reaches article prose, tutorial steps, troubleshooting cards, and m
   assert.equal(findMatches(search, 'Amplifier Repair', 'en')[0].url, '/en/courses/amplifier-repair/');
   assert.ok(findMatches(search, 'Diagnosis gangguan amplifier', 'id').some(entry => entry.kind === 'module'
     && entry.url === '/id/kursus/montir-amplifier/#troubleshooting'));
+  assert.equal(findMatches(search, 'Amplifier Kelas AB', 'id')[0].url, '/id/kursus/montir-amplifier/kelas-ab/');
+  assert.equal(findMatches(search, 'Class AB Amplifier', 'en')[0].url, '/en/courses/amplifier-repair/class-ab/');
   assert.deepEqual(findMatches(search, 'qzxnovalue', 'en'), []);
   assert.deepEqual(findMatches(search, ' ', 'id'), []);
 });

@@ -18,6 +18,8 @@ import { speakerCourse, speakerModuleExamples, speakerModuleIds } from './speake
 import { speakerAssemblySearch } from '../lab-assets/speaker-templates.mjs';
 import { amplifierCourse, amplifierModuleExamples, amplifierModuleIds } from './amplifier-course.mjs';
 import { amplifierAssemblySearch } from '../lab-assets/amplifier-course-templates.mjs';
+import { classABCourse, classABModuleExamples, classABModuleIds } from './class-ab-course.mjs';
+import { classABAssemblySearch } from '../lab-assets/class-ab-templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -44,13 +46,16 @@ const coursesPath = lang => pagePath(lang, lang === 'id' ? 'kursus/' : 'courses/
 const radioCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-radio/' : 'radio-repair/');
 const speakerCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-speaker/' : 'speaker-repair/');
 const amplifierCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-amplifier/' : 'amplifier-repair/');
+const classABCoursePath = lang => amplifierCoursePath(lang) + (lang === 'id' ? 'kelas-ab/' : 'class-ab/');
 const courseCatalog = [
   { key: 'radio', path: radioCoursePath, copy: radioCourse, ids: radioModuleIds, examples: radioModuleExamples,
     assembly: { query: radioAssemblySearch, diagram: 'radio-mw-schematic.png', width: 1322, height: 556 } },
   { key: 'speaker', path: speakerCoursePath, copy: speakerCourse, ids: speakerModuleIds, examples: speakerModuleExamples,
     assembly: { query: speakerAssemblySearch, diagram: 'speaker-mono-schematic.png', width: 1360, height: 756 } },
   { key: 'amplifier', path: amplifierCoursePath, copy: amplifierCourse, ids: amplifierModuleIds, examples: amplifierModuleExamples,
-    assembly: { query: amplifierAssemblySearch, diagram: 'amplifier-mono-schematic.png', width: 1440, height: 760 } }
+    assembly: { query: amplifierAssemblySearch, diagram: 'amplifier-mono-schematic.png', width: 1440, height: 760 } },
+  { key: 'class-ab', parent: 'amplifier', path: classABCoursePath, copy: classABCourse, ids: classABModuleIds, examples: classABModuleExamples,
+    assembly: { query: classABAssemblySearch, diagram: 'class-ab-schematic.png', width: 1440, height: 820 } }
 ];
 const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
@@ -67,7 +72,7 @@ const copy = {
     articleIndex: 'DC circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
     privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
-    analyticsText: 'If you allow Analytics, Google Analytics measures page visits and clicks that open the beginner’s guide or its lab exercise. You can change your choice using the Analytics preferences button.',
+    analyticsText: 'If you allow Analytics, Google Analytics measures page visits and clicks on selected links to guides and lab exercises. You can change your choice using the Analytics preferences button.',
     analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
   },
   id: {
@@ -79,7 +84,7 @@ const copy = {
     articleIndex: 'Artikel rangkaian DC', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
     privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
-    analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik yang membuka panduan pemula atau latihan labnya. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.',
+    analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik pada tautan tertentu ke panduan dan latihan lab. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.',
     analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, dioda, LED, dan transistor melalui contoh interaktif dan pengukuran.'
   }
 };
@@ -163,7 +168,7 @@ function shareDialog(lang) {
 </dialog>`;
 }
 
-function shell({ lang, path, title, description, content, bodyClass = 'lesson-page', module, current, noindex = false, shareImage }) {
+function shell({ lang, path, title, description, content, bodyClass = 'lesson-page', module, current, noindex = false, shareImage, structuredData }) {
   const c = copy[lang];
   const t = strings[lang];
   const canonical = origin + path(lang);
@@ -179,6 +184,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
 <meta property="og:type" content="${current === 'article' || current === 'course' ? 'article' : 'website'}"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="${eh(title)}"><meta property="og:description" content="${eh(description)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${lang === 'id' ? 'id_ID' : 'en_US'}">
 ${shareImage ? `<meta property="og:image" content="${eh(origin + shareImage.src)}"><meta property="og:image:width" content="${shareImage.width}"><meta property="og:image:height" content="${shareImage.height}"><meta property="og:image:alt" content="${eh(shareImage.alt)}">` : ''}
+${structuredData ? `<script type="application/ld+json">${JSON.stringify(structuredData).replaceAll('<', '\\u003c')}</script>` : ''}
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
 <link rel="stylesheet" href="${labAsset('site-search.css')}">
@@ -750,13 +756,15 @@ function coursesPage(lang) {
 <main class="lesson-main" id="main-content">
   <header class="lesson-hero"><h1>${eh(menu)}</h1><p>${eh(indexIntro)}</p></header>
   <div class="course-list">
-  ${courseCatalog.map(({ key, path, copy }) => {
+  ${courseCatalog.filter(course => !course.parent).map(({ key, path, copy }) => {
     const course = copy[lang];
+    const followup = courseCatalog.find(item => item.parent === key);
     return `<article class="lab-panel course-card" aria-labelledby="${key}-course-title">
     <div>
       <h2 id="${key}-course-title"><a href="${path(lang)}">${eh(course.title)}</a></h2>
       <p>${eh(course.intro)}</p>
       <p class="dim">${course.modules.length} ${lang === 'id' ? 'modul simulasi' : 'simulation modules'}</p>
+      ${followup ? `<p><a href="${followup.path(lang)}">${eh(followup.copy[lang].title)}</a></p>` : ''}
     </div>
     <div class="detail-actions">${callToAction(path(lang), lang === 'id' ? 'Lihat silabus' : 'View syllabus', 'prominent')}
       ${shareButton(path(lang), share, course.title)}</div>
@@ -767,8 +775,9 @@ function coursesPage(lang) {
 ${shareDialog(lang)}` });
 }
 
-function courseLabLink(lang, course, query, label) {
-  return `<a class="lab-link prominent" href="${eh(labPath(lang) + query)}" target="_blank" rel="noopener">${eh(label)} <span class="course-new-tab">(${eh(course.newTab)})</span></a>`;
+function courseLabLink(lang, course, query, label, analyticsStep) {
+  const tracking = analyticsStep ? ` data-analytics-event="class_ab_lab_open" data-analytics-lesson="${eh(analyticsStep)}"` : '';
+  return `<a class="lab-link prominent" href="${eh(labPath(lang) + query)}" target="_blank" rel="noopener"${tracking}>${eh(label)} <span class="course-new-tab">(${eh(course.newTab)})</span></a>`;
 }
 
 function courseTable(columns, rows) {
@@ -776,7 +785,7 @@ function courseTable(columns, rows) {
     <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }) {
+function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }, analyticsStep) {
   const exercise = course.assembly;
   const diagram = labAsset(diagramFile);
   const wiring = exercise.wiringStages
@@ -785,7 +794,7 @@ function courseAssemblySection(lang, course, { query, diagram: diagramFile, widt
   return `<section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">${eh(exercise.title)}</h3>
     <p>${eh(exercise.lead)}</p>
-    <div class="detail-actions">${courseLabLink(lang, course, query, exercise.button)}</div>
+    <div class="detail-actions">${courseLabLink(lang, course, query, exercise.button, analyticsStep)}</div>
     <figure class="course-schematic">
       <a href="${diagram}" target="_blank" rel="noopener" aria-label="${eh(exercise.diagramLink)} (${eh(course.newTab)})"><img src="${diagram}" width="${width}" height="${height}" loading="lazy" alt="${eh(exercise.diagram)}"></a>
       <figcaption><a href="${diagram}" target="_blank" rel="noopener">${eh(exercise.diagramLink)} (${eh(course.newTab)})</a></figcaption>
@@ -801,16 +810,27 @@ function courseAssemblySection(lang, course, { query, diagram: diagramFile, widt
   </section>`;
 }
 
-function coursePage(lang, { path, copy, ids, examples, assembly }) {
+function coursePage(lang, { key, parent, path, copy, ids, examples, assembly }) {
   const course = { ...radioCourse[lang], ...copy[lang] };
+  const prior = courseCatalog.find(item => item.key === parent);
+  const followup = courseCatalog.find(item => item.parent === key);
+  const tracked = key === 'class-ab';
+  const crumbs = [[course.menu, coursesPath(lang)], ...(prior ? [[prior.copy[lang].title, prior.path(lang)]] : []), [course.title, path(lang)]];
+  const breadcrumbs = prior ? {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + href }))
+  } : undefined;
+  const shareImage = prior ? { src: labAsset(assembly.diagram), width: assembly.width, height: assembly.height, alt: course.assembly.diagram } : undefined;
   return shell({ lang, path, title: course.title, description: course.intro,
-    module: 'share.mjs', current: 'course', content: `
+    shareImage, structuredData: breadcrumbs, module: 'share.mjs', current: 'course', content: `
 <main class="lesson-main course-main" id="main-content">
   <header class="lesson-hero">
     <a href="${coursesPath(lang)}">${eh(course.menu)}</a>
+    ${prior ? `<span aria-hidden="true"> / </span><a href="${prior.path(lang)}">${eh(prior.copy[lang].title)}</a>` : ''}
     <h1>${eh(course.title)}</h1><p>${eh(course.intro)}</p>
     <div class="detail-actions">${callToAction('#' + ids[0], course.start, 'prominent')}
-      ${shareButton(path(lang), course.share, course.title)}</div>
+      ${shareButton(path(lang), course.share, course.title)}
+      ${followup ? callToAction(followup.path(lang), followup.copy[lang].title) : ''}</div>
   </header>
   <p>${eh(course.preparation)} <a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>
   <p class="dim">${eh(course.scaled)}</p>
@@ -824,13 +844,13 @@ function coursePage(lang, { path, copy, ids, examples, assembly }) {
     return `<section class="lab-panel lesson-content course-module" id="${id}" aria-labelledby="${id}-heading">
     <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
     <p>${eh(goal)}</p>
-    <div class="detail-actions">${courseLabLink(lang, course, '?circuit=' + slug, example ?? course.open)}
+    <div class="detail-actions">${courseLabLink(lang, course, '?circuit=' + slug, example ?? course.open, tracked ? id : undefined)}
       <a href="${articlePath(lang, slug)}">${eh(strings[lang].article)}</a></div>
     <h3>${eh(course.steps)}</h3>
     <ol class="tutorial-instructions">${steps.map(step => `<li>${eh(step)}</li>`).join('')}</ol>
     <h3>${eh(course.target)}</h3><p>${eh(target)}</p>
     ${note ? `<p class="dim">${eh(note)}</p>` : ''}
-    ${id === 'assembly' ? courseAssemblySection(lang, course, assembly) : ''}
+    ${id === 'assembly' ? courseAssemblySection(lang, course, assembly, tracked ? 'workbench' : undefined) : ''}
     <h3>${eh(course.check)}</h3><p>${eh(check)}</p>
     <div class="course-module-links">
       ${index > 0 ? `<a href="#${ids[index - 1]}">${eh(course.previous)}</a>` : ''}

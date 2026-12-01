@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class AB Amplifier | ECSchema</title><meta name="description" content="Continue Amplifier Repair by comparing class B and AB push-pull stages, measuring idle current and distortion, and building a mono class AB output stage in the Virtual Lab.">
+<link rel="canonical" href="https://ecschema.com/en/courses/amplifier-repair/class-ab/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/amplifier-repair/class-ab/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/amplifier-repair/class-ab/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Class AB Amplifier"><meta property="og:description" content="Continue Amplifier Repair by comparing class B and AB push-pull stages, measuring idle current and distortion, and building a mono class AB output stage in the Virtual Lab."><meta property="og:url" content="https://ecschema.com/en/courses/amplifier-repair/class-ab/"><meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ecschema.com/lab-assets/145cb360700b/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Courses","item":"https://ecschema.com/en/courses/"},{"@type":"ListItem","position":2,"name":"Amplifier Repair","item":"https://ecschema.com/en/courses/amplifier-repair/"},{"@type":"ListItem","position":3,"name":"Class AB Amplifier","item":"https://ecschema.com/en/courses/amplifier-repair/class-ab/"}]}</script>
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
+<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav">
+  <a class="brand" href="/en/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Main menu"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Main navigation">
+    <a href="/en/lab/">Virtual Lab</a>
+    <a href="/en/circuits/">Circuit examples</a>
+    <a href="/en/courses/">Courses</a>
+    <a href="/id/kursus/montir-amplifier/kelas-ab/" id="language-link" hreflang="id" lang="id">Indonesia</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/en/courses/">Courses</a>
+    <span aria-hidden="true"> / </span><a href="/en/courses/amplifier-repair/">Amplifier Repair</a>
+    <h1>Class AB Amplifier</h1><p>Continue Amplifier Repair by comparing class B and AB push-pull stages, measuring idle current and distortion, and building a mono class AB output stage in the Virtual Lab.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#push-pull">Start Module 1</a>
+      <button class="lab-button" type="button" data-share="/en/courses/amplifier-repair/class-ab/" data-title="Class AB Amplifier">Share course</button>
+      </div>
+  </header>
+  <p>Start with the transistor bias and oscilloscope exercises if you need a refresher. <a href="/en/tutorial/">Virtual Lab Beginner’s Guide</a></p>
+  <p class="dim">The exercise uses virtual ±5 V supplies, a low-frequency sine wave, and a 220 Ω resistive load. B3 and B4 represent adjustable bias offsets. The transistor model simulates electrical behavior without temperature effects.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Module list</h2>
+    <ol><li><a href="#push-pull">Identify the NPN and PNP push-pull paths</a></li><li><a href="#crossover-distortion">Find class B crossover distortion</a></li><li><a href="#bias">Set class AB bias and measure idle current</a></li><li><a href="#clipping">Distinguish crossover distortion from clipping</a></li><li><a href="#troubleshooting">Diagnose output-stage faults</a></li><li><a href="#assembly">Build a mono class AB output stage</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="push-pull" aria-labelledby="push-pull-heading">
+    <h2 id="push-pull-heading">1. Identify the NPN and PNP push-pull paths</h2>
+    <p>Trace current through the NPN on the positive half-cycle and through the PNP on the negative half-cycle.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-b" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="push-pull">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-b/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the class B example. Change FG1 to 2.5 Hz, select Apply, then Reset to time 0 and Step once.</li><li>At 0.10 s, measure DC voltage across R3 and R4. For R3, place red at the left and COM at the right. For R4, place red at the right and COM at the left.</li><li>Step twice more to 0.30 s. Measure both resistors again. Divide the active resistor voltage by 10 Ω for branch current.</li></ol>
+    <h3>Expected readings</h3><p>At 0.10 s R3 reads around 55.9 mV and R4 is near zero. At 0.30 s R4 reads around 55.9 mV and R3 is near zero. The active branch carries about 5.59 mA.</p>
+    
+    
+    <h3>Completion check</h3><p>You can identify which branch is active at each peak.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Module list</a>
+      <a href="#crossover-distortion">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="crossover-distortion" aria-labelledby="crossover-distortion-heading">
+    <h2 id="crossover-distortion-heading">2. Find class B crossover distortion</h2>
+    <p>Find the flat region where both transistor junctions are near their conduction threshold.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-b" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="crossover-distortion">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-b/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Reopen class B using the lesson link. Confirm 4 Vpp and 10 Hz on FG1, Test signal on T1, and S1 closed.</li><li>Select Start. CH1 reads the input and CH2 reads load R5. Set both channels to 0.5 V per division to inspect the zero crossing.</li><li>Compare the traces near zero and record CH2 Vpp.</li></ol>
+    <h3>Expected readings</h3><p>CH1 is about 4 Vpp and CH2 about 2.46 Vpp. CH1 continues moving through zero while CH2 briefly goes flat.</p>
+    
+    
+    <h3>Completion check</h3><p>You can locate the notch near zero on CH2.</p>
+    <div class="course-module-links">
+      <a href="#push-pull">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#bias">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="bias" aria-labelledby="bias-heading">
+    <h2 id="bias-heading">3. Set class AB bias and measure idle current</h2>
+    <p>Measure idle current at a 0 V input, then observe the output with the same sine wave.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="bias">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-ab/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open class AB. Set B3 and B4 to 0.35 V each, select T1 → 0 V input, and Start. The DC voltage across R3 is near zero.</li><li>Set B3 and B4 to 0.74 V each. Measure DC across R3 and divide its voltage in volts by 10 Ω. Repeat on R4 with red at the right and COM at the left.</li><li>Select T1 → Test signal. Compare CH2 with class B under the same input and load.</li></ol>
+    <h3>Expected readings</h3><p>At 0.74 V bias per side, R3 and R4 each read about 31.6 mV at idle, or 3.16 mA. With the sine wave, output is about 3.86 Vpp and the notch near zero shrinks.</p>
+    
+    
+    <h3>Completion check</h3><p>You can measure the idle current and explain how it relates to the change in waveform.</p>
+    <div class="course-module-links">
+      <a href="#crossover-distortion">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#clipping">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="clipping" aria-labelledby="clipping-heading">
+    <h2 id="clipping-heading">4. Distinguish crossover distortion from clipping</h2>
+    <p>Find distortion near zero and clipping at the waveform peaks.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="clipping">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-ab/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Run class AB at 0.74 V bias per side and 4 Vpp on FG1. Record CH2 Vmin and Vmax.</li><li>Raise FG1 to 12 Vpp and inspect the top and bottom of CH2. At 2 V per division, both limits are visible.</li><li>Return FG1 to 4 Vpp and verify that the waveform recovers.</li></ol>
+    <h3>Expected readings</h3><p>The healthy output peaks are about ±1.93 V. At 12 Vpp input the peaks flatten near ±4.58 V. The output returns to about 3.86 Vpp at the original input.</p>
+    
+    
+    <h3>Completion check</h3><p>You can point out whether distortion is near zero or at the peaks.</p>
+    <div class="course-module-links">
+      <a href="#bias">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#troubleshooting">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnose output-stage faults</h2>
+    <p>Distinguish low bias, excessive bias, and an open PNP emitter path.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="troubleshooting">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-ab/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Record the healthy circuit at 0.74 V bias. Set B3 and B4 to 0.35 V while T1 is on Test signal and watch the notch. Restore both to 0.74 V.</li><li>Set T1 to 0 V input. Raise both bias sources to 0.95 V and measure DC across R3. Restore 0.74 V and measure again.</li><li>Select Test signal again and open S1. Inspect CH2 Vmin and Vmax. Close S1 and verify that both halves of the waveform return.</li></ol>
+    <h3>Expected readings</h3><p>Low bias gives about 3.12 Vpp with a notch. Excessive bias gives about 197 mV across R3 at idle, or 19.7 mA. With S1 open, the negative peak approaches zero and the positive peak remains near 1.93 V.</p>
+    
+    
+    <h3>Completion check</h3><p>You can use the waveform and idle current to identify all three faults and demonstrate recovery.</p>
+    <div class="course-module-links">
+      <a href="#clipping">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#assembly">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Build a mono class AB output stage</h2>
+    <p>Wire the transistor pair, bias circuit, and load from the schematic.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="assembly">See the completed stage <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/push-pull-class-ab/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Inspect the completed example, then open the workbench with the test sources below.</li><li>Follow the wiring table. Begin with T1 at 0 V input and S1 closed. Measure the voltage across R3 and the DC voltage at R5.</li><li>Switch T1 to Test signal, measure CH2, and open and close S1 to verify recovery. Save the build.</li></ol>
+    <h3>Expected readings</h3><p>At 0 V input, the DC output is near 0 V and idle current is about 3.16 mA. With a 4 Vpp, 10 Hz sine input, the 220 Ω load gets about 3.86 Vpp.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Build from the schematic</h3>
+    <p>B1, B2, FG1, G1, and T1 are prewired. B1 and B2 provide ±5 V relative to G1. T1 selects the sine wave or a 0 V input.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="workbench">Open the lab with test sources <span class="course-new-tab">(new tab)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/145cb360700b/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5."></a>
+      <figcaption><a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+    </figure>
+    <h4>Parts and values</h4>
+    <p>Add the parts in table order. Rotate B3, R4, and S1 twice. Rotate R5 once. Set B3 and B4 to 0.74 V and leave S1 closed.</p>
+    <table><thead><tr><th scope="col">Part</th><th scope="col">Setting</th></tr></thead>
+    <tbody><tr><th scope="row">B3</th><td>0.74 V</td></tr><tr><th scope="row">B4</th><td>0.74 V</td></tr><tr><th scope="row">Q1</th><td>NPN</td></tr><tr><th scope="row">Q2</th><td>PNP</td></tr><tr><th scope="row">R1</th><td>220 Ω</td></tr><tr><th scope="row">R2</th><td>220 Ω</td></tr><tr><th scope="row">R3</th><td>10 Ω</td></tr><tr><th scope="row">R4</th><td>10 Ω</td></tr><tr><th scope="row">R5</th><td>220 Ω</td></tr><tr><th scope="row">S1</th><td>Closed switch</td></tr></tbody></table>
+    <h4>Terminal connections</h4>
+    <p>Choose Wire, then tap the start and destination terminals. For more than one destination, repeat from the same start. B, C, and E are the transistor base, collector, and emitter.</p>
+    <table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+    <tbody><tr><th scope="row">B1 +</th><td>Q1 C</td></tr><tr><th scope="row">B2 −</th><td>Q2 C</td></tr><tr><th scope="row">T1 C</th><td>B3 −, B4 +</td></tr><tr><th scope="row">B3 +</th><td>R1 left</td></tr><tr><th scope="row">B4 −</th><td>R2 left</td></tr><tr><th scope="row">R1 right</th><td>Q1 B</td></tr><tr><th scope="row">R2 right</th><td>Q2 B</td></tr><tr><th scope="row">Q1 E</th><td>R3 left</td></tr><tr><th scope="row">R3 right</th><td>R5 top, S1 right</td></tr><tr><th scope="row">S1 left</th><td>R4 right</td></tr><tr><th scope="row">R4 left</th><td>Q2 E</td></tr><tr><th scope="row">R5 bottom</th><td>G1</td></tr></tbody></table>
+    <p>CH1 and the reference are prewired. Attach CH2 to the top of R5. For idle current, set the meter to DC voltage and connect red to the left of R3 and COM to its right.</p>
+    <p>Select T1 → 0 V input and Start to measure idle current. Then select Test signal and record the output. Use File → Save. On a phone, choose More → Save.</p>
+  </section>
+    <h3>Completion check</h3><p>The saved build produces both halves of the waveform with S1 closed.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#finish">Course completion evidence</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Course completion evidence</h2><p>Save your build. Record output Vpp, idle current, and the readings for one fault before and after repair.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+
+</body>
+</html>

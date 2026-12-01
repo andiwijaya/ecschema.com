@@ -21,7 +21,7 @@ function control(fields = {}) {
   };
 }
 
-function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null } = {}) {
+function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null, extraLinks = [] } = {}) {
   const window = {};
   const head = control();
   const body = control();
@@ -29,6 +29,7 @@ function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null } 
   const paths = [`/${lang}/tutorial/`, `/${lang}/lab/?circuit=ohms-law`];
   const origin = `https://${host}`;
   const links = eventNames.map((name, index) => control({ href: origin + paths[index], dataset: { analyticsEvent: name } }));
+  for (const fields of extraLinks) links.push(control(fields));
   const destinations = [];
   const deadlines = new Set();
   runInNewContext(analytics, {
@@ -82,6 +83,28 @@ test('tutorial analytics waits for production consent and honors a withdrawal im
   assert.equal(click(preview.links[0]), undefined);
   assert.equal(preview.queue().length, 0);
   assert.equal(preview.head.children.length, 0);
+});
+
+test('class AB lab clicks are consent gated and report only known lessons', () => {
+  const name = 'class_ab_lab_open';
+  const qa = analyticsFixture({ lang: 'en', extraLinks: ['bias', 'workbench', 'unrecognized'].map(lesson => ({
+    target: '_blank', dataset: { analyticsEvent: name, analyticsLesson: lesson }
+  })) });
+  assert.equal(click(qa.links[2]), undefined);
+  assert.equal(qa.queue().length, 0);
+  qa.choose(1);
+  assert.equal(click(qa.links[2]), undefined);
+  assert.equal(click(qa.links[3]), undefined);
+  assert.equal(click(qa.links[4]), undefined);
+  const events = qa.queue().filter(([verb]) => verb === 'event');
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [
+    ['event', name, { course_locale: 'en', lesson_id: 'bias' }],
+    ['event', name, { course_locale: 'en', lesson_id: 'workbench' }]
+  ]);
+  assert.equal(qa.destinations.length, 0);
+  qa.choose(2);
+  click(qa.links[2]);
+  assert.equal(qa.queue().filter(([verb]) => verb === 'event').length, 2);
 });
 
 test('each same-tab tutorial CTA queues its event before following the link once', () => {

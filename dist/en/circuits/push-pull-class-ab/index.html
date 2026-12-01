@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class AB amplifier · Push-pull bias | ECSchema</title><meta name="description" content="Measure idle current, output and recovery after a fault.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/push-pull-class-ab/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/push-pull-class-ab/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/push-pull-class-ab/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/push-pull-class-ab/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Class AB amplifier · Push-pull bias"><meta property="og:description" content="Measure idle current, output and recovery after a fault."><meta property="og:url" content="https://ecschema.com/en/circuits/push-pull-class-ab/"><meta property="og:locale" content="en_US">
+
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+
+
+<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav">
+  <a class="brand" href="/en/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Main menu"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Main navigation">
+    <a href="/en/lab/">Virtual Lab</a>
+    <a href="/en/circuits/">Circuit examples</a>
+    <a href="/en/courses/">Courses</a>
+    <a href="/id/circuits/push-pull-class-ab/" id="language-link" hreflang="id" lang="id">Indonesia</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Class AB amplifier · Push-pull bias</h1><p>Measure idle current, output and recovery after a fault.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/push-pull-class-ab/" data-title="Class AB amplifier · Push-pull bias">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>B3 and B4 each apply a 0.74 V offset at the base. R3 and R4 are 10 Ω each. T1 selects the sine wave or a 0 V input for measuring idle current. S1 opens the PNP emitter path.</p>
+    
+    
+    <h2>Try it in the lab</h2><p>Select 0 V input on T1 and read the DC voltage across R3. About 31.6 mV corresponds to an idle current near 3.16 mA. Select Test signal to see about 3.86 Vpp at the output.</p>
+    <p><a class="lab-link " href="/en/courses/amplifier-repair/class-ab/">Class AB Amplifier</a></p>
+    
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/push-pull-class-b/">Class B push-pull · NPN and PNP</a></li><li><a href="/en/circuits/amplifier-mono/">Two-transistor mono amplifier</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+
+</body>
+</html>

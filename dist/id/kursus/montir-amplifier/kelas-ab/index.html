@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplifier Kelas AB | ECSchema</title><meta name="description" content="Latihan lanjutan Montir Amplifier. Bandingkan push-pull kelas B dan AB, ukur arus diam serta distorsi, lalu rakit tingkat keluaran AB mono di Virtual Lab.">
+<link rel="canonical" href="https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/amplifier-repair/class-ab/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/amplifier-repair/class-ab/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Amplifier Kelas AB"><meta property="og:description" content="Latihan lanjutan Montir Amplifier. Bandingkan push-pull kelas B dan AB, ukur arus diam serta distorsi, lalu rakit tingkat keluaran AB mono di Virtual Lab."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/"><meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://ecschema.com/lab-assets/145cb360700b/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kursus","item":"https://ecschema.com/id/kursus/"},{"@type":"ListItem","position":2,"name":"Montir Amplifier","item":"https://ecschema.com/id/kursus/montir-amplifier/"},{"@type":"ListItem","position":3,"name":"Amplifier Kelas AB","item":"https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/"}]}</script>
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
+<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
+<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav">
+  <a class="brand" href="/id/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Menu utama"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Navigasi utama">
+    <a href="/id/lab/">Lab Virtual</a>
+    <a href="/id/circuits/">Contoh rangkaian</a>
+    <a href="/id/kursus/">Kursus</a>
+    <a href="/en/courses/amplifier-repair/class-ab/" id="language-link" hreflang="en" lang="en">English</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Cari di ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Cari di ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari di ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/id/kursus/">Kursus</a>
+    <span aria-hidden="true"> / </span><a href="/id/kursus/montir-amplifier/">Montir Amplifier</a>
+    <h1>Amplifier Kelas AB</h1><p>Latihan lanjutan Montir Amplifier. Bandingkan push-pull kelas B dan AB, ukur arus diam serta distorsi, lalu rakit tingkat keluaran AB mono di Virtual Lab.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#push-pull">Mulai Modul 1</a>
+      <button class="lab-button" type="button" data-share="/id/kursus/montir-amplifier/kelas-ab/" data-title="Amplifier Kelas AB">Bagikan kursus</button>
+      </div>
+  </header>
+  <p>Kenali dasar bias transistor dan penggunaan osiloskop sebelum memulai. <a href="/id/tutorial/">Panduan Pemula Virtual Lab</a></p>
+  <p class="dim">Latihan memakai catu virtual ±5 V, sinus uji rendah, dan beban resistor 220 Ω. B3 dan B4 mewakili pergeseran bias yang bisa diatur. Model transistor menunjukkan perilaku listrik tanpa simulasi suhu.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Daftar modul</h2>
+    <ol><li><a href="#push-pull">Kenali push-pull NPN dan PNP</a></li><li><a href="#crossover-distortion">Temukan distorsi crossover kelas B</a></li><li><a href="#bias">Setel bias kelas AB dan ukur arus diam</a></li><li><a href="#clipping">Bedakan crossover dan clipping</a></li><li><a href="#troubleshooting">Diagnosis gangguan tingkat keluaran</a></li><li><a href="#assembly">Rakit tingkat keluaran AB mono</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="push-pull" aria-labelledby="push-pull-heading">
+    <h2 id="push-pull-heading">1. Kenali push-pull NPN dan PNP</h2>
+    <p>Ikuti arus dari cabang NPN pada setengah gelombang positif dan ke cabang PNP pada setengah gelombang negatif.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-b" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="push-pull">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-b/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh kelas B. Pilih FG1 dan ubah frekuensi ke 2,5 Hz. Terapkan, lalu pilih Ulang dari waktu 0 dan tekan Langkah satu kali.</li><li>Pada waktu 0,10 s, ukur Tegangan DC di R3 dan R4. Untuk R3, merah di kiri dan COM di kanan. Untuk R4, merah di kanan dan COM di kiri.</li><li>Tekan Langkah dua kali lagi sampai 0,30 s. Ukur keduanya lagi. Bagi tegangan resistor yang aktif dengan 10 Ω untuk mendapat arus cabang.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada 0,10 s R3 membaca sekitar 55,9 mV dan R4 mendekati nol. Pada 0,30 s R4 membaca sekitar 55,9 mV dan R3 mendekati nol. Arus cabang aktif sekitar 5,59 mA.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan cabang yang aktif pada masing-masing puncak.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Daftar modul</a>
+      <a href="#crossover-distortion">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="crossover-distortion" aria-labelledby="crossover-distortion-heading">
+    <h2 id="crossover-distortion-heading">2. Temukan distorsi crossover kelas B</h2>
+    <p>Lihat bagian gelombang yang mendatar ketika kedua transistor berada di sekitar batas mulai menghantar.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-b" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="crossover-distortion">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-b/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka kembali contoh kelas B dari tautan modul. Pastikan FG1 pada 4 Vpp dan 10 Hz, T1 pada Sinyal uji, dan S1 tertutup.</li><li>Jalankan. Osiloskop CH1 membaca masukan dan CH2 membaca beban R5. Untuk melihat titik nol, pilih 0,5 V pada pengaturan Volt/div untuk kedua kanal.</li><li>Bandingkan gelombang di sekitar titik nol dan catat Vpp CH2.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH1 sekitar 4 Vpp dan CH2 sekitar 2,46 Vpp. Di sekitar nol, jejak CH1 bergerak sementara CH2 sempat mendatar.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menemukan lekukan di sekitar nol pada CH2.</p>
+    <div class="course-module-links">
+      <a href="#push-pull">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#bias">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="bias" aria-labelledby="bias-heading">
+    <h2 id="bias-heading">3. Setel bias kelas AB dan ukur arus diam</h2>
+    <p>Ukur arus diam saat input 0 V, lalu amati keluaran dengan sinus yang sama.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="bias">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-ab/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh kelas AB. Atur B3 dan B4 ke 0,35 V, pilih T1 → Input 0 V, lalu Jalankan. Multimeter dengan kedua probe di R3 menunjukkan tegangan yang mendekati nol.</li><li>Atur B3 dan B4 masing-masing ke 0,74 V. Ukur DC di R3. Bagi bacaan dalam volt dengan 10 Ω. Ulangi di R4 dengan merah di kanan dan COM di kiri.</li><li>Pilih T1 → Sinyal uji. Bandingkan CH2 dengan kelas B pada beban dan masukan yang sama.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada bias 0,74 V per sisi, R3 dan R4 masing-masing membaca sekitar 31,6 mV saat diam, setara 3,16 mA. Dengan sinus, keluaran sekitar 3,86 Vpp dan lekukan di sekitar nol mengecil.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa mengukur arus diam dan menjelaskan kaitannya dengan perubahan bentuk gelombang.</p>
+    <div class="course-module-links">
+      <a href="#crossover-distortion">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#clipping">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="clipping" aria-labelledby="clipping-heading">
+    <h2 id="clipping-heading">4. Bedakan crossover dan clipping</h2>
+    <p>Kenali distorsi dekat nol dan pembatasan di puncak gelombang.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="clipping">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-ab/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Jalankan kelas AB pada bias 0,74 V per sisi dan FG1 4 Vpp. Catat Vmin dan Vmax CH2.</li><li>Naikkan FG1 ke 12 Vpp. Amati puncak atas dan bawah CH2. Setelan 2 V/div bisa menampilkan kedua puncak.</li><li>Kembalikan FG1 ke 4 Vpp dan pastikan gelombang pulih.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Keluaran normal sekitar ±1,93 V. Saat input 12 Vpp, puncak mendatar mendekati ±4,58 V. Setelah input dipulihkan, keluaran kembali sekitar 3,86 Vpp.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjuk apakah bagian yang berubah berada di dekat nol atau di kedua puncak.</p>
+    <div class="course-module-links">
+      <a href="#bias">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#troubleshooting">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnosis gangguan tingkat keluaran</h2>
+    <p>Bedakan bias kurang, bias berlebih, dan jalur emitor PNP putus.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="troubleshooting">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-ab/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Catat kondisi sehat pada bias 0,74 V. Ubah B3 dan B4 ke 0,35 V saat T1 pada Sinyal uji, lalu amati lekukan. Pulihkan kedua sumber ke 0,74 V.</li><li>Alihkan T1 ke Input 0 V. Atur kedua sumber bias ke 0,95 V dan ukur DC pada R3. Pulihkan ke 0,74 V dan ukur ulang.</li><li>Pilih kembali Sinyal uji dan buka S1. Amati Vmin dan Vmax CH2. Tutup S1, lalu pastikan kedua setengah gelombang pulih.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada bias kurang, CH2 sekitar 3,12 Vpp dengan lekukan. Pada bias berlebih, R3 membaca sekitar 197 mV saat diam, setara 19,7 mA. Saat S1 terbuka, puncak negatif mendekati nol dan puncak positif masih sekitar 1,93 V.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa memakai bentuk gelombang dan arus diam untuk membuktikan ketiga diagnosis, serta mengukur keluaran yang pulih.</p>
+    <div class="course-module-links">
+      <a href="#clipping">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#assembly">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Rakit tingkat keluaran AB mono</h2>
+    <p>Tempatkan pasangan transistor, rangkaian bias, dan beban dari skema.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="assembly">Lihat contoh yang sudah dirakit <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/push-pull-class-ab/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Lihat contoh lengkap, lalu buka lab dengan sumber uji dari bagian rakitan di bawah.</li><li>Rakit dari tabel sambungan. Mulai pengukuran saat T1 pada Input 0 V dan S1 tertutup. Ukur tegangan R3 dan periksa tegangan DC pada R5.</li><li>Alihkan T1 ke Sinyal uji. Ukur CH2, buka dan tutup S1 untuk menguji pemulihan, lalu simpan.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Saat input 0 V, keluaran DC mendekati 0 V dan arus diam sekitar 3,16 mA. Dengan sinus 4 Vpp pada 10 Hz, keluaran sekitar 3,86 Vpp pada beban 220 Ω.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Rakit dari skema</h3>
+    <p>B1, B2, FG1, G1, dan T1 sudah tersedia. B1 dan B2 membentuk catu ±5 V terhadap G1. T1 memilih sinus atau input 0 V.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="workbench">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/145cb360700b/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban."></a>
+      <figcaption><a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+    </figure>
+    <h4>Komponen dan nilai</h4>
+    <p>Tambahkan komponen sesuai tabel. Putar B3, R4, dan S1 dua kali. Putar R5 sekali. Atur B3 dan B4 ke 0,74 V dan biarkan S1 tertutup.</p>
+    <table><thead><tr><th scope="col">Komponen</th><th scope="col">Setelan</th></tr></thead>
+    <tbody><tr><th scope="row">B3</th><td>0,74 V</td></tr><tr><th scope="row">B4</th><td>0,74 V</td></tr><tr><th scope="row">Q1</th><td>NPN</td></tr><tr><th scope="row">Q2</th><td>PNP</td></tr><tr><th scope="row">R1</th><td>220 Ω</td></tr><tr><th scope="row">R2</th><td>220 Ω</td></tr><tr><th scope="row">R3</th><td>10 Ω</td></tr><tr><th scope="row">R4</th><td>10 Ω</td></tr><tr><th scope="row">R5</th><td>220 Ω</td></tr><tr><th scope="row">S1</th><td>Sakelar tertutup</td></tr></tbody></table>
+    <h4>Sambungan terminal</h4>
+    <p>Pilih Kabel, lalu sentuh terminal awal dan terminal tujuan. Jika satu baris punya beberapa tujuan, ulangi dari terminal awal. B, C, dan E adalah basis, kolektor, dan emitor transistor.</p>
+    <table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">B1 +</th><td>Q1 C</td></tr><tr><th scope="row">B2 −</th><td>Q2 C</td></tr><tr><th scope="row">T1 C</th><td>B3 −, B4 +</td></tr><tr><th scope="row">B3 +</th><td>R1 kiri</td></tr><tr><th scope="row">B4 −</th><td>R2 kiri</td></tr><tr><th scope="row">R1 kanan</th><td>Q1 B</td></tr><tr><th scope="row">R2 kanan</th><td>Q2 B</td></tr><tr><th scope="row">Q1 E</th><td>R3 kiri</td></tr><tr><th scope="row">R3 kanan</th><td>R5 atas, S1 kanan</td></tr><tr><th scope="row">S1 kiri</th><td>R4 kanan</td></tr><tr><th scope="row">R4 kiri</th><td>Q2 E</td></tr><tr><th scope="row">R5 bawah</th><td>G1</td></tr></tbody></table>
+    <p>CH1 dan referensi sudah terpasang. Pasang CH2 di R5 atas. Untuk arus diam pada R3, pasang multimeter pada Tegangan DC, merah di R3 kiri dan COM di R3 kanan.</p>
+    <p>Pilih T1 → Input 0 V dan Jalankan untuk mengukur arus diam. Lalu pilih Sinyal uji dan catat keluaran. Simpan melalui File → Simpan. Di ponsel, pilih Lainnya → Simpan.</p>
+  </section>
+    <h3>Cek selesai</h3><p>Rakitan tersimpan dan menghasilkan kedua sisi gelombang saat S1 tertutup.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#finish">Bukti selesai kursus</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Bukti selesai kursus</h2><p>Simpan rakitan. Catat Vpp keluaran, arus diam, dan bacaan satu gangguan sebelum dan sesudah perbaikan.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari kursus, rangkaian, panduan…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+
+</body>
+</html>

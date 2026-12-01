@@ -6,6 +6,7 @@ import { templateCircuit, templates } from '../lab-assets/templates.mjs';
 import { tutorialImage } from '../tools/tutorial-content.mjs';
 import { speakerModuleExamples, speakerModuleIds } from '../tools/speaker-course.mjs';
 import { amplifierModuleExamples, amplifierModuleIds } from '../tools/amplifier-course.mjs';
+import { classABModuleIds } from '../tools/class-ab-course.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
@@ -102,9 +103,33 @@ test('the third bilingual course links its six lessons, share button and two-sta
   }
 });
 
+test('class AB is a discoverable bilingual follow-up with explicit crawl and click metadata', () => {
+  const routes = {
+    id: ['/id/kursus/montir-amplifier/', '/id/kursus/montir-amplifier/kelas-ab/'],
+    en: ['/en/courses/amplifier-repair/', '/en/courses/amplifier-repair/class-ab/']
+  };
+  for (const [lang, [parent, path]] of Object.entries(routes)) {
+    const html = read(path.slice(1) + 'index.html');
+    assert.ok(read(parent.slice(1) + 'index.html').includes(`href="${path}"`));
+    assert.ok(html.includes(`rel="canonical" href="${site + path}"`));
+    assert.doesNotMatch(html, /name="robots"[^>]*noindex/);
+    assert.match(html, /property="og:image" content="https:\/\/ecschema\.com\/[^"]+\/class-ab-schematic\.png"/);
+    const breadcrumbs = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+    assert.equal(breadcrumbs['@type'], 'BreadcrumbList');
+    assert.deepEqual(breadcrumbs.itemListElement.slice(1).map(item => item.item), [site + parent, site + path]);
+    for (const [locale, [, translated]] of Object.entries(routes)) {
+      assert.ok(html.includes(`hreflang="${locale}" href="${site + translated}"`));
+    }
+    const tracked = [...html.matchAll(/data-analytics-event="class_ab_lab_open" data-analytics-lesson="([^"]+)"/g)].map(x => x[1]);
+    assert.deepEqual(tracked, [...classABModuleIds, 'workbench']);
+    assert.ok(read('sitemap.xml').includes(`<loc>${site + path}</loc>`));
+    assert.ok(html.includes(`href="/${lang}/lab/?circuit=push-pull-class-ab&amp;setup=assembly"`));
+  }
+});
+
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 2 * templates.length + 22);
+  assert.equal(pages.length, 2 * templates.length + 24);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -119,7 +144,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 18);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 20);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;

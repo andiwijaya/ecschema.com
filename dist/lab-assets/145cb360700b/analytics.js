@@ -58,13 +58,17 @@
   document.body.append(prompt);
   if (choice === 'yes') installTag();
 
-  const events = new Set(['tutorial_promo_click', 'tutorial_lab_open']);
+  const tutorials = new Set(['tutorial_promo_click', 'tutorial_lab_open']);
+  const abLessons = new Set(['push-pull', 'crossover-distortion', 'bias', 'clipping', 'troubleshooting', 'assembly', 'workbench']);
+  const locale = indonesian ? 'id' : 'en';
   for (const link of document.querySelectorAll('a[data-analytics-event]')) {
     const name = link.dataset.analyticsEvent;
-    if (!events.has(name)) continue;
+    const lesson = link.dataset.analyticsLesson;
+    const params = tutorials.has(name) ? { tutorial_locale: locale }
+      : name === 'class_ab_lab_open' && abLessons.has(lesson) ? { course_locale: locale, lesson_id: lesson } : null;
+    if (!params) continue;
     link.addEventListener('click', event => {
       if (event.defaultPrevented || choice !== 'yes' || !installed) return;
-      const params = { tutorial_locale: indonesian ? 'id' : 'en' };
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (link.target && link.target !== '_self')) {
         gtag('event', name, params);
         return;

@@ -306,7 +306,7 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     if (c.type === 'relay') updateRelay(group, measurement);
     if (integratedTypes.includes(c.type)) updateIC(group, measurement);
     if (c.type === 'battery') for (const [position, sign] of [[-26, '+'], [26, '−']]) {
-      const [x, y] = offsets(position, -16, c.rotation);
+      const [x, y] = offsets(position, c.rotation === 180 ? 16 : -16, c.rotation);
       group.append(svg('text', { x, y, class: 'polarity-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, sign));
     }
     const side = c.rotation % 180 !== 0;

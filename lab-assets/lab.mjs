@@ -2,6 +2,7 @@ import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSave
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
+import { classABSlug, classBSlug } from './class-ab-templates.mjs';
 import { icStrings, labExperience, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
@@ -273,6 +274,11 @@ function applyTransistorControl(index) {
 
 function loadPathLabel(position) {
   if (state.lesson === 'bjt-emitter-follower') return position === 'charge' ? bjt.direct : bjt.buffer;
+  const lesson = state.lesson ?? (courseAssembly ? circuitParam : null);
+  if (lesson === classBSlug || lesson === classABSlug) {
+    const test = position === 'charge';
+    return language === 'id' ? (test ? 'Sinyal uji' : 'Input 0 V') : (test ? 'Test signal' : '0 V input');
+  }
   return tr[position];
 }
 
