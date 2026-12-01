@@ -5,6 +5,7 @@ import { buildPowerExample, powerTemplates } from './power-templates.mjs';
 import { boardTemplates, buildBoardExample } from './board-templates.mjs';
 import { transistorTemplates } from './transistor-templates.mjs';
 import { buildTransistorExample } from './transistor-circuits.mjs';
+import { buildRadioAssembly, buildRadioExample, radioTemplates } from './radio-templates.mjs';
 
 export const templates = [
   {
@@ -123,10 +124,11 @@ export const templates = [
   ...icTemplates,
   ...powerTemplates,
   ...boardTemplates,
-  ...transistorTemplates
+  ...transistorTemplates,
+  ...radioTemplates
 ];
 
-export function templateCircuit(slug, language = 'en') {
+export function templateCircuit(slug, language = 'en', { assembly = false } = {}) {
   const lesson = templates.find(t => t.slug === slug) ?? templates[0];
   const circuit = emptyCircuit(lesson[language][0]);
   const add = (type, x, y, rotation = 0, ohms = 1000) => {
@@ -138,6 +140,14 @@ export function templateCircuit(slug, language = 'en') {
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (lesson.type === 'radio') {
+    const layout = { add, join, line };
+    if (assembly && lesson.slug === 'radio-mw-am') {
+      circuit.name = language === 'id' ? 'Rakit penerima MW · sumber uji' : 'Build the MW receiver · test source';
+      buildRadioAssembly(circuit, lesson, layout);
+    } else buildRadioExample(circuit, lesson, layout);
+    return circuit;
+  }
   if (transistorTemplates.includes(lesson)) {
     buildTransistorExample(circuit, slug, { add, join, line });
     return circuit;

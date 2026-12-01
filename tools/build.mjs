@@ -12,6 +12,8 @@ import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
 import { templates } from '../lab-assets/templates.mjs';
 import { tutorial, tutorialImage } from './tutorial-content.mjs';
+import { radioCourse, radioModuleExamples, radioModuleIds } from './radio-course.mjs';
+import { radioAssemblySearch } from '../lab-assets/radio-templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -34,6 +36,8 @@ const lessonsPath = lang => pagePath(lang, 'circuits/');
 const articlePath = (lang, slug) => `${lessonsPath(lang)}${slug}/`;
 const privacyPath = lang => pagePath(lang, 'privacy/');
 const tutorialPath = lang => pagePath(lang, 'tutorial/');
+const coursesPath = lang => pagePath(lang, lang === 'id' ? 'kursus/' : 'courses/');
+const radioCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-radio/' : 'radio-repair/');
 const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
 const assetPath = file => resolve(output, file.replace(/^\//, ''));
@@ -140,18 +144,19 @@ function shell({ lang, path, title, description, content, bodyClass = 'lesson-pa
 <link rel="canonical" href="${canonical}">
 ${alternates}
 ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
-<meta property="og:type" content="${current === 'article' ? 'article' : 'website'}"><meta property="og:site_name" content="ECSchema">
+<meta property="og:type" content="${current === 'article' || current === 'course' ? 'article' : 'website'}"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="${eh(title)}"><meta property="og:description" content="${eh(description)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${lang === 'id' ? 'id_ID' : 'en_US'}">
 ${shareImage ? `<meta property="og:image" content="${eh(origin + shareImage.src)}"><meta property="og:image:width" content="${shareImage.width}"><meta property="og:image:height" content="${shareImage.height}"><meta property="og:image:alt" content="${eh(shareImage.alt)}">` : ''}
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
 <link rel="stylesheet" href="${labAsset('site-search.css')}">
 ${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}">` : ''}
+${current === 'courses' || current === 'course' ? `<link rel="stylesheet" href="${labAsset('courses.css')}">` : ''}
 <script defer src="${labAsset('analytics.js')}"></script>
 </head>
 <body class="${bodyClass}">
 <a class="skip-link" href="#main-content">${eh(c.jump)}</a>
-${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}"${current === 'lab' ? ' aria-current="page"' : ''}>${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>`}
+${current === 'lab' ? '' : `<header class="lab-nav"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="${labPath(lang)}">${eh(t.lab)}</a><a href="${lessonsPath(lang)}"${current === 'articles' ? ' aria-current="page"' : ''}>${eh(t.circuits)}</a><a href="${coursesPath(lang)}"${current === 'courses' ? ' aria-current="page"' : ''}>${eh(radioCourse[lang].menu)}</a><a href="${path(other(lang))}" id="language-link" hreflang="${other(lang)}" lang="${other(lang)}">${eh(c.language)}</a></div><button class="lab-button site-search-trigger" type="button" aria-label="${eh(searchCopy[lang].title)}" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">${eh(searchCopy[lang].button)}</span></button></header>`}
 ${content}
 ${current === 'lab' ? '' : `<footer class="lab-footer"><a class="brand" href="${pagePath(lang)}"><span>EC</span>Schema</a><a href="${privacyPath(lang)}">${eh(c.privacy)}</a><button data-analytics-preferences type="button">${eh(c.preference)}</button></footer>`}
 ${searchDialog(lang)}
@@ -659,6 +664,7 @@ function lessonPage(lang, lesson) {
     ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
+    ${lesson.type === 'radio' ? '<p>' + callToAction(radioCoursePath(lang), radioCourse[lang].title) + '</p>' : ''}
     ${lesson.slug === 'ohms-law' ? `<p><a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>` : ''}
     ${lesson.related?.length ? `<h2>${eh(powerStrings[lang].related)}</h2><ul>${lesson.related.map(slug =>
       `<li><a href="${articlePath(lang, slug)}">${eh(templates.find(item => item.slug === slug)[lang][0])}</a></li>`).join('')}</ul>` : ''}
@@ -694,6 +700,101 @@ function tutorialPage(lang) {
 ${shareDialog(lang)}` });
 }
 
+function coursesPage(lang) {
+  const course = radioCourse[lang];
+  return shell({ lang, path: coursesPath, title: course.menu, description: course.indexIntro,
+    module: 'share.mjs', current: 'courses', content: `
+<main class="lesson-main" id="main-content">
+  <header class="lesson-hero"><h1>${eh(course.menu)}</h1><p>${eh(course.indexIntro)}</p></header>
+  <article class="lab-panel course-card" aria-labelledby="radio-course-title">
+    <div>
+      <h2 id="radio-course-title"><a href="${radioCoursePath(lang)}">${eh(course.title)}</a></h2>
+      <p>${eh(course.intro)}</p>
+      <p class="dim">${course.modules.length} ${lang === 'id' ? 'modul simulasi' : 'simulation modules'}</p>
+    </div>
+    <div class="detail-actions">${callToAction(radioCoursePath(lang), lang === 'id' ? 'Lihat silabus' : 'View syllabus', 'prominent')}
+      ${shareButton(radioCoursePath(lang), course.share, course.title)}</div>
+  </article>
+</main>
+${shareDialog(lang)}` });
+}
+
+function courseLabLink(lang, course, query, label) {
+  return `<a class="lab-link prominent" href="${eh(labPath(lang) + query)}" target="_blank" rel="noopener">${eh(label)} <span class="course-new-tab">(${eh(course.newTab)})</span></a>`;
+}
+
+function courseTable(columns, rows) {
+  return `<table><thead><tr>${columns.map(label => `<th scope="col">${eh(label)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function radioAssemblySection(lang, course) {
+  const exercise = course.assembly;
+  const diagram = labAsset('radio-mw-schematic.png');
+  return `<section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">${eh(exercise.title)}</h3>
+    <p>${eh(exercise.lead)}</p>
+    <div class="detail-actions">${courseLabLink(lang, course, radioAssemblySearch, exercise.button)}</div>
+    <figure class="course-schematic">
+      <a href="${diagram}" target="_blank" rel="noopener" aria-label="${eh(exercise.diagramLink)} (${eh(course.newTab)})"><img src="${diagram}" width="1322" height="556" loading="lazy" alt="${eh(exercise.diagram)}"></a>
+      <figcaption><a href="${diagram}" target="_blank" rel="noopener">${eh(exercise.diagramLink)} (${eh(course.newTab)})</a></figcaption>
+    </figure>
+    <h4>${eh(exercise.partsHeading)}</h4>
+    <p>${eh(exercise.placement)}</p>
+    ${courseTable(exercise.partColumns, exercise.parts)}
+    <h4>${eh(exercise.wiringHeading)}</h4>
+    <p>${eh(exercise.branching)}</p>
+    ${courseTable(exercise.wireColumns, exercise.wiring)}
+    <p>${eh(exercise.probe)}</p>
+    <p>${eh(exercise.run)}</p>
+  </section>`;
+}
+
+function radioCoursePage(lang) {
+  const course = radioCourse[lang];
+  return shell({ lang, path: radioCoursePath, title: course.title, description: course.intro,
+    module: 'share.mjs', current: 'course', content: `
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="${coursesPath(lang)}">${eh(course.menu)}</a>
+    <h1>${eh(course.title)}</h1><p>${eh(course.intro)}</p>
+    <div class="detail-actions">${callToAction('#' + radioModuleIds[0], course.start, 'prominent')}
+      ${shareButton(radioCoursePath(lang), course.share, course.title)}</div>
+  </header>
+  <p>${eh(course.preparation)} <a href="${tutorialPath(lang)}">${eh(tutorial[lang].title)}</a></p>
+  <p class="dim">${eh(course.scaled)}</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">${eh(course.contents)}</h2>
+    <ol>${course.modules.map(({ title }, index) => `<li><a href="#${radioModuleIds[index]}">${eh(title)}</a></li>`).join('')}</ol>
+  </nav>
+  ${course.modules.map(({ title, goal, steps, target, check, note, example }, index) => {
+    const id = radioModuleIds[index];
+    const slug = radioModuleExamples[index];
+    return `<section class="lab-panel lesson-content course-module" id="${id}" aria-labelledby="${id}-heading">
+    <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
+    <p>${eh(goal)}</p>
+    <div class="detail-actions">${courseLabLink(lang, course, '?circuit=' + slug, example ?? course.open)}
+      <a href="${articlePath(lang, slug)}">${eh(strings[lang].article)}</a></div>
+    <h3>${eh(course.steps)}</h3>
+    <ol class="tutorial-instructions">${steps.map(step => `<li>${eh(step)}</li>`).join('')}</ol>
+    <h3>${eh(course.target)}</h3><p>${eh(target)}</p>
+    ${note ? `<p class="dim">${eh(note)}</p>` : ''}
+    ${id === 'assembly' ? radioAssemblySection(lang, course) : ''}
+    <h3>${eh(course.check)}</h3><p>${eh(check)}</p>
+    <div class="course-module-links">
+      ${index > 0 ? `<a href="#${radioModuleIds[index - 1]}">${eh(course.previous)}</a>` : ''}
+      <a href="#modules">${eh(course.contents)}</a>
+      <a href="#${radioModuleIds[index + 1] ?? 'finish'}">${eh(index + 1 < course.modules.length ? course.next : course.finish)}</a>
+    </div>
+  </section>`;
+  }).join('')}
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>${eh(course.finish)}</h2><p>${eh(course.result)}</p>
+  </section>
+</main>
+${shareDialog(lang)}` });
+}
+
 function privacy(lang) {
   const c = copy[lang];
   return shell({ lang, path: privacyPath, title: c.privacy, description: c.privacyText, noindex: true, content: `
@@ -723,6 +824,14 @@ function searchEntries(lang) {
   add('articles', 'page', lessonsPath(lang), c.articleIndex, c.listDescription);
   add('troubleshooting', 'page', troubleshootingPath(lang), missionCopy.title, missionCopy.intro, [missionCopy.catalog]);
   add('tutorial', 'guide', tutorialPath(lang), guide.title, guide.intro, [guide.cta]);
+  const course = radioCourse[lang];
+  add('courses', 'page', coursesPath(lang), course.menu, course.indexIntro);
+  add('radio-course', 'guide', radioCoursePath(lang), course.title, course.intro,
+    [course.preparation, course.modules.map(({ title, goal }) => [title, goal]), course.result]);
+  for (const [index, { title, goal, steps, target }] of course.modules.entries()) {
+    add(`radio-course:${index}`, 'guide', `${radioCoursePath(lang)}#${radioModuleIds[index]}`, title, goal,
+      [course.title, steps, target]);
+  }
   add('privacy', 'page', privacyPath(lang), c.privacy, c.privacyText, [c.analyticsText, c.preference]);
   for (const [number, [id, title, instructions, figures]] of guide.steps.entries()) {
     add(`guide:${number}`, 'guide', `${tutorialPath(lang)}#${id}`, title, instructions[0], [
@@ -759,9 +868,12 @@ for (const lang of ['en', 'id']) {
   pages.set(lessonsPath(lang), lessonIndex(lang));
   pages.set(privacyPath(lang), privacy(lang));
   pages.set(tutorialPath(lang), tutorialPage(lang));
+  pages.set(coursesPath(lang), coursesPage(lang));
+  pages.set(radioCoursePath(lang), radioCoursePage(lang));
   for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
 }
-const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
+const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, coursesPath, radioCoursePath,
+  ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}

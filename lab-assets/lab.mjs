@@ -37,11 +37,13 @@ const sk = sketchStrings[language];
 const bjt = transistorStrings[language];
 const ux = labExperience[language];
 const compactPointer = matchMedia('(pointer: coarse), (max-width: 900px)');
-const circuitParam = new URLSearchParams(location.search).get('circuit');
+const labParams = new URLSearchParams(location.search);
+const circuitParam = labParams.get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
+const radioAssembly = !troubleshooting && circuitParam === 'radio-mw-am' && labParams.get('setup') === 'assembly';
 const handoffKey = 'ecschema.lab.language';
 const state = {
-  circuit: templateCircuit(defaultLesson.slug, language), lesson: defaultLesson.slug,
+  circuit: templateCircuit(defaultLesson.slug, language, { assembly: radioAssembly }), lesson: radioAssembly ? null : defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
   simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
   meterOpen: Boolean(!troubleshooting && !defaultLesson.instrument && (defaultLesson.transient || defaultLesson.type === 'bjt')),
@@ -94,7 +96,9 @@ if (!troubleshooting) {
   refreshDraft();
   if (state.dirty) storeDraft();
 }
-state.camera = circuitBounds(state.circuit);
+const framing = radioAssembly && state.lesson === null && !state.dirty
+  ? templateCircuit(defaultLesson.slug, language) : state.circuit;
+state.camera = circuitBounds(framing);
 const workspace = troubleshooting ? null : initializeWorkspace($('#workbench'), {
   onFiles: () => { $('#open-error').textContent = ''; renderSaved(); },
   onScope: () => { if (!state.scopeOpen) actions['scope-toggle'](); },

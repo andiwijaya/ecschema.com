@@ -12,7 +12,7 @@ const search = prepareSearch(index);
 
 test('all published pages expose the search dialog and its fingerprinted assets', () => {
   const files = readdirSync(dist, { recursive: true }).filter(path => path.endsWith('.html'));
-  assert.equal(files.length, 94);
+  assert.equal(files.length, 104);
   for (const file of files) {
     const html = read(file.replaceAll('\\', '/'));
     assert.match(html, /class="lab-button site-search-trigger"[^>]*aria-haspopup="dialog" aria-controls="site-search"/);
@@ -26,7 +26,7 @@ test('the search index covers the sitemap, private-policy pages and specific lab
   const sitemap = [...read('sitemap.xml').matchAll(/<loc>https:\/\/ecschema\.com([^<]+)<\/loc>/g)].map(([, route]) => route);
   const routes = new Set(index.map(entry => entry.url));
   for (const route of [...sitemap, '/id/privacy/', '/en/privacy/']) assert.ok(routes.has(route), route);
-  assert.equal(routes.size, 2 * (templates.length * 2 + 22));
+  assert.equal(routes.size, 2 * (templates.length * 2 + 30));
   for (const route of ['/id/tutorial/#layar-penuh', '/en/tutorial/#full-screen']) assert.ok(routes.has(route), route);
   for (const entry of index) {
     const url = new URL(entry.url, 'https://ecschema.com');
@@ -57,6 +57,8 @@ test('search reaches article prose, tutorial steps, troubleshooting cards, and m
   assert.ok(findMatches(search, 'rakit dari nol', 'id').some(entry => entry.url === '/id/tutorial/#rakit-dari-nol'));
   assert.ok(findMatches(search, 'two 1 kΩ resistors together measure 500 Ω', 'en').some(entry => entry.url === '/en/lab/#meter-practice-resistance'));
   assert.ok(findMatches(search, 'LED tidak menyala', 'id').some(entry => entry.url === '/id/lab/troubleshooting/#mission-led'));
+  assert.ok(findMatches(search, 'Montir Radio', 'id').some(entry => entry.url === '/id/kursus/montir-radio/'));
+  assert.ok(findMatches(search, 'Diagnosis dan rakit sendiri', 'id').some(entry => entry.url === '/id/kursus/montir-radio/#assembly'));
   assert.deepEqual(findMatches(search, 'qzxnovalue', 'en'), []);
   assert.deepEqual(findMatches(search, ' ', 'id'), []);
 });

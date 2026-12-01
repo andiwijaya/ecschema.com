@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montir Radio | ECSchema</title><meta name="description" content="Belajar membaca skema, mengukur penerima MW, SW, dan FM, serta melacak gangguan. Di akhir kursus, kamu merakit sendiri penerima MW dari skema di Virtual Lab.">
+<link rel="canonical" href="https://ecschema.com/id/kursus/montir-radio/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/radio-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-radio/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/radio-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Montir Radio"><meta property="og:description" content="Belajar membaca skema, mengukur penerima MW, SW, dan FM, serta melacak gangguan. Di akhir kursus, kamu merakit sendiri penerima MW dari skema di Virtual Lab."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-radio/"><meta property="og:locale" content="id_ID">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/base.css"><link rel="stylesheet" href="/lab-assets/ff09fb908e39/lab.css">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/courses.css">
+<script defer src="/lab-assets/ff09fb908e39/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/id/kursus/">Kursus</a><a href="/en/courses/radio-repair/" id="language-link" hreflang="en" lang="en">English</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Cari di ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Cari</span></button></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/id/kursus/">Kursus</a>
+    <h1>Montir Radio</h1><p>Belajar membaca skema, mengukur penerima MW, SW, dan FM, serta melacak gangguan. Di akhir kursus, kamu merakit sendiri penerima MW dari skema di Virtual Lab.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#supply">Mulai Modul 1</a>
+      <button class="lab-button" type="button" data-share="/id/kursus/montir-radio/" data-title="Montir Radio">Bagikan kursus</button></div>
+  </header>
+  <p>Siapkan browser dan biasakan diri memasang probe serta menyambungkan komponen. Jika baru pertama kali memakai lab, mulai dari panduan pemula. <a href="/id/tutorial/">Panduan Pemula Virtual Lab</a></p>
+  <p class="dim">Pembawa radio memakai frekuensi yang diskalakan agar penalaan dan deteksi bisa diamati di Virtual Lab. Vpp adalah selisih tegangan antara puncak tertinggi dan terendah.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Daftar modul</h2>
+    <ol><li><a href="#supply">Baca skema dan ukur catu daya</a></li><li><a href="#audio">Telusuri jalur audio</a></li><li><a href="#mw">Ikuti detektor AM pada radio MW</a></li><li><a href="#sw">Setel penerima AM gelombang pendek</a></li><li><a href="#fm">Pulihkan sinyal dari pembawa FM</a></li><li><a href="#assembly">Diagnosis dan rakit sendiri</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="supply" aria-labelledby="supply-heading">
+    <h2 id="supply-heading">1. Baca skema dan ukur catu daya</h2>
+    <p>Temukan jalur catu, ground, dan keluaran regulator sebelum menelusuri sinyal radio.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=power-supply-12v" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/power-supply-12v/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh catu daya 12 V. Temukan VR1, kapasitor C1 di sisi masuk, dan beban R2 di sisi keluar.</li><li>Pilih Jalankan. Buka Osiloskop, lalu tunggu grafik stabil. CH1 membaca masukan regulator dan CH2 membaca keluaran dengan ground yang sama.</li><li>Bandingkan Vmin dan Vmax pada kedua kanal. Pilih VR1 untuk melihat status regulator dan catat hasilnya.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH1 sekitar 17 V dengan sedikit riak. CH2 sekitar 12 V dan hampir datar pada beban awal.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan letak masukan, keluaran, dan ground, serta menjelaskan kenapa tegangan CH1 beriak dan CH2 lebih stabil.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Daftar modul</a>
+      <a href="#audio">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="audio" aria-labelledby="audio-heading">
+    <h2 id="audio-heading">2. Telusuri jalur audio</h2>
+    <p>Gunakan sinyal uji untuk memeriksa apakah penguat audio meneruskan dan memperkuat sinyal.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-common-emitter" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/bjt-common-emitter/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh penguat common-emitter. Pilih Jalankan dan tunggu grafik berulang dengan stabil.</li><li>Di Osiloskop, baca Vpp CH2 pada basis Q1 sebagai masukan dan Vpp CH1 pada kolektor Q1 sebagai keluaran.</li><li>Bagi Vpp keluaran dengan Vpp masukan untuk mendapatkan besar penguatan. Bandingkan posisi puncak kedua gelombang.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH2 sekitar 0,196 Vpp, CH1 sekitar 0,91 Vpp. Penguatan sekitar 4,65 kali dan gelombang keluaran terbalik.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan sisi masuk dan keluar penguat serta menghitung penguatan dari dua bacaan.</p>
+    <div class="course-module-links">
+      <a href="#supply">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#mw">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="mw" aria-labelledby="mw-heading">
+    <h2 id="mw-heading">3. Ikuti detektor AM pada radio MW</h2>
+    <p>Bedakan sinyal pembawa di rangkaian penala dari sinyal yang sudah dipulihkan di keluaran.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-mw-am" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/radio-mw-am/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh MW. Pada skema, ikuti sinyal uji menuju L1 dan C1, lalu ke S1, dioda D1, dan filter RC.</li><li>Pilih Jalankan. Tunggu waktu simulasi mencapai sekitar 3 s, lalu buka Osiloskop.</li><li>Lihat pembawa yang cepat pada CH1. Catat Frekuensi dan Vpp CH2 setelah detektor dan filter.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pembawa pada skala latihan sekitar 15 Hz. Keluaran CH2 sekitar 1 Hz dan 2,77 Vpp.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan tempat pembawa masuk ke detektor dan titik keluaran yang membawa modulasi.</p>
+    <div class="course-module-links">
+      <a href="#audio">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#sw">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="sw" aria-labelledby="sw-heading">
+    <h2 id="sw-heading">4. Setel penerima AM gelombang pendek</h2>
+    <p>Buktikan bahwa perubahan kapasitor penala dapat melemahkan sinyal yang diterima.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-sw-tuning" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/radio-sw-tuning/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh SW dan jalankan sekitar 3 s. Catat Vpp CH2 pada setelan awal C1 sebesar 32,3 µF.</li><li>Pilih C1, masukkan 112,6 µF di Properti, lalu pilih Terapkan. Di pengaturan Osiloskop, pilih sumber trigger CH1 dan level 0 V.</li><li>Pilih Ulang dari 0 V dan jalankan kembali. Bandingkan ayunan CH2 dengan hasil awal. Kembalikan C1 ke 32,3 µF dan trigger ke CH2, level 4 V. Ulangi pengukuran.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Saat tertala, CH2 sekitar 1 Hz dan 3,53 Vpp. Saat tuning meleset, ayunannya kurang dari 0,31 Vpp.</p>
+    <p class="dim">Pada penerima superheterodin, penala diikuti mixer dan osilator lokal yang mengubah pembawa ke frekuensi menengah (IF). Contoh ini memperlihatkan penalaan LC langsung.</p>
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan setelan yang melemahkan sinyal dan mengembalikannya sampai bacaan normal pulih.</p>
+    <div class="course-module-links">
+      <a href="#mw">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#fm">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="fm" aria-labelledby="fm-heading">
+    <h2 id="fm-heading">5. Pulihkan sinyal dari pembawa FM</h2>
+    <p>Amati bagaimana lereng respons penala mengubah variasi frekuensi menjadi variasi tegangan.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-fm-slope" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/radio-fm-slope/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh FM dan jalankan sekitar 3 s. Catat Frekuensi serta Vpp CH2 saat C1 disetel ke 32,3 µF.</li><li>Ubah C1 ke 44 µF dan pilih Terapkan. Atur sumber trigger CH1 dengan level 0 V, lalu pilih Ulang dari 0 V dan jalankan kembali.</li><li>Bandingkan ayunan CH2. Kembalikan C1 ke 32,3 µF dan trigger ke CH2, level 3 V. Ukur kembali dari waktu 0.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada lereng penalaan, CH2 sekitar 2 Hz dan 1,28 Vpp. Saat resonansi mendekati pusat pembawa, ayunannya kurang dari 0,38 Vpp.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menjelaskan kenapa setelan pada lereng respons menghasilkan keluaran yang lebih besar daripada setelan di dekat pusat pembawa.</p>
+    <div class="course-module-links">
+      <a href="#sw">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#assembly">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Diagnosis dan rakit sendiri</h2>
+    <p>Temukan sambungan putus dengan dua titik ukur. Setelah memperbaikinya, rakit penerima MW sendiri dari skema.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-mw-am" target="_blank" rel="noopener">Coba rangkaian MW <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/radio-mw-am/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Jalankan contoh MW dalam kondisi sehat dan catat CH1 serta CH2.</li><li>Pilih S1 dan buka sakelar untuk meniru sambungan putus. Atur trigger ke CH1 dengan level 0 V. Jalankan sekitar satu detik lagi agar kapasitor sempat mengosongkan muatan.</li><li>Gunakan CH1 untuk memastikan pembawa masih sampai ke S1. Catat CH2 yang mendekati nol. Tutup S1, kembalikan trigger ke CH2 dengan level 4 V, dan cek keluaran pulih.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Sebelum dan sesudah perbaikan, CH2 sekitar 1 Hz dan 2,77 Vpp. Saat jalur terbuka, CH1 tetap menampilkan pembawa dan CH2 turun mendekati 0 V.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Rakit dari skema</h3>
+    <p>Di tab latihan, tiga generator dan G1 sudah terhubung. Titik di ujung kanan kabel sumber adalah masukan penerima. Susun komponen di sebelah kanannya seperti pada skema.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank" rel="noopener">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/ff09fb908e39/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/ff09fb908e39/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="Skema penerima MW dengan penala L1 dan C1, sakelar S1, detektor D1, serta filter RC ke CH2."></a>
+      <figcaption><a href="/lab-assets/ff09fb908e39/radio-mw-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+    </figure>
+    <h4>Komponen dan nilai</h4>
+    <p>Pilih Komponen dan letakkan resistor serta kapasitor mulai dari nomor 1 sesuai tabel agar labelnya sama dengan skema. Untuk mengubah nilai, pilih komponen lalu gunakan panel Properti. Pilih Putar sekali untuk L1, C1, R2, C2, dan C3. Biarkan R1, S1, D1, dan R3 mendatar.</p>
+    <table><thead><tr><th scope="col">Komponen</th><th scope="col">Setelan</th></tr></thead>
+    <tbody><tr><th scope="row">R1, R2, R3</th><td>550 Ω, 22 kΩ, 47 kΩ</td></tr><tr><th scope="row">L1</th><td>1 H</td></tr><tr><th scope="row">C1, C2, C3</th><td>112,6 µF, 4,7 µF, 1,5 µF</td></tr><tr><th scope="row">S1, D1, G2</th><td>Sakelar tertutup, dioda biasa dengan A di kiri, dan ground</td></tr></tbody></table>
+    <h4>Sambungan terminal</h4>
+    <p>Gunakan Kabel. Jika satu baris punya beberapa tujuan, sambungkan dari terminal awal yang sama ke tiap tujuan, satu kabel tiap kali. Tambahkan G2 untuk jalur ground di bawah rangkaian.</p>
+    <table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">Titik ujung sumber</th><td>R1 kiri</td></tr><tr><th scope="row">R1 kanan</th><td>L1 atas, C1 atas, dan S1 kiri</td></tr><tr><th scope="row">S1 kanan</th><td>D1 anoda (A)</td></tr><tr><th scope="row">D1 katoda (K)</th><td>R2 atas, C2 atas, dan R3 kiri</td></tr><tr><th scope="row">R3 kanan</th><td>C3 atas</td></tr><tr><th scope="row">G2</th><td>L1 bawah, C1 bawah, R2 bawah, C2 bawah, dan C3 bawah</td></tr></tbody></table>
+    <p>Pada kontrol Osiloskop, pilih Pasang CH1 dan ketuk R1 kanan. Pasang CH2 di C3 atas. Referensi di G1 sudah terpasang. Trigger awal sudah disetel ke CH2 dengan level 4 V.</p>
+    <p>Pilih Jalankan. Tunggu sekitar 3 s dan cek Frekuensi serta Vpp CH2. Jika bacaan belum muncul, periksa S1 tertutup, arah D1, dan sambungan ground. Setelah bacaan cocok, pilih File → Simpan. Di ponsel, pilih Lainnya → Simpan.</p>
+  </section>
+    <h3>Cek selesai</h3><p>Ulangi pengukuran pada rakitanmu. Simpan jika CH2 kembali mendekati 1 Hz dan 2,77 Vpp, serta kamu bisa menjelaskan di titik mana sinyal terputus dan kembali pulih.</p>
+    <div class="course-module-links">
+      <a href="#fm">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#finish">Bukti selesai kursus</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Bukti selesai kursus</h2><p>Simpan penerima MW rakitanmu. Catat hasil ukur MW, SW, dan FM, serta satu diagnosis yang menunjukkan pembacaan sebelum dan sesudah perbaikan.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Hukum Ohm, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/ff09fb908e39/site-search.mjs"></script>
+<script type="module" src="/lab-assets/ff09fb908e39/share.mjs"></script>
+
+</body>
+</html>

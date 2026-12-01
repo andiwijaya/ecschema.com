@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SW radio · AM tuning | ECSchema</title><meta name="description" content="Change the tuning capacitor and measure how the received signal changes.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/radio-sw-tuning/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="SW radio · AM tuning"><meta property="og:description" content="Change the tuning capacitor and measure how the received signal changes."><meta property="og:url" content="https://ecschema.com/en/circuits/radio-sw-tuning/"><meta property="og:locale" content="en_US">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/base.css"><link rel="stylesheet" href="/lab-assets/ff09fb908e39/lab.css">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/site-search.css">
+
+
+<script defer src="/lab-assets/ff09fb908e39/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/en/courses/">Courses</a><a href="/id/circuits/radio-sw-tuning/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Search</span></button></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>SW radio · AM tuning</h1><p>Change the tuning capacitor and measure how the received signal changes.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-sw-tuning">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/radio-sw-tuning/" data-title="SW radio · AM tuning">Share</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>How the circuit works</h2><p>A 28 Hz AM carrier represents a shortwave signal on the simulation scale. With L1 at 1 H and C1 at 32.3 µF, the LC tank resonates near the carrier and the detector recovers the 1 Hz modulation.</p>
+    
+    <h2>Pulse timing</h2><table><tbody><tr><th scope="row">Test carrier</th><td>28 Hz</td></tr><tr><th scope="row">CH2 output when tuned</th><td>≈ 1 Hz · 3.53 Vpp</td></tr></tbody></table>
+    <h2>Try it in the lab</h2><p>Run to 3 s of simulated time. Record the CH2 peak-to-peak voltage. Change C1 to 112.6 µF and run again from 0 s to simulate mistuning. Trigger on CH1 at 0 V and observe the reduced amplitude on both channels. Restore C1 to 32.3 µF.</p>
+    <p><a class="lab-link " href="/en/courses/radio-repair/">Radio Repair</a></p>
+    
+    <h2>Related examples</h2><ul><li><a href="/en/circuits/radio-mw-am/">MW radio · AM envelope detector</a></li><li><a href="/en/circuits/radio-fm-slope/">FM radio · Slope detector</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Ohm’s law, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/ff09fb908e39/site-search.mjs"></script>
+<script type="module" src="/lab-assets/ff09fb908e39/share.mjs"></script>
+
+</body>
+</html>

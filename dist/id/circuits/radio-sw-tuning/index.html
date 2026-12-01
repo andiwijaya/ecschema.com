@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio SW · Penalaan AM | ECSchema</title><meta name="description" content="Ubah kapasitor tuning dan ukur pengaruhnya pada sinyal yang diterima.">
+<link rel="canonical" href="https://ecschema.com/id/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/radio-sw-tuning/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/radio-sw-tuning/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Radio SW · Penalaan AM"><meta property="og:description" content="Ubah kapasitor tuning dan ukur pengaruhnya pada sinyal yang diterima."><meta property="og:url" content="https://ecschema.com/id/circuits/radio-sw-tuning/"><meta property="og:locale" content="id_ID">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/base.css"><link rel="stylesheet" href="/lab-assets/ff09fb908e39/lab.css">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/site-search.css">
+
+
+<script defer src="/lab-assets/ff09fb908e39/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/id/kursus/">Kursus</a><a href="/en/circuits/radio-sw-tuning/" id="language-link" hreflang="en" lang="en">English</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Cari di ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Cari</span></button></header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Radio SW · Penalaan AM</h1><p>Ubah kapasitor tuning dan ukur pengaruhnya pada sinyal yang diterima.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-sw-tuning">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/radio-sw-tuning/" data-title="Radio SW · Penalaan AM">Bagikan</button></div></div>
+  <article class="lab-panel lesson-content">
+    <h2>Cara kerja rangkaian</h2><p>Pembawa AM 28 Hz mewakili sinyal gelombang pendek pada skala simulasi. Dengan L1 bernilai 1 H dan C1 bernilai 32,3 µF, tangki LC beresonansi di sekitar pembawa dan detektor memulihkan modulasi 1 Hz.</p>
+    
+    <h2>Waktu pulsa</h2><table><tbody><tr><th scope="row">Pembawa uji</th><td>28 Hz</td></tr><tr><th scope="row">Keluaran CH2 saat tertala</th><td>≈ 1 Hz · 3,53 Vpp</td></tr></tbody></table>
+    <h2>Coba di lab</h2><p>Jalankan sampai waktu simulasi 3 s. Catat Vpp CH2. Ubah C1 ke 112,6 µF dan ulang dari 0 s untuk meniru tuning yang meleset. Gunakan trigger CH1 di 0 V dan amati turunnya amplitudo pada kedua kanal. Kembalikan C1 ke 32,3 µF.</p>
+    <p><a class="lab-link " href="/id/kursus/montir-radio/">Montir Radio</a></p>
+    
+    <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/radio-mw-am/">Radio MW · Detektor AM</a></li><li><a href="/id/circuits/radio-fm-slope/">Radio FM · Detektor lereng</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Hukum Ohm, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/ff09fb908e39/site-search.mjs"></script>
+<script type="module" src="/lab-assets/ff09fb908e39/share.mjs"></script>
+
+</body>
+</html>

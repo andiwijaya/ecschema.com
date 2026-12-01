@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Repair | ECSchema</title><meta name="description" content="Learn to read schematics, measure MW, SW, and FM receivers, and trace faults. Finish by building an MW receiver from a schematic in the Virtual Lab.">
+<link rel="canonical" href="https://ecschema.com/en/courses/radio-repair/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/radio-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-radio/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/radio-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Radio Repair"><meta property="og:description" content="Learn to read schematics, measure MW, SW, and FM receivers, and trace faults. Finish by building an MW receiver from a schematic in the Virtual Lab."><meta property="og:url" content="https://ecschema.com/en/courses/radio-repair/"><meta property="og:locale" content="en_US">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/base.css"><link rel="stylesheet" href="/lab-assets/ff09fb908e39/lab.css">
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/ff09fb908e39/courses.css">
+<script defer src="/lab-assets/ff09fb908e39/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/en/courses/">Courses</a><a href="/id/kursus/montir-radio/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span class="site-search-label">Search</span></button></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/en/courses/">Courses</a>
+    <h1>Radio Repair</h1><p>Learn to read schematics, measure MW, SW, and FM receivers, and trace faults. Finish by building an MW receiver from a schematic in the Virtual Lab.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#supply">Start Module 1</a>
+      <button class="lab-button" type="button" data-share="/en/courses/radio-repair/" data-title="Radio Repair">Share course</button></div>
+  </header>
+  <p>Use a browser and get familiar with placing probes and wiring components. If you are new to the lab, start with the beginner’s guide. <a href="/en/tutorial/">Virtual Lab Beginner’s Guide</a></p>
+  <p class="dim">Radio carriers run at scaled frequencies so tuning and detection can be observed in the Virtual Lab. Vpp is the difference between the waveform’s highest and lowest voltages.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Module list</h2>
+    <ol><li><a href="#supply">Read the schematic and check the supply</a></li><li><a href="#audio">Trace the audio path</a></li><li><a href="#mw">Trace AM detection in an MW receiver</a></li><li><a href="#sw">Tune a shortwave AM receiver</a></li><li><a href="#fm">Recover a signal from an FM carrier</a></li><li><a href="#assembly">Diagnose and build the receiver</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="supply" aria-labelledby="supply-heading">
+    <h2 id="supply-heading">1. Read the schematic and check the supply</h2>
+    <p>Locate the supply, ground, and regulator output before tracing the radio signal.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=power-supply-12v" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/power-supply-12v/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the 12 V power supply example. Find VR1, input capacitor C1, and load resistor R2 at the output.</li><li>Select Start. Open the oscilloscope and wait for the traces to settle. CH1 reads the regulator input and CH2 reads its output, relative to the same ground.</li><li>Compare Vmin and Vmax on both channels. Select VR1 to view the regulator status and record your readings.</li></ol>
+    <h3>Expected readings</h3><p>CH1 is around 17 V with some ripple. CH2 is around 12 V and nearly flat with the original load.</p>
+    
+    
+    <h3>Completion check</h3><p>You can point to the input, output, and ground, and explain why CH1 has ripple while CH2 is steadier.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Module list</a>
+      <a href="#audio">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="audio" aria-labelledby="audio-heading">
+    <h2 id="audio-heading">2. Trace the audio path</h2>
+    <p>Use a test signal to check that the audio amplifier passes and amplifies a signal.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-common-emitter" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/bjt-common-emitter/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the common-emitter amplifier. Select Start and wait for the waveforms to repeat steadily.</li><li>In the oscilloscope, read CH2 peak-to-peak voltage at the base of Q1 as the input and CH1 at the collector as the output.</li><li>Divide output Vpp by input Vpp to find the gain magnitude. Compare the positions of the two waveforms’ peaks.</li></ol>
+    <h3>Expected readings</h3><p>CH2 is around 0.196 Vpp and CH1 is around 0.91 Vpp. Gain is about 4.65 and the output waveform is inverted.</p>
+    
+    
+    <h3>Completion check</h3><p>You can point to the amplifier input and output and calculate gain from their readings.</p>
+    <div class="course-module-links">
+      <a href="#supply">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#mw">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="mw" aria-labelledby="mw-heading">
+    <h2 id="mw-heading">3. Trace AM detection in an MW receiver</h2>
+    <p>Distinguish the carrier at the tuned circuit from the recovered signal at the output.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-mw-am" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/radio-mw-am/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the MW example. On the schematic, trace the test signal to L1 and C1, then through S1, diode D1, and the RC filter.</li><li>Select Start. Let the simulation run for about 3 s and open the oscilloscope.</li><li>Observe the fast carrier on CH1. Record the frequency and Vpp on CH2 after the detector and filter.</li></ol>
+    <h3>Expected readings</h3><p>The scaled carrier is about 15 Hz. CH2 output is around 1 Hz and 2.77 Vpp.</p>
+    
+    
+    <h3>Completion check</h3><p>You can show where the carrier enters the detector and where the recovered modulation appears.</p>
+    <div class="course-module-links">
+      <a href="#audio">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#sw">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="sw" aria-labelledby="sw-heading">
+    <h2 id="sw-heading">4. Tune a shortwave AM receiver</h2>
+    <p>Show how changing the tuning capacitor can weaken the received signal.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-sw-tuning" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/radio-sw-tuning/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the SW example and run it for about 3 s. Record CH2 Vpp with C1 initially set to 32.3 µF.</li><li>Select C1, enter 112.6 µF in Properties, and apply it. In the oscilloscope settings, set the trigger source to CH1 and its level to 0 V.</li><li>Select Reset to 0 V and start again. Compare the CH2 swing with the original reading. Restore C1 to 32.3 µF and the trigger to CH2 at 4 V. Repeat the measurement.</li></ol>
+    <h3>Expected readings</h3><p>When tuned, CH2 is around 1 Hz and 3.53 Vpp. When detuned, its swing is below 0.31 Vpp.</p>
+    <p class="dim">In a superheterodyne receiver, a mixer and local oscillator after the tuner convert the carrier to an intermediate frequency (IF). This example illustrates direct LC tuning.</p>
+    
+    <h3>Completion check</h3><p>You can show the setting that weakens the signal and restore it until the normal reading returns.</p>
+    <div class="course-module-links">
+      <a href="#mw">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#fm">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="fm" aria-labelledby="fm-heading">
+    <h2 id="fm-heading">5. Recover a signal from an FM carrier</h2>
+    <p>Observe how the slope of the tuner response turns frequency changes into voltage changes.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-fm-slope" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/radio-fm-slope/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the FM example and run it for about 3 s. Record CH2 frequency and Vpp with C1 at 32.3 µF.</li><li>Set C1 to 44 µF and apply it. Set the trigger to CH1 at 0 V, select Reset to 0 V, and run again.</li><li>Compare the CH2 swing. Restore C1 to 32.3 µF and the trigger to CH2 at 3 V. Measure again from time 0.</li></ol>
+    <h3>Expected readings</h3><p>On the tuning slope, CH2 is around 2 Hz and 1.28 Vpp. With resonance close to the carrier center, the swing is below 0.38 Vpp.</p>
+    
+    
+    <h3>Completion check</h3><p>You can explain why the response slope gives a stronger output than tuning close to the center frequency.</p>
+    <div class="course-module-links">
+      <a href="#sw">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#assembly">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Diagnose and build the receiver</h2>
+    <p>Find an open connection using two test points. After restoring it, build an MW receiver from the schematic.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-mw-am" target="_blank" rel="noopener">Try the MW circuit <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/radio-mw-am/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Run the healthy MW example and record CH1 and CH2.</li><li>Select S1 and open the switch to simulate an open connection. Set the trigger to CH1 at 0 V. Run for about another second so the capacitors can discharge.</li><li>Use CH1 to confirm that the carrier still reaches S1. Record CH2 near zero. Close S1, restore the trigger to CH2 at 4 V, and check that the output recovers.</li></ol>
+    <h3>Expected readings</h3><p>Before and after the repair, CH2 is around 1 Hz and 2.77 Vpp. With the path open, CH1 still shows the carrier and CH2 falls close to 0 V.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Build from the schematic</h3>
+    <p>The starter tab has three generators already connected to G1. The point at the right end of the source wire is the receiver input. Place the components to its right as shown in the schematic.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/ff09fb908e39/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge schematic (new tab)"><img src="/lab-assets/ff09fb908e39/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="MW receiver schematic showing the L1 and C1 tuner, switch S1, detector D1, and RC filter to CH2."></a>
+      <figcaption><a href="/lab-assets/ff09fb908e39/radio-mw-schematic.png" target="_blank" rel="noopener">Enlarge schematic (new tab)</a></figcaption>
+    </figure>
+    <h4>Parts and values</h4>
+    <p>Open Parts and place resistors and capacitors in numerical order so their labels match the schematic. Select a component and open Properties to change its value. Rotate L1, C1, R2, C2, and C3 once. Keep R1, S1, D1, and R3 horizontal.</p>
+    <table><thead><tr><th scope="col">Part</th><th scope="col">Setting</th></tr></thead>
+    <tbody><tr><th scope="row">R1, R2, R3</th><td>550 Ω, 22 kΩ, 47 kΩ</td></tr><tr><th scope="row">L1</th><td>1 H</td></tr><tr><th scope="row">C1, C2, C3</th><td>112.6 µF, 4.7 µF, 1.5 µF</td></tr><tr><th scope="row">S1, D1, G2</th><td>Closed switch, standard diode with A on the left, and ground</td></tr></tbody></table>
+    <h4>Terminal connections</h4>
+    <p>Use Wire. When a row lists more than one destination, add one wire from the starting terminal to each destination. Add G2 below the circuit for the ground connections.</p>
+    <table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+    <tbody><tr><th scope="row">Test source endpoint</th><td>R1 left</td></tr><tr><th scope="row">R1 right</th><td>L1 top, C1 top, and S1 left</td></tr><tr><th scope="row">S1 right</th><td>D1 anode (A)</td></tr><tr><th scope="row">D1 cathode (K)</th><td>R2 top, C2 top, and R3 left</td></tr><tr><th scope="row">R3 right</th><td>C3 top</td></tr><tr><th scope="row">G2</th><td>L1 bottom, C1 bottom, R2 bottom, C2 bottom, and C3 bottom</td></tr></tbody></table>
+    <p>In the oscilloscope controls, select Place CH1 and tap R1 right. Place CH2 at C3 top. The reference is already connected to G1. The starting trigger is CH2 at 4 V.</p>
+    <p>Select Start. Wait about 3 s and read CH2 frequency and Vpp. If you get no reading, check that S1 is closed, D1 faces the correct way, and the ground wires are connected. Once the readings match, select File → Save. On a phone, select More → Save.</p>
+  </section>
+    <h3>Completion check</h3><p>Repeat the measurements on the receiver you built. Save it when CH2 is close to 1 Hz and 2.77 Vpp and you can explain where the signal was interrupted and restored.</p>
+    <div class="course-module-links">
+      <a href="#fm">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#finish">Course completion evidence</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Course completion evidence</h2><p>Save the MW receiver you built. Record your MW, SW, and FM measurements and one diagnosis with readings before and after the repair.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input type="search" id="site-search-query" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Ohm’s law, ESP32, multimeter…" autofocus>
+  </form>
+  <p id="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/ff09fb908e39/site-search.mjs"></script>
+<script type="module" src="/lab-assets/ff09fb908e39/share.mjs"></script>
+
+</body>
+</html>

@@ -6,7 +6,8 @@ ECSchema is a bilingual electronics lab for building, simulating, and measuring 
 - `/id/tutorial/` and `/en/tutorial/` guide beginners through Ohm’s Law, multimeter probes, wiring on a phone, and saving a circuit locally. The tutorial text lives in `tools/tutorial-content.mjs`.
 - `/id/lab/` and `/en/lab/` open a ready-to-run Ohm’s Law example. Add `?circuit=voltage-divider` to open a particular example.
 - `/id/lab/troubleshooting/` and `/en/lab/troubleshooting/` open five missions, including an LED that stays dark. Mission progress is stored locally, separately from saved circuits.
-- `/id/circuits/` and `/en/circuits/` each link to 40 articles. The [two-transistor oscillator](https://ecschema.com/en/lab/?circuit=bjt-astable) leads the V11 exercises. Its article links to the discrete amplifier, logic, buffer, LED current source, Zener regulator, level shifter, latch, Schmitt trigger, and existing transistor switch exercises.
+- `/id/circuits/` and `/en/circuits/` each link to 43 articles. The [two-transistor oscillator](https://ecschema.com/en/lab/?circuit=bjt-astable) leads the V11 exercises. Its article links to the discrete amplifier, logic, buffer, LED current source, Zener regulator, level shifter, latch, Schmitt trigger, and existing transistor switch exercises.
+- `/id/kursus/` and `/en/courses/` list Radio Repair. The six-module syllabus links to MW, SW, and FM exercises and an MW assembly workbench with the test source prewired. The scaled test signals use the existing function generators, LC tuning circuits, and diode detectors.
 
 ## Build and test
 

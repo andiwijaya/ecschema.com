@@ -9,6 +9,36 @@ const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
 const read = path => readFileSync(new URL(path, output), 'utf8');
 
+test('the bilingual course menu leads to a shareable, six-module syllabus and its assembly workbench', () => {
+  for (const [lang, menu, slug, label, share] of [
+    ['id', 'kursus', 'montir-radio', 'Kursus', 'Bagikan kursus'],
+    ['en', 'courses', 'radio-repair', 'Courses', 'Share course']
+  ]) {
+    const catalog = `${lang}/${menu}`;
+    const course = `${catalog}/${slug}`;
+    const syllabus = read(`${course}/index.html`);
+    const listing = read(`${catalog}/index.html`);
+    assert.ok(read(`${lang}/index.html`).includes(`href="/${catalog}/">${label}</a>`));
+    assert.ok(listing.includes(`href="/${course}/"`));
+    for (const page of [listing, syllabus]) {
+      assert.ok(page.includes(`data-share="/${course}/"`));
+      assert.ok(page.includes(`>${share}</button>`));
+    }
+    for (const module of ['supply', 'audio', 'mw', 'sw', 'fm', 'assembly']) {
+      assert.ok(syllabus.includes(`href="#${module}"`));
+      assert.ok(syllabus.includes(`id="${module}" aria-labelledby="${module}-heading"`));
+    }
+    assert.ok(syllabus.includes('href="#modules"'));
+    assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank"`));
+    assert.match(syllabus, /<img src="[^"]+\/radio-mw-schematic\.png"/);
+    for (const slug of ['radio-mw-am', 'radio-sw-tuning', 'radio-fm-slope']) {
+      assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=${slug}"`));
+      const article = read(`${lang}/circuits/${slug}/index.html`);
+      assert.ok(article.includes(`href="/${course}/"`));
+    }
+  }
+});
+
 test('the bilingual lab exposes both boards, the sketch editor and the three microcontroller exercises', () => {
   for (const lang of ['id', 'en']) {
     const lab = read(`${lang}/lab/index.html`);
@@ -26,7 +56,7 @@ test('the bilingual lab exposes both boards, the sketch editor and the three mic
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 94);
+  assert.equal(pages.length, 104);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -41,7 +71,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 90);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 100);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
