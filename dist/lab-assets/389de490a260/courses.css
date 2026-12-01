@@ -1,0 +1,50 @@
+.course-list {
+  display: grid;
+  gap: 16px;
+}
+
+.course-card {
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 4vw, 30px);
+}
+
+.course-card h2, .course-card p { margin: 0 0 8px; }
+.course-card a, .course-main a:not(.lab-link) { text-underline-offset: .2em; }
+.course-card h2 a, .course-module a:not(.lab-link) { color: var(--lab-teal); }
+.course-main #modules, .course-main .course-module { scroll-margin-top: 18px; }
+.course-main #module-list-heading { font-size: 1.1rem; }
+
+.course-module { margin: 20px 0; }
+.course-module > h2 { margin-top: 0; }
+.course-module h3, .course-module h4 { margin: 20px 0 6px; }
+.course-module h3 { font-size: 1.05rem; }
+.course-module h4 { font-size: .98rem; }
+.course-module .tutorial-instructions { margin: 6px 0; }
+.course-module .detail-actions { align-items: center; }
+.course-new-tab { font-size: .85em; font-weight: normal; }
+
+.course-module-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lab-line);
+}
+
+.course-assembly {
+  margin-top: 20px;
+  padding-top: 6px;
+  border-top: 1px solid var(--lab-line);
+}
+
+.course-assembly th { width: 34%; }
+.course-assembly h5 { margin: 14px 0 6px; font-size: .95rem; }
+.course-assembly td:not(:first-child) { font-family: inherit; }
+.course-assembly table { margin-bottom: 14px; }
+.course-schematic { margin: 14px 0 18px; }
+.course-schematic img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.course-schematic figcaption { margin-top: 6px; font-size: .9rem; }
+.course-exercises { display: grid; gap: 1rem; }
+.course-exercises > li > p { margin: .45rem 0 0; }

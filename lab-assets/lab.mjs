@@ -3,6 +3,7 @@ import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNam
 import { solve } from './solver.mjs';
 import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
 import { classABSlug, classBSlug } from './class-ab-templates.mjs';
+import { soundSystemTemplates } from './sound-system-templates.mjs';
 import { icStrings, labExperience, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings } from './strings.mjs';
 import { coilCurrentLimits, coilResistanceLimits, coilValid, inductanceLimits, inductanceValid, magneticTypes, mosfet } from './magnetic.mjs';
 import { integratedTypes, logicTypes, supplyRanges } from './integrated.mjs';
@@ -278,6 +279,9 @@ function loadPathLabel(position) {
   if (lesson === classBSlug || lesson === classABSlug) {
     const test = position === 'charge';
     return language === 'id' ? (test ? 'Sinyal uji' : 'Input 0 V') : (test ? 'Test signal' : '0 V input');
+  }
+  if (soundSystemTemplates.some(({ slug }) => slug === lesson)) {
+    return position === 'charge' ? 'Bypass' : language === 'id' ? 'Filter aktif' : 'Filter on';
   }
   return tr[position];
 }

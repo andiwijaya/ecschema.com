@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montir Sound System | ECSchema</title><meta name="description" content="Rakit dan perbaiki sound system mono dua input di Virtual Lab. Enam modul memandu kamu mengukur sinyal dari mixer dan kontrol nada sampai amplifier dan beban speaker.">
+<link rel="canonical" href="https://ecschema.com/id/kursus/montir-sound-system/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/sound-system-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-sound-system/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/sound-system-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Montir Sound System"><meta property="og:description" content="Rakit dan perbaiki sound system mono dua input di Virtual Lab. Enam modul memandu kamu mengukur sinyal dari mixer dan kontrol nada sampai amplifier dan beban speaker."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-sound-system/"><meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://ecschema.com/lab-assets/389de490a260/sound-system-schematic.png"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="816"><meta property="og:image:alt" content="Skema mono dua input dengan mixer U1, pemilih bypass T1, penguat U2, dan beban R7 8 Ω.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kursus","item":"https://ecschema.com/id/kursus/"},{"@type":"ListItem","position":2,"name":"Montir Sound System","item":"https://ecschema.com/id/kursus/montir-sound-system/"}]}</script>
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav">
+  <a class="brand" href="/id/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Menu utama"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Navigasi utama">
+    <a href="/id/lab/">Lab Virtual</a>
+    <a href="/id/circuits/">Contoh rangkaian</a>
+    <a href="/id/kursus/">Kursus</a>
+    <a href="/en/courses/sound-system-repair/" id="language-link" hreflang="en" lang="en">English</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Cari di ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Cari di ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari di ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/id/kursus/">Kursus</a>
+    
+    <h1>Montir Sound System</h1><p>Rakit dan perbaiki sound system mono dua input di Virtual Lab. Enam modul memandu kamu mengukur sinyal dari mixer dan kontrol nada sampai amplifier dan beban speaker.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#signal-path">Mulai Modul 1</a>
+      <button class="lab-button" type="button" data-share="/id/kursus/montir-sound-system/" data-title="Montir Sound System">Bagikan kursus</button>
+      </div>
+  </header>
+  <p>Mulai dari modul 1. Jika baru memakai Virtual Lab, pelajari cara memasang kabel dan probe dulu. <a href="/id/tutorial/">Panduan Pemula Virtual Lab</a></p>
+  <p class="dim">Semua praktik memakai sumber sinus virtual dan catu ±2 V terhadap G1. R7 sebesar 8 Ω mewakili beban speaker. Frekuensi uji 5–20 Hz dipakai untuk pengukuran di osiloskop.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Daftar modul</h2>
+    <ol><li><a href="#signal-path">Baca jalur sinyal</a></li><li><a href="#mixer-gain">Setel gain dan campur dua input</a></li><li><a href="#tone-bypass">Uji kontrol nada dan bypass</a></li><li><a href="#output-stage">Uji power amplifier dan beban 8 Ω</a></li><li><a href="#troubleshooting">Diagnosis dan perbaiki empat gangguan</a></li><li><a href="#assembly">Rakit sound system mono sendiri</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="signal-path" aria-labelledby="signal-path-heading">
+    <h2 id="signal-path-heading">1. Baca jalur sinyal</h2>
+    <p>Ikuti dua sumber melalui mixer, kontrol nada, dan penguat hingga satu beban.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mono" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="signal-path">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh sehat. FG1 (A) adalah sinus 0,30 Vpp dan FG2 (B) 0,20 Vpp pada 10 Hz. S1, S2, dan S3 tertutup. T1 pada Bypass. Jalankan dan tunggu Vpp muncul di osiloskop.</li><li>Pertahankan REF pada G1 dan CH1 pada FG1 +. Pilih probe CH2, lalu ketuk terminal yang akan diukur. Ulangi untuk R1 kiri, R2 kiri, U1 OUT, T1 C, U2 +, U2 OUT, dan R7 atas. Catat setiap Vpp.</li><li>Gunakan 0,2 V/div untuk CH2 saat membaca U1 OUT dan T1 C. Kembalikan ke 0,1 V/div saat membaca U2 dan beban. Setelah memindah probe, tunggu satu siklus penuh tampil.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH1 dan R1 kiri 0,29–0,31 Vpp. R2 kiri 0,19–0,21 Vpp. U1 OUT dan T1 C 0,98–1,02 Vpp. U2 +, U2 OUT, dan R7 atas 0,24–0,26 Vpp.</p>
+    
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjuk tahap yang menjumlahkan input dan melihat penurunan level dari T1 C ke U2 +.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Daftar modul</a>
+      <a href="#mixer-gain">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="mixer-gain" aria-labelledby="mixer-gain-heading">
+    <h2 id="mixer-gain-heading">2. Setel gain dan campur dua input</h2>
+    <p>Uji kontribusi tiap input dan temukan kapan penguatan mixer membuat puncak gelombang terpotong.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mixer" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="mixer-gain">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-mixer/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh mixer. Tetap gunakan FG1 0,30 Vpp dan FG2 0,20 Vpp pada 10 Hz. CH1 membaca FG1 + dan CH2 membaca U1 OUT terhadap G1.</li><li>Untuk A saja, tutup S1 dan buka S2. Untuk B saja, buka S1 dan tutup S2. Tutup keduanya untuk A+B. Setelah setiap perubahan, tunggu grafik stabil dan catat CH2.</li><li>Dengan kedua input tersambung, pilih R3 dan ubah ke 100 kΩ. Atur CH2 ke 1 V/div. Bandingkan sinus CH1 dengan kedua puncak CH2. Pulihkan R3 ke 20 kΩ dan CH2 ke 0,2 V/div.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>U1 OUT membaca 0,58–0,62 Vpp untuk A, 0,38–0,42 Vpp untuk B, dan 0,98–1,02 Vpp untuk A+B. Saat clipping, puncak CH2 mendatar di sekitar −2 dan +2 V, sedangkan CH1 tetap sekitar 0,30 Vpp. Setelah R3 dipulihkan, CH2 kembali sekitar 1,00 Vpp.</p>
+    
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan bahwa perubahan bentuk pertama terjadi di mixer dan membuat puncaknya kembali bulat.</p>
+    <div class="course-module-links">
+      <a href="#signal-path">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#tone-bypass">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="tone-bypass" aria-labelledby="tone-bypass-heading">
+    <h2 id="tone-bypass-heading">3. Uji kontrol nada dan bypass</h2>
+    <p>Ukur peredaman filter RC pada dua frekuensi dengan level input yang sama.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-tone" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="tone-bypass">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-tone/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh kontrol nada. FG1 0,30 Vpp dan FG2 0,20 Vpp pada 20 Hz. CH1 di U1 OUT dan CH2 di T1 C terhadap G1. Pastikan C1 2,2 µF dan Jalankan.</li><li>Pilih T1, lalu ukur CH2 pada Filter aktif dan Bypass. Biarkan grafik stabil setelah masing-masing perubahan. Catat CH1 juga sebagai pembanding.</li><li>Atur FG1 dan FG2 ke 5 Hz, pertahankan amplitudonya, dan setel Waktu/div ke 50 ms. Ulang dari waktu 0 agar kedua sinus kembali sefase, lalu Jalankan. Bandingkan Filter aktif dengan Bypass lagi.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada Bypass, CH1 dan CH2 sekitar 1,00 Vpp di kedua frekuensi. Saat Filter aktif, CH2 0,56–0,61 Vpp pada 20 Hz dan 0,83–0,89 Vpp pada 5 Hz. CH1 tetap sekitar 1,00 Vpp.</p>
+    
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan angka yang membuktikan filter lebih meredam 20 Hz daripada 5 Hz.</p>
+    <div class="course-module-links">
+      <a href="#mixer-gain">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#output-stage">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="output-stage" aria-labelledby="output-stage-heading">
+    <h2 id="output-stage-heading">4. Uji power amplifier dan beban 8 Ω</h2>
+    <p>Ukur masukan dan keluaran pengikut tegangan U2 ketika menggerakkan beban R7.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-output" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="output-stage">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-output/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh penguat 8 Ω. FG1 0,30 Vpp dan FG2 0,20 Vpp pada 10 Hz. T1 pada Bypass, S1 sampai S3 tertutup, dan REF di G1.</li><li>Jalankan. CH1 berada di U2 + dan CH2 di R7 atas. Catat Vpp serta bentuk gelombang, lalu ukur lagi dengan CH2 di U2 OUT.</li><li>Kembalikan CH2 ke R7 atas. Buka S3 dan ukur lagi. Pindahkan CH2 ke U2 OUT dan cek apakah sinyal masih sampai ke ujung sebelum kabel. Tutup S3 lalu ukur ulang di R7.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Saat sehat, U2 +, U2 OUT, dan R7 atas 0,24–0,26 Vpp dengan puncak sinus utuh. Pada R7, ini setara dengan arus puncak sekitar 16 mA. Saat S3 terbuka, R7 mendekati 0 Vpp dan U2 OUT tetap sekitar 0,25 Vpp.</p>
+    
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menentukan apakah sinyal hilang di penguat atau pada sambungan ke beban.</p>
+    <div class="course-module-links">
+      <a href="#tone-bypass">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#troubleshooting">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnosis dan perbaiki empat gangguan</h2>
+    <p>Bandingkan dengan rangkaian sehat. Untuk setiap gejala, temukan titik terakhir yang normal dan titik pertama yang menyimpang.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mono" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="troubleshooting">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Jalankan contoh sehat dan catat CH1 serta CH2. Pada T1 Bypass, FG1 sekitar 0,30 Vpp, U1 OUT sekitar 1,00 Vpp, dan R7 sekitar 0,25 Vpp.</li><li>Buka satu kasus dan Jalankan. Ikuti titik ukurnya, catat penyebab yang kamu duga, lalu lakukan perbaikan. Gunakan langkah yang sama untuk keempat kasus.</li><li>Ukur kembali setelah perbaikan dan bandingkan angkanya dengan kondisi sehat pada frekuensi serta posisi T1 yang sama.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Setiap kasus mempunyai bacaan awal dan bacaan setelah pulih di bawah. Ketiga kasus selain kontrol nada memakai 10 Hz dan T1 Bypass. Kasus kontrol nada memakai kedua sumber pada 20 Hz.</p>
+    <ul class="course-exercises"><li><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-input-open" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-input-open">Kasus 1 · Input A hilang <span class="course-new-tab">(tab baru)</span></a><p>CH1 di FG1 + sekitar 0,30 Vpp, tetapi keluaran U1 hanya membawa B. Buka S2 untuk menguji A saja. Pindahkan CH2 ke R1 kiri, lalu ke U1 OUT. Tutup S1 untuk memulihkan A, lalu tutup S2.</p><p>Saat S1 putus, U1 OUT sekitar 0,40 Vpp dengan B dan mendekati 0 Vpp saat B dimatikan. Setelah S1 pulih, U1 OUT 0,58–0,62 Vpp dengan A saja dan 0,98–1,02 Vpp dengan A+B.</p></li><li><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mixer-clips" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-mixer-clips">Kasus 2 · Puncak mixer terpotong <span class="course-new-tab">(tab baru)</span></a><p>CH1 di FG1 + dan CH2 di U1 OUT. Cari puncak yang mulai mendatar di CH2, lalu ubah R3 dari 100 kΩ ke 20 kΩ.</p><p>CH1 tetap sekitar 0,30 Vpp. Puncak U1 awalnya datar di sekitar ±2 V. Setelah perbaikan, U1 OUT kembali sinus 0,98–1,02 Vpp.</p></li><li><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-tone-fault" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-tone-fault">Kasus 3 · Filter terlalu meredam <span class="course-new-tab">(tab baru)</span></a><p>Bandingkan CH1 di U1 OUT dengan CH2 di T1 C pada 20 Hz. Uji Bypass, kembalikan ke Filter aktif, lalu ganti C1 dari 22 µF ke 2,2 µF.</p><p>CH2 0,07–0,09 Vpp saat bermasalah dan sekitar 1,00 Vpp pada Bypass. Setelah C1 diperbaiki, CH2 pada Filter aktif 0,56–0,61 Vpp.</p></li><li><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-load-open" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-load-open">Kasus 4 · Kabel beban putus <span class="course-new-tab">(tab baru)</span></a><p>Bandingkan CH1 di U2 OUT dengan CH2 di R7 atas. Tutup kembali S3, lalu cek kedua kanal.</p><p>Saat bermasalah, U2 OUT 0,24–0,26 Vpp dan R7 mendekati 0 Vpp. Setelah S3 ditutup, keduanya 0,24–0,26 Vpp.</p></li></ul>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu punya empat catatan yang masing-masing memuat penyebab, titik ukur, dan perubahan hasil setelah perbaikan.</p>
+    <div class="course-module-links">
+      <a href="#output-stage">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#assembly">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Rakit sound system mono sendiri</h2>
+    <p>Rakit mixer, filter dengan bypass, dan penguat keluaran dari workspace berkabel sumber saja.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mono" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="assembly">Lihat contoh rakitan lengkap <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/sound-system-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka workspace awal dari bagian rakitan. Tambahkan komponen dalam urutan tabel agar penomorannya sama dengan skema.</li><li>Sambungkan dan cek tahap mixer, lanjutkan ke kontrol nada, lalu rakit U2 dan beban. Setelah selesai memasang kabel, pindahkan CH2 ke R7 atas.</li><li>Jalankan uji A, B, A+B, dan Filter aktif. Setelah itu kembali ke Bypass, buka S3, telusuri dari U2 OUT ke R7, dan pulihkan rangkaian sebelum menyimpan.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada 10 Hz dengan Bypass, R7 membaca 0,14–0,16 Vpp untuk A, 0,09–0,11 Vpp untuk B, dan 0,24–0,26 Vpp untuk A+B. Dengan A+B dan Filter aktif, R7 sekitar 0,18–0,21 Vpp. Saat S3 terbuka R7 mendekati 0 Vpp. Menutup S3 pada Bypass mengembalikan A+B ke sekitar 0,25 Vpp.</p>
+    
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Rakit dari skema</h3>
+    <p>FG1, FG2, B1, B2, dan G1 sudah terpasang. B1 + adalah catu +2 V. B2 − adalah catu −2 V. Semua pengukuran mengacu pada G1.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-mono&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="workbench">Buka workspace awal <span class="course-new-tab">(tab baru)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/389de490a260/sound-system-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/389de490a260/sound-system-schematic.png" width="1600" height="816" loading="lazy" alt="Skema mono dua input dengan mixer U1, pemilih bypass T1, penguat U2, dan beban R7 8 Ω."></a>
+      <figcaption><a href="/lab-assets/389de490a260/sound-system-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+    </figure>
+    <h4>Komponen dan nilai</h4>
+    <p>Ikuti urutan tabel. Susun komponen seperti di skema agar titik ukur mudah dijangkau. Putar C1, R6, dan R7 sekali agar terminalnya berada di atas dan bawah.</p>
+    <table><thead><tr><th scope="col">Komponen</th><th scope="col">Setelan</th></tr></thead>
+    <tbody><tr><th scope="row">S1</th><td>Sakelar · tertutup</td></tr><tr><th scope="row">R1</th><td>Resistor · 10 kΩ</td></tr><tr><th scope="row">S2</th><td>Sakelar · tertutup</td></tr><tr><th scope="row">R2</th><td>Resistor · 10 kΩ</td></tr><tr><th scope="row">U1</th><td>Op-amp</td></tr><tr><th scope="row">R3</th><td>Resistor · 20 kΩ</td></tr><tr><th scope="row">R4</th><td>Resistor · 4,7 kΩ</td></tr><tr><th scope="row">T1</th><td>Sakelar alih · Bypass (A)</td></tr><tr><th scope="row">C1</th><td>Kapasitor · 2,2 µF · vertikal</td></tr><tr><th scope="row">R5</th><td>Resistor · 30 kΩ</td></tr><tr><th scope="row">R6</th><td>Resistor · 10 kΩ · vertikal</td></tr><tr><th scope="row">U2</th><td>Op-amp</td></tr><tr><th scope="row">S3</th><td>Sakelar · tertutup</td></tr><tr><th scope="row">R7</th><td>Resistor · 8 Ω · vertikal</td></tr></tbody></table>
+    <h4>Sambungan per tahap</h4>
+    <p>Pilih Kabel, ketuk terminal awal, lalu tujuan. Jika ada lebih dari satu tujuan, buat satu kabel dari terminal awal ke tiap tujuan. Pada T1, A di kiri atas memilih Bypass, B di kiri bawah memilih Filter aktif, dan C di kanan menuju R5.</p>
+    <h5>Tahap 1 · Susun mixer</h5><p>Pasang S1, R1, S2, R2, U1, dan R3. Jalankan dengan S1 dan S2 tertutup. CH2 di U1 OUT membaca sekitar 1,00 Vpp.</p><table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">FG1 +</th><td>S1 kiri</td></tr><tr><th scope="row">S1 kanan</th><td>R1 kiri</td></tr><tr><th scope="row">FG2 +</th><td>S2 kiri</td></tr><tr><th scope="row">S2 kanan</th><td>R2 kiri</td></tr><tr><th scope="row">U1 −</th><td>R1 kanan, R2 kanan, R3 kiri</td></tr><tr><th scope="row">U1 OUT</th><td>R3 kanan</td></tr><tr><th scope="row">U1 +</th><td>G1</td></tr><tr><th scope="row">U1 V+</th><td>B1 +</td></tr><tr><th scope="row">U1 V−</th><td>B2 −</td></tr></tbody></table>
+    <h5>Tahap 2 · Pasang kontrol nada</h5><p>Jeda, lalu pasang R4, T1, C1, R5, dan R6. Jalankan lagi. Pada Bypass, CH2 di T1 C sekitar 1,00 Vpp dan di R5 kanan sekitar 0,25 Vpp.</p><table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">U1 OUT</th><td>R4 kiri, T1 A</td></tr><tr><th scope="row">R4 kanan</th><td>T1 B, C1 atas</td></tr><tr><th scope="row">T1 C</th><td>R5 kiri</td></tr><tr><th scope="row">C1 bawah</th><td>G1</td></tr><tr><th scope="row">R5 kanan</th><td>R6 atas</td></tr><tr><th scope="row">R6 bawah</th><td>G1</td></tr></tbody></table>
+    <h5>Tahap 3 · Pasang penguat dan beban</h5><p>Jeda, lalu pasang U2, S3, dan R7. Tutup S3. Jalankan dan cek CH2 di R7 atas. Pada Bypass dengan dua input, hasilnya sekitar 0,25 Vpp.</p><table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">R5 kanan</th><td>U2 +</td></tr><tr><th scope="row">U2 OUT</th><td>U2 −, S3 kiri</td></tr><tr><th scope="row">S3 kanan</th><td>R7 atas</td></tr><tr><th scope="row">R7 bawah</th><td>G1</td></tr><tr><th scope="row">U2 V+</th><td>B1 +</td></tr><tr><th scope="row">U2 V−</th><td>B2 −</td></tr></tbody></table>
+    <p>REF sudah berada di G1 dan CH1 di FG1 +. Untuk tiap cek, pilih probe CH2 dan ketuk terminal yang disebutkan. Gunakan 0,2 V/div pada keluaran mixer dan T1 C serta 0,1 V/div pada R7 atas.</p>
+    <p>Simpan lewat File → Simpan. Di HP, pilih Lainnya → Simpan. Buka lagi dan ulangi uji A+B pada Bypass.</p>
+  </section>
+    <h3>Cek selesai</h3><p>Buka ulang rakitan yang disimpan dan cek sinyal A+B di R7. Catat perubahan bacaan saat gangguan dan setelah pemulihan.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#finish">Bukti selesai kursus</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Bukti selesai kursus</h2><p>Simpan satu rakitan mono dua input. Catat Vpp untuk A, B, A+B, serta Filter aktif dan Bypass. Tambahkan satu catatan perbaikan yang menunjukkan bacaan sebelum dan sesudah.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari kursus, rangkaian, panduan…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
+
+</body>
+</html>

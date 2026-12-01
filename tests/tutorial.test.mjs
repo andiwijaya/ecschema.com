@@ -107,6 +107,22 @@ test('class AB lab clicks are consent gated and report only known lessons', () =
   assert.equal(qa.queue().filter(([verb]) => verb === 'event').length, 2);
 });
 
+test('sound system lab opens use the same consent gate and allow the assembly and fault IDs', () => {
+  const name = 'sound_system_lab_open';
+  const qa = analyticsFixture({ extraLinks: ['tone-bypass', 'sound-system-tone-fault', 'workbench', 'unknown'].map(lesson => ({
+    target: '_blank', dataset: { analyticsEvent: name, analyticsLesson: lesson }
+  })) });
+  click(qa.links[2]);
+  assert.equal(qa.queue().length, 0);
+  qa.choose(1);
+  for (const link of qa.links.slice(2)) click(link);
+  assert.deepEqual(JSON.parse(JSON.stringify(qa.queue().filter(([verb]) => verb === 'event'))), [
+    ['event', name, { course_locale: 'id', lesson_id: 'tone-bypass' }],
+    ['event', name, { course_locale: 'id', lesson_id: 'sound-system-tone-fault' }],
+    ['event', name, { course_locale: 'id', lesson_id: 'workbench' }]
+  ]);
+});
+
 test('each same-tab tutorial CTA queues its event before following the link once', () => {
   const qa = analyticsFixture({ lang: 'en', choice: 'yes' });
   for (const [index, name] of eventNames.entries()) {

@@ -20,6 +20,8 @@ import { amplifierCourse, amplifierModuleExamples, amplifierModuleIds } from './
 import { amplifierAssemblySearch } from '../lab-assets/amplifier-course-templates.mjs';
 import { classABCourse, classABModuleExamples, classABModuleIds } from './class-ab-course.mjs';
 import { classABAssemblySearch } from '../lab-assets/class-ab-templates.mjs';
+import { soundSystemCourse, soundSystemModuleExamples, soundSystemModuleIds } from './sound-system-course.mjs';
+import { soundSystemAssemblySearch } from '../lab-assets/sound-system-templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -47,6 +49,7 @@ const radioCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-rad
 const speakerCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-speaker/' : 'speaker-repair/');
 const amplifierCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-amplifier/' : 'amplifier-repair/');
 const classABCoursePath = lang => amplifierCoursePath(lang) + (lang === 'id' ? 'kelas-ab/' : 'class-ab/');
+const soundSystemCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-sound-system/' : 'sound-system-repair/');
 const courseCatalog = [
   { key: 'radio', path: radioCoursePath, copy: radioCourse, ids: radioModuleIds, examples: radioModuleExamples,
     assembly: { query: radioAssemblySearch, diagram: 'radio-mw-schematic.png', width: 1322, height: 556 } },
@@ -55,7 +58,11 @@ const courseCatalog = [
   { key: 'amplifier', path: amplifierCoursePath, copy: amplifierCourse, ids: amplifierModuleIds, examples: amplifierModuleExamples,
     assembly: { query: amplifierAssemblySearch, diagram: 'amplifier-mono-schematic.png', width: 1440, height: 760 } },
   { key: 'class-ab', parent: 'amplifier', path: classABCoursePath, copy: classABCourse, ids: classABModuleIds, examples: classABModuleExamples,
-    assembly: { query: classABAssemblySearch, diagram: 'class-ab-schematic.png', width: 1440, height: 820 } }
+    analyticsEvent: 'class_ab_lab_open', hasCourseMetadata: true,
+    assembly: { query: classABAssemblySearch, diagram: 'class-ab-schematic.png', width: 1440, height: 820 } },
+  { key: 'sound-system', path: soundSystemCoursePath, copy: soundSystemCourse, ids: soundSystemModuleIds, examples: soundSystemModuleExamples,
+    analyticsEvent: 'sound_system_lab_open', hasCourseMetadata: true,
+    assembly: { query: soundSystemAssemblySearch, diagram: 'sound-system-schematic.png', width: 1600, height: 816 } }
 ];
 const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
@@ -775,8 +782,8 @@ function coursesPage(lang) {
 ${shareDialog(lang)}` });
 }
 
-function courseLabLink(lang, course, query, label, analyticsStep) {
-  const tracking = analyticsStep ? ` data-analytics-event="class_ab_lab_open" data-analytics-lesson="${eh(analyticsStep)}"` : '';
+function courseLabLink(lang, course, query, label, analyticsEvent, analyticsStep) {
+  const tracking = analyticsEvent ? ` data-analytics-event="${eh(analyticsEvent)}" data-analytics-lesson="${eh(analyticsStep)}"` : '';
   return `<a class="lab-link prominent" href="${eh(labPath(lang) + query)}" target="_blank" rel="noopener"${tracking}>${eh(label)} <span class="course-new-tab">(${eh(course.newTab)})</span></a>`;
 }
 
@@ -785,7 +792,7 @@ function courseTable(columns, rows) {
     <tbody>${rows.map(([label, value]) => `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }, analyticsStep) {
+function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }, analyticsEvent) {
   const exercise = course.assembly;
   const diagram = labAsset(diagramFile);
   const wiring = exercise.wiringStages
@@ -794,7 +801,7 @@ function courseAssemblySection(lang, course, { query, diagram: diagramFile, widt
   return `<section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">${eh(exercise.title)}</h3>
     <p>${eh(exercise.lead)}</p>
-    <div class="detail-actions">${courseLabLink(lang, course, query, exercise.button, analyticsStep)}</div>
+    <div class="detail-actions">${courseLabLink(lang, course, query, exercise.button, analyticsEvent, 'workbench')}</div>
     <figure class="course-schematic">
       <a href="${diagram}" target="_blank" rel="noopener" aria-label="${eh(exercise.diagramLink)} (${eh(course.newTab)})"><img src="${diagram}" width="${width}" height="${height}" loading="lazy" alt="${eh(exercise.diagram)}"></a>
       <figcaption><a href="${diagram}" target="_blank" rel="noopener">${eh(exercise.diagramLink)} (${eh(course.newTab)})</a></figcaption>
@@ -810,17 +817,16 @@ function courseAssemblySection(lang, course, { query, diagram: diagramFile, widt
   </section>`;
 }
 
-function coursePage(lang, { key, parent, path, copy, ids, examples, assembly }) {
+function coursePage(lang, { key, parent, path, copy, ids, examples, assembly, analyticsEvent, hasCourseMetadata }) {
   const course = { ...radioCourse[lang], ...copy[lang] };
   const prior = courseCatalog.find(item => item.key === parent);
   const followup = courseCatalog.find(item => item.parent === key);
-  const tracked = key === 'class-ab';
   const crumbs = [[course.menu, coursesPath(lang)], ...(prior ? [[prior.copy[lang].title, prior.path(lang)]] : []), [course.title, path(lang)]];
-  const breadcrumbs = prior ? {
+  const breadcrumbs = hasCourseMetadata ? {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + href }))
   } : undefined;
-  const shareImage = prior ? { src: labAsset(assembly.diagram), width: assembly.width, height: assembly.height, alt: course.assembly.diagram } : undefined;
+  const shareImage = hasCourseMetadata ? { src: labAsset(assembly.diagram), width: assembly.width, height: assembly.height, alt: course.assembly.diagram } : undefined;
   return shell({ lang, path, title: course.title, description: course.intro,
     shareImage, structuredData: breadcrumbs, module: 'share.mjs', current: 'course', content: `
 <main class="lesson-main course-main" id="main-content">
@@ -838,19 +844,20 @@ function coursePage(lang, { key, parent, path, copy, ids, examples, assembly }) 
     <h2 id="module-list-heading">${eh(course.contents)}</h2>
     <ol>${course.modules.map(({ title }, index) => `<li><a href="#${ids[index]}">${eh(title)}</a></li>`).join('')}</ol>
   </nav>
-  ${course.modules.map(({ title, goal, steps, target, check, note, example }, index) => {
+  ${course.modules.map(({ title, goal, steps, target, check, note, example, exercises }, index) => {
     const id = ids[index];
     const slug = examples[index];
     return `<section class="lab-panel lesson-content course-module" id="${id}" aria-labelledby="${id}-heading">
     <h2 id="${id}-heading">${index + 1}. ${eh(title)}</h2>
     <p>${eh(goal)}</p>
-    <div class="detail-actions">${courseLabLink(lang, course, '?circuit=' + slug, example ?? course.open, tracked ? id : undefined)}
+    <div class="detail-actions">${courseLabLink(lang, course, '?circuit=' + slug, example ?? course.open, analyticsEvent, id)}
       <a href="${articlePath(lang, slug)}">${eh(strings[lang].article)}</a></div>
     <h3>${eh(course.steps)}</h3>
     <ol class="tutorial-instructions">${steps.map(step => `<li>${eh(step)}</li>`).join('')}</ol>
     <h3>${eh(course.target)}</h3><p>${eh(target)}</p>
+    ${exercises ? `<ul class="course-exercises">${exercises.map(({ slug: exerciseSlug, label, instruction, target: labTarget }) => `<li>${courseLabLink(lang, course, '?circuit=' + exerciseSlug, label, analyticsEvent, exerciseSlug)}<p>${eh(instruction)}</p><p>${eh(labTarget)}</p></li>`).join('')}</ul>` : ''}
     ${note ? `<p class="dim">${eh(note)}</p>` : ''}
-    ${id === 'assembly' ? courseAssemblySection(lang, course, assembly, tracked ? 'workbench' : undefined) : ''}
+    ${id === 'assembly' ? courseAssemblySection(lang, course, assembly, analyticsEvent) : ''}
     <h3>${eh(course.check)}</h3><p>${eh(check)}</p>
     <div class="course-module-links">
       ${index > 0 ? `<a href="#${ids[index - 1]}">${eh(course.previous)}</a>` : ''}

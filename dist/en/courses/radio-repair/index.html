@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -66,6 +66,7 @@
     <h3>Expected readings</h3><p>CH1 is around 17 V with some ripple. CH2 is around 12 V and nearly flat with the original load.</p>
     
     
+    
     <h3>Completion check</h3><p>You can point to the input, output, and ground, and explain why CH1 has ripple while CH2 is steadier.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the common-emitter amplifier. Select Start and wait for the waveforms to repeat steadily.</li><li>In the oscilloscope, read CH2 peak-to-peak voltage at the base of Q1 as the input and CH1 at the collector as the output.</li><li>Divide output Vpp by input Vpp to find the gain magnitude. Compare the positions of the two waveforms’ peaks.</li></ol>
     <h3>Expected readings</h3><p>CH2 is around 0.196 Vpp and CH1 is around 0.91 Vpp. Gain is about 4.65 and the output waveform is inverted.</p>
+    
     
     
     <h3>Completion check</h3><p>You can point to the amplifier input and output and calculate gain from their readings.</p>
@@ -98,6 +100,7 @@
     <h3>Expected readings</h3><p>The scaled carrier is about 15 Hz. CH2 output is around 1 Hz and 2.77 Vpp.</p>
     
     
+    
     <h3>Completion check</h3><p>You can show where the carrier enters the detector and where the recovered modulation appears.</p>
     <div class="course-module-links">
       <a href="#audio">Previous module</a>
@@ -112,6 +115,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the SW example and run it for about 3 s. Record CH2 Vpp with C1 initially set to 32.3 µF.</li><li>Select C1, enter 112.6 µF in Properties, and apply it. In the oscilloscope settings, set the trigger source to CH1 and its level to 0 V.</li><li>Select Reset to 0 V and start again. Compare the CH2 swing with the original reading. Restore C1 to 32.3 µF and the trigger to CH2 at 4 V. Repeat the measurement.</li></ol>
     <h3>Expected readings</h3><p>When tuned, CH2 is around 1 Hz and 3.53 Vpp. When detuned, its swing is below 0.31 Vpp.</p>
+    
     <p class="dim">In a superheterodyne receiver, a mixer and local oscillator after the tuner convert the carrier to an intermediate frequency (IF). This example illustrates direct LC tuning.</p>
     
     <h3>Completion check</h3><p>You can show the setting that weakens the signal and restore it until the normal reading returns.</p>
@@ -130,6 +134,7 @@
     <h3>Expected readings</h3><p>On the tuning slope, CH2 is around 2 Hz and 1.28 Vpp. With resonance close to the carrier center, the swing is below 0.38 Vpp.</p>
     
     
+    
     <h3>Completion check</h3><p>You can explain why the response slope gives a stronger output than tuning close to the center frequency.</p>
     <div class="course-module-links">
       <a href="#sw">Previous module</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Run the healthy MW example and record CH1 and CH2.</li><li>Select S1 and open the switch to simulate an open connection. Set the trigger to CH1 at 0 V. Run for about another second so the capacitors can discharge.</li><li>Use CH1 to confirm that the carrier still reaches S1. Record CH2 near zero. Close S1, restore the trigger to CH2 at 4 V, and check that the output recovers.</li></ol>
     <h3>Expected readings</h3><p>Before and after the repair, CH2 is around 1 Hz and 2.77 Vpp. With the path open, CH1 still shows the carrier and CH2 falls close to 0 V.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Build from the schematic</h3>
     <p>The starter tab has three generators already connected to G1. The point at the right end of the source wire is the receiver input. Place the components to its right as shown in the schematic.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge schematic (new tab)"><img src="/lab-assets/145cb360700b/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="MW receiver schematic showing the L1 and C1 tuner, switch S1, detector D1, and RC filter to CH2."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/radio-mw-schematic.png" target="_blank" rel="noopener">Enlarge schematic (new tab)</a></figcaption>
+      <a href="/lab-assets/389de490a260/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge schematic (new tab)"><img src="/lab-assets/389de490a260/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="MW receiver schematic showing the L1 and C1 tuner, switch S1, detector D1, and RC filter to CH2."></a>
+      <figcaption><a href="/lab-assets/389de490a260/radio-mw-schematic.png" target="_blank" rel="noopener">Enlarge schematic (new tab)</a></figcaption>
     </figure>
     <h4>Parts and values</h4>
     <p>Open Parts and place resistors and capacitors in numerical order so their labels match the schematic. Select a component and open Properties to change its value. Rotate L1, C1, R2, C2, and C3 once. Keep R1, S1, D1, and R3 horizontal.</p>
@@ -192,9 +198,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>

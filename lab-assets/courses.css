@@ -46,3 +46,5 @@
 .course-schematic { margin: 14px 0 18px; }
 .course-schematic img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .course-schematic figcaption { margin-top: 6px; font-size: .9rem; }
+.course-exercises { display: grid; gap: 1rem; }
+.course-exercises > li > p { margin: .45rem 0 0; }

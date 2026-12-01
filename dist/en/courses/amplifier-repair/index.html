@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -66,6 +66,7 @@
     <h3>Expected readings</h3><p>The supply is 9 V DC. The CH1 input is about 0.20 Vpp and the CH2 output is about 0.82 Vpp. Both are about 10 Hz.</p>
     
     
+    
     <h3>Completion check</h3><p>You can locate the supply and signal paths and choose the correct instrument and reference for each measurement.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the bias circuit. S1 starts closed and the example is prepared without a generator. Open the multimeter in DC voltage mode and keep COM at G1.</li><li>Move the red probe to Q1 B, E, and C in turn. Record the readings with R2 at 10 kΩ.</li><li>Set R2 to 2.2 kΩ and select Apply. Repeat the measurements. Return R2 to 10 kΩ and confirm the original readings come back.</li></ol>
     <h3>Expected readings</h3><p>In the healthy circuit, B is about 1.51 V, E about 0.81 V, and C about 5.22 V. At R2 = 2.2 kΩ, B drops to about 0.40 V, E approaches 0 V, and C rises towards 9 V.</p>
+    
     
     
     <h3>Completion check</h3><p>You can show that changing the bias moves the transistor voltages while the supply stays at 9 V.</p>
@@ -98,6 +100,7 @@
     <h3>Expected readings</h3><p>CH2 is about 0.196 Vpp and CH1 is about 0.91 Vpp. The collector waveform is inverted and gain is about 4.65. Under clipping, the top approaches 9 V.</p>
     
     
+    
     <h3>Completion check</h3><p>You can calculate gain, identify a clipped peak, and restore the sine wave.</p>
     <div class="course-module-links">
       <a href="#bias">Previous module</a>
@@ -112,6 +115,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the emitter follower, select Start, then select Through buffer. Record CH1 Vpp at the source and CH2 Vpp at the load.</li><li>Select Direct. Measure CH2 again with the 330 Ω load connected to the source through the 1 kΩ resistor.</li><li>Select Through buffer again and verify that the voltage at the load recovers.</li></ol>
     <h3>Expected readings</h3><p>The input stays at 1 Vpp. The load reads about 0.25 Vpp through the direct path and 0.97 Vpp through the buffer.</p>
+    
     
     
     <h3>Completion check</h3><p>You can show the effect of the direct load and measure the improvement when the buffer is restored.</p>
@@ -130,6 +134,7 @@
     <h3>Expected readings</h3><p>With S1 open, the supply after the switch is near 0 V. With S2 open, FG1 stays at 0.20 Vpp and the load goes flat. At R2 = 2.2 kΩ, the Q1 collector is about 8.63 V. At R6 = 47 Ω, the output is about 0.22 Vpp. The output returns to about 0.82 Vpp after each repair.</p>
     
     
+    
     <h3>Completion check</h3><p>You can explain how the readings distinguish all four cases. For a flat output, use the trace when the Vpp field shows a dash.</p>
     <div class="course-module-links">
       <a href="#buffer">Previous module</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Open the completed example to find Q1, Q2, C1, and C2.</li><li>Open the lab with the test source below. Complete the Q1 connections and measure at its collector before adding Q2.</li><li>After the Q1 readings match, add Q2, C2, and the load. Measure the output, open and close S2 to test a fault, then save the circuit.</li></ol>
     <h3>Expected readings</h3><p>Q1 on its own produces about 0.91 Vpp at the collector. The completed circuit gives about 0.82 Vpp into the 1 kΩ load for about 0.20 Vpp at 10 Hz.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Build from the schematic</h3>
     <p>The 9 V source B1, G1, 10 Hz generator FG1, and test switches S1 and S2 are prewired. Keep both switches closed for healthy-circuit measurements.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-mono&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/amplifier-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/145cb360700b/amplifier-mono-schematic.png" width="1440" height="760" loading="lazy" alt="Mono amplifier schematic with common-emitter Q1, emitter-follower Q2, and R6 after coupling capacitor C2."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/amplifier-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+      <a href="/lab-assets/389de490a260/amplifier-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/389de490a260/amplifier-mono-schematic.png" width="1440" height="760" loading="lazy" alt="Mono amplifier schematic with common-emitter Q1, emitter-follower Q2, and R6 after coupling capacitor C2."></a>
+      <figcaption><a href="/lab-assets/389de490a260/amplifier-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
     </figure>
     <h4>Parts and values</h4>
     <p>Place the parts as shown. Rotate R1 through R6 once so their terminals are at the top and bottom. Leave the capacitors and transistors in their original orientation.</p>
@@ -194,9 +200,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>

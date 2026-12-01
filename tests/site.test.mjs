@@ -7,6 +7,8 @@ import { tutorialImage } from '../tools/tutorial-content.mjs';
 import { speakerModuleExamples, speakerModuleIds } from '../tools/speaker-course.mjs';
 import { amplifierModuleExamples, amplifierModuleIds } from '../tools/amplifier-course.mjs';
 import { classABModuleIds } from '../tools/class-ab-course.mjs';
+import { soundSystemModuleExamples, soundSystemModuleIds } from '../tools/sound-system-course.mjs';
+import { soundSystemFaults, soundSystemSlug } from '../lab-assets/sound-system-templates.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
@@ -127,9 +129,34 @@ test('class AB is a discoverable bilingual follow-up with explicit crawl and cli
   }
 });
 
+test('Sound System Repair is fourth and links all modules, fault presets and the assembly workbench', () => {
+  const routes = { id: '/id/kursus/montir-sound-system/', en: '/en/courses/sound-system-repair/' };
+  for (const [lang, path] of Object.entries(routes)) {
+    const catalog = lang === 'id' ? 'id/kursus/' : 'en/courses/';
+    const listing = read(catalog + 'index.html');
+    const html = read(path.slice(1) + 'index.html');
+    assert.deepEqual([...listing.matchAll(/id="([\w-]+)-course-title"/g)].map(match => match[1]), ['radio', 'speaker', 'amplifier', 'sound-system']);
+    assert.ok(listing.includes(`href="${path}"`));
+    for (const page of [listing, html]) assert.ok(page.includes(`data-share="${path}"`));
+    for (const [index, id] of soundSystemModuleIds.entries()) {
+      const section = html.split(`id="${id}" aria-labelledby="${id}-heading"`)[1].split('</section>')[0];
+      assert.ok(section.includes(`href="/${lang}/lab/?circuit=${soundSystemModuleExamples[index]}" target="_blank"`), id);
+    }
+    for (const slug of Object.values(soundSystemFaults)) assert.ok(html.includes(`href="/${lang}/lab/?circuit=${slug}"`));
+    assert.ok(html.includes(`href="/${lang}/lab/?circuit=${soundSystemSlug}&amp;setup=assembly"`));
+    assert.ok(html.includes(`rel="canonical" href="${site + path}"`));
+    assert.match(html, /property="og:image" content="https:\/\/ecschema\.com\/[^\"]+\/sound-system-schematic\.png"/);
+    assert.doesNotMatch(html, /name="robots"[^>]*noindex/);
+    for (const [locale, translated] of Object.entries(routes)) assert.ok(html.includes(`hreflang="${locale}" href="${site + translated}"`));
+    assert.ok(read('sitemap.xml').includes(`<loc>${site + path}</loc>`));
+    const tracked = [...html.matchAll(/data-analytics-event="sound_system_lab_open" data-analytics-lesson="([^\"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(tracked, [...soundSystemModuleIds.slice(0, 5), ...Object.values(soundSystemFaults), 'assembly', 'workbench']);
+  }
+});
+
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 2 * templates.length + 24);
+  assert.equal(pages.length, 2 * templates.length + 26);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -144,7 +171,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 20);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 22);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;

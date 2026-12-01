@@ -7,7 +7,7 @@ ECSchema is a bilingual electronics lab for building, simulating, and measuring 
 - `/id/lab/` and `/en/lab/` open a ready-to-run Ohm’s Law example. Add `?circuit=voltage-divider` to open a particular example.
 - `/id/lab/troubleshooting/` and `/en/lab/troubleshooting/` open five missions, including an LED that stays dark. Mission progress is stored locally, separately from saved circuits.
 - `/id/circuits/` and `/en/circuits/` list the circuit articles. The [two-transistor oscillator](https://ecschema.com/en/lab/?circuit=bjt-astable) leads the V11 exercises. Its article links to the discrete amplifier, logic, buffer, LED current source, Zener regulator, level shifter, latch, Schmitt trigger, and existing transistor switch exercises.
-- `/id/kursus/` and `/en/courses/` list Radio Repair, Speaker Repair, and Amplifier Repair. The amplifier syllabus covers DC bias, gain, clipping, loading, and diagnosis, with a two-transistor mono build. Each course ends with a schematic and a prewired test source.
+- `/id/kursus/` and `/en/courses/` list Radio Repair, Speaker Repair, Amplifier Repair, and Sound System Repair. The sound system syllabus combines a two-input mixer, bypassable filter, and 8 Ω output stage in a mono build. Each course ends with a schematic and a prewired test source.
 
 ## Build and test
 

@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Class AB Amplifier"><meta property="og:description" content="Continue Amplifier Repair by comparing class B and AB push-pull stages, measuring idle current and distortion, and building a mono class AB output stage in the Virtual Lab."><meta property="og:url" content="https://ecschema.com/en/courses/amplifier-repair/class-ab/"><meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://ecschema.com/lab-assets/145cb360700b/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5.">
+<meta property="og:image" content="https://ecschema.com/lab-assets/389de490a260/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Courses","item":"https://ecschema.com/en/courses/"},{"@type":"ListItem","position":2,"name":"Amplifier Repair","item":"https://ecschema.com/en/courses/amplifier-repair/"},{"@type":"ListItem","position":3,"name":"Class AB Amplifier","item":"https://ecschema.com/en/courses/amplifier-repair/class-ab/"}]}</script>
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -66,6 +66,7 @@
     <h3>Expected readings</h3><p>At 0.10 s R3 reads around 55.9 mV and R4 is near zero. At 0.30 s R4 reads around 55.9 mV and R3 is near zero. The active branch carries about 5.59 mA.</p>
     
     
+    
     <h3>Completion check</h3><p>You can identify which branch is active at each peak.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Reopen class B using the lesson link. Confirm 4 Vpp and 10 Hz on FG1, Test signal on T1, and S1 closed.</li><li>Select Start. CH1 reads the input and CH2 reads load R5. Set both channels to 0.5 V per division to inspect the zero crossing.</li><li>Compare the traces near zero and record CH2 Vpp.</li></ol>
     <h3>Expected readings</h3><p>CH1 is about 4 Vpp and CH2 about 2.46 Vpp. CH1 continues moving through zero while CH2 briefly goes flat.</p>
+    
     
     
     <h3>Completion check</h3><p>You can locate the notch near zero on CH2.</p>
@@ -98,6 +100,7 @@
     <h3>Expected readings</h3><p>At 0.74 V bias per side, R3 and R4 each read about 31.6 mV at idle, or 3.16 mA. With the sine wave, output is about 3.86 Vpp and the notch near zero shrinks.</p>
     
     
+    
     <h3>Completion check</h3><p>You can measure the idle current and explain how it relates to the change in waveform.</p>
     <div class="course-module-links">
       <a href="#crossover-distortion">Previous module</a>
@@ -112,6 +115,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Run class AB at 0.74 V bias per side and 4 Vpp on FG1. Record CH2 Vmin and Vmax.</li><li>Raise FG1 to 12 Vpp and inspect the top and bottom of CH2. At 2 V per division, both limits are visible.</li><li>Return FG1 to 4 Vpp and verify that the waveform recovers.</li></ol>
     <h3>Expected readings</h3><p>The healthy output peaks are about ±1.93 V. At 12 Vpp input the peaks flatten near ±4.58 V. The output returns to about 3.86 Vpp at the original input.</p>
+    
     
     
     <h3>Completion check</h3><p>You can point out whether distortion is near zero or at the peaks.</p>
@@ -130,6 +134,7 @@
     <h3>Expected readings</h3><p>Low bias gives about 3.12 Vpp with a notch. Excessive bias gives about 197 mV across R3 at idle, or 19.7 mA. With S1 open, the negative peak approaches zero and the positive peak remains near 1.93 V.</p>
     
     
+    
     <h3>Completion check</h3><p>You can use the waveform and idle current to identify all three faults and demonstrate recovery.</p>
     <div class="course-module-links">
       <a href="#clipping">Previous module</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Inspect the completed example, then open the workbench with the test sources below.</li><li>Follow the wiring table. Begin with T1 at 0 V input and S1 closed. Measure the voltage across R3 and the DC voltage at R5.</li><li>Switch T1 to Test signal, measure CH2, and open and close S1 to verify recovery. Save the build.</li></ol>
     <h3>Expected readings</h3><p>At 0 V input, the DC output is near 0 V and idle current is about 3.16 mA. With a 4 Vpp, 10 Hz sine input, the 220 Ω load gets about 3.86 Vpp.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Build from the schematic</h3>
     <p>B1, B2, FG1, G1, and T1 are prewired. B1 and B2 provide ±5 V relative to G1. T1 selects the sine wave or a 0 V input.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=push-pull-class-ab&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="workbench">Open the lab with test sources <span class="course-new-tab">(new tab)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/145cb360700b/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+      <a href="/lab-assets/389de490a260/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/389de490a260/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Class AB output stage with NPN Q1, PNP Q2, bias sources B3/B4, and load resistor R5."></a>
+      <figcaption><a href="/lab-assets/389de490a260/class-ab-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
     </figure>
     <h4>Parts and values</h4>
     <p>Add the parts in table order. Rotate B3, R4, and S1 twice. Rotate R5 once. Set B3 and B4 to 0.74 V and leave S1 closed.</p>
@@ -192,9 +198,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>

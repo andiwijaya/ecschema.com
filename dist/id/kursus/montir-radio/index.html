@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -66,6 +66,7 @@
     <h3>Bacaan yang diharapkan</h3><p>CH1 sekitar 17 V dengan sedikit riak. CH2 sekitar 12 V dan hampir datar pada beban awal.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa menunjukkan letak masukan, keluaran, dan ground, serta menjelaskan kenapa tegangan CH1 beriak dan CH2 lebih stabil.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Langkah praktik</h3>
     <ol class="tutorial-instructions"><li>Buka contoh penguat common-emitter. Pilih Jalankan dan tunggu grafik berulang dengan stabil.</li><li>Di Osiloskop, baca Vpp CH2 pada basis Q1 sebagai masukan dan Vpp CH1 pada kolektor Q1 sebagai keluaran.</li><li>Bagi Vpp keluaran dengan Vpp masukan untuk mendapatkan besar penguatan. Bandingkan posisi puncak kedua gelombang.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>CH2 sekitar 0,196 Vpp, CH1 sekitar 0,91 Vpp. Penguatan sekitar 4,65 kali dan gelombang keluaran terbalik.</p>
+    
     
     
     <h3>Cek selesai</h3><p>Kamu bisa menunjukkan sisi masuk dan keluar penguat serta menghitung penguatan dari dua bacaan.</p>
@@ -98,6 +100,7 @@
     <h3>Bacaan yang diharapkan</h3><p>Pembawa pada skala latihan sekitar 15 Hz. Keluaran CH2 sekitar 1 Hz dan 2,77 Vpp.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa menunjukkan tempat pembawa masuk ke detektor dan titik keluaran yang membawa modulasi.</p>
     <div class="course-module-links">
       <a href="#audio">Modul sebelumnya</a>
@@ -112,6 +115,7 @@
     <h3>Langkah praktik</h3>
     <ol class="tutorial-instructions"><li>Buka contoh SW dan jalankan sekitar 3 s. Catat Vpp CH2 pada setelan awal C1 sebesar 32,3 µF.</li><li>Pilih C1, masukkan 112,6 µF di Properti, lalu pilih Terapkan. Di pengaturan Osiloskop, pilih sumber trigger CH1 dan level 0 V.</li><li>Pilih Ulang dari 0 V dan jalankan kembali. Bandingkan ayunan CH2 dengan hasil awal. Kembalikan C1 ke 32,3 µF dan trigger ke CH2, level 4 V. Ulangi pengukuran.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>Saat tertala, CH2 sekitar 1 Hz dan 3,53 Vpp. Saat tuning meleset, ayunannya kurang dari 0,31 Vpp.</p>
+    
     <p class="dim">Pada penerima superheterodin, penala diikuti mixer dan osilator lokal yang mengubah pembawa ke frekuensi menengah (IF). Contoh ini memperlihatkan penalaan LC langsung.</p>
     
     <h3>Cek selesai</h3><p>Kamu bisa menunjukkan setelan yang melemahkan sinyal dan mengembalikannya sampai bacaan normal pulih.</p>
@@ -130,6 +134,7 @@
     <h3>Bacaan yang diharapkan</h3><p>Pada lereng penalaan, CH2 sekitar 2 Hz dan 1,28 Vpp. Saat resonansi mendekati pusat pembawa, ayunannya kurang dari 0,38 Vpp.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa menjelaskan kenapa setelan pada lereng respons menghasilkan keluaran yang lebih besar daripada setelan di dekat pusat pembawa.</p>
     <div class="course-module-links">
       <a href="#sw">Modul sebelumnya</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Jalankan contoh MW dalam kondisi sehat dan catat CH1 serta CH2.</li><li>Pilih S1 dan buka sakelar untuk meniru sambungan putus. Atur trigger ke CH1 dengan level 0 V. Jalankan sekitar satu detik lagi agar kapasitor sempat mengosongkan muatan.</li><li>Gunakan CH1 untuk memastikan pembawa masih sampai ke S1. Catat CH2 yang mendekati nol. Tutup S1, kembalikan trigger ke CH2 dengan level 4 V, dan cek keluaran pulih.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>Sebelum dan sesudah perbaikan, CH2 sekitar 1 Hz dan 2,77 Vpp. Saat jalur terbuka, CH1 tetap menampilkan pembawa dan CH2 turun mendekati 0 V.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Rakit dari skema</h3>
     <p>Di tab latihan, tiga generator dan G1 sudah terhubung. Titik di ujung kanan kabel sumber adalah masukan penerima. Susun komponen di sebelah kanannya seperti pada skema.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank" rel="noopener">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/145cb360700b/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="Skema penerima MW dengan penala L1 dan C1, sakelar S1, detektor D1, serta filter RC ke CH2."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/radio-mw-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+      <a href="/lab-assets/389de490a260/radio-mw-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/389de490a260/radio-mw-schematic.png" width="1322" height="556" loading="lazy" alt="Skema penerima MW dengan penala L1 dan C1, sakelar S1, detektor D1, serta filter RC ke CH2."></a>
+      <figcaption><a href="/lab-assets/389de490a260/radio-mw-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
     </figure>
     <h4>Komponen dan nilai</h4>
     <p>Pilih Komponen dan letakkan resistor serta kapasitor mulai dari nomor 1 sesuai tabel agar labelnya sama dengan skema. Untuk mengubah nilai, pilih komponen lalu gunakan panel Properti. Pilih Putar sekali untuk L1, C1, R2, C2, dan C3. Biarkan R1, S1, D1, dan R3 mendatar.</p>
@@ -192,9 +198,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>

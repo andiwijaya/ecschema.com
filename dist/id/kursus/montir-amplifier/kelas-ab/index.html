@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Amplifier Kelas AB"><meta property="og:description" content="Latihan lanjutan Montir Amplifier. Bandingkan push-pull kelas B dan AB, ukur arus diam serta distorsi, lalu rakit tingkat keluaran AB mono di Virtual Lab."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/"><meta property="og:locale" content="id_ID">
-<meta property="og:image" content="https://ecschema.com/lab-assets/145cb360700b/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban.">
+<meta property="og:image" content="https://ecschema.com/lab-assets/389de490a260/class-ab-schematic.png"><meta property="og:image:width" content="1440"><meta property="og:image:height" content="820"><meta property="og:image:alt" content="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kursus","item":"https://ecschema.com/id/kursus/"},{"@type":"ListItem","position":2,"name":"Montir Amplifier","item":"https://ecschema.com/id/kursus/montir-amplifier/"},{"@type":"ListItem","position":3,"name":"Amplifier Kelas AB","item":"https://ecschema.com/id/kursus/montir-amplifier/kelas-ab/"}]}</script>
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -66,6 +66,7 @@
     <h3>Bacaan yang diharapkan</h3><p>Pada 0,10 s R3 membaca sekitar 55,9 mV dan R4 mendekati nol. Pada 0,30 s R4 membaca sekitar 55,9 mV dan R3 mendekati nol. Arus cabang aktif sekitar 5,59 mA.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa menunjukkan cabang yang aktif pada masing-masing puncak.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Langkah praktik</h3>
     <ol class="tutorial-instructions"><li>Buka kembali contoh kelas B dari tautan modul. Pastikan FG1 pada 4 Vpp dan 10 Hz, T1 pada Sinyal uji, dan S1 tertutup.</li><li>Jalankan. Osiloskop CH1 membaca masukan dan CH2 membaca beban R5. Untuk melihat titik nol, pilih 0,5 V pada pengaturan Volt/div untuk kedua kanal.</li><li>Bandingkan gelombang di sekitar titik nol dan catat Vpp CH2.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>CH1 sekitar 4 Vpp dan CH2 sekitar 2,46 Vpp. Di sekitar nol, jejak CH1 bergerak sementara CH2 sempat mendatar.</p>
+    
     
     
     <h3>Cek selesai</h3><p>Kamu bisa menemukan lekukan di sekitar nol pada CH2.</p>
@@ -98,6 +100,7 @@
     <h3>Bacaan yang diharapkan</h3><p>Pada bias 0,74 V per sisi, R3 dan R4 masing-masing membaca sekitar 31,6 mV saat diam, setara 3,16 mA. Dengan sinus, keluaran sekitar 3,86 Vpp dan lekukan di sekitar nol mengecil.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa mengukur arus diam dan menjelaskan kaitannya dengan perubahan bentuk gelombang.</p>
     <div class="course-module-links">
       <a href="#crossover-distortion">Modul sebelumnya</a>
@@ -112,6 +115,7 @@
     <h3>Langkah praktik</h3>
     <ol class="tutorial-instructions"><li>Jalankan kelas AB pada bias 0,74 V per sisi dan FG1 4 Vpp. Catat Vmin dan Vmax CH2.</li><li>Naikkan FG1 ke 12 Vpp. Amati puncak atas dan bawah CH2. Setelan 2 V/div bisa menampilkan kedua puncak.</li><li>Kembalikan FG1 ke 4 Vpp dan pastikan gelombang pulih.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>Keluaran normal sekitar ±1,93 V. Saat input 12 Vpp, puncak mendatar mendekati ±4,58 V. Setelah input dipulihkan, keluaran kembali sekitar 3,86 Vpp.</p>
+    
     
     
     <h3>Cek selesai</h3><p>Kamu bisa menunjuk apakah bagian yang berubah berada di dekat nol atau di kedua puncak.</p>
@@ -130,6 +134,7 @@
     <h3>Bacaan yang diharapkan</h3><p>Pada bias kurang, CH2 sekitar 3,12 Vpp dengan lekukan. Pada bias berlebih, R3 membaca sekitar 197 mV saat diam, setara 19,7 mA. Saat S1 terbuka, puncak negatif mendekati nol dan puncak positif masih sekitar 1,93 V.</p>
     
     
+    
     <h3>Cek selesai</h3><p>Kamu bisa memakai bentuk gelombang dan arus diam untuk membuktikan ketiga diagnosis, serta mengukur keluaran yang pulih.</p>
     <div class="course-module-links">
       <a href="#clipping">Modul sebelumnya</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Lihat contoh lengkap, lalu buka lab dengan sumber uji dari bagian rakitan di bawah.</li><li>Rakit dari tabel sambungan. Mulai pengukuran saat T1 pada Input 0 V dan S1 tertutup. Ukur tegangan R3 dan periksa tegangan DC pada R5.</li><li>Alihkan T1 ke Sinyal uji. Ukur CH2, buka dan tutup S1 untuk menguji pemulihan, lalu simpan.</li></ol>
     <h3>Bacaan yang diharapkan</h3><p>Saat input 0 V, keluaran DC mendekati 0 V dan arus diam sekitar 3,16 mA. Dengan sinus 4 Vpp pada 10 Hz, keluaran sekitar 3,86 Vpp pada beban 220 Ω.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Rakit dari skema</h3>
     <p>B1, B2, FG1, G1, dan T1 sudah tersedia. B1 dan B2 membentuk catu ±5 V terhadap G1. T1 memilih sinus atau input 0 V.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=push-pull-class-ab&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="class_ab_lab_open" data-analytics-lesson="workbench">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/145cb360700b/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/class-ab-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+      <a href="/lab-assets/389de490a260/class-ab-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/389de490a260/class-ab-schematic.png" width="1440" height="820" loading="lazy" alt="Skema tingkat keluaran kelas AB dengan Q1 NPN, Q2 PNP, B3/B4 sebagai bias, dan R5 sebagai beban."></a>
+      <figcaption><a href="/lab-assets/389de490a260/class-ab-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
     </figure>
     <h4>Komponen dan nilai</h4>
     <p>Tambahkan komponen sesuai tabel. Putar B3, R4, dan S1 dua kali. Putar R5 sekali. Atur B3 dan B4 ke 0,74 V dan biarkan S1 tertutup.</p>
@@ -192,9 +198,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>

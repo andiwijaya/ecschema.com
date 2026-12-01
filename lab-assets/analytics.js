@@ -59,13 +59,17 @@
   if (choice === 'yes') installTag();
 
   const tutorials = new Set(['tutorial_promo_click', 'tutorial_lab_open']);
-  const abLessons = new Set(['push-pull', 'crossover-distortion', 'bias', 'clipping', 'troubleshooting', 'assembly', 'workbench']);
+  const courseLessons = new Map([
+    ['class_ab_lab_open', new Set(['push-pull', 'crossover-distortion', 'bias', 'clipping', 'troubleshooting', 'assembly', 'workbench'])],
+    ['sound_system_lab_open', new Set(['signal-path', 'mixer-gain', 'tone-bypass', 'output-stage', 'troubleshooting', 'assembly', 'workbench',
+      'sound-system-input-open', 'sound-system-mixer-clips', 'sound-system-tone-fault', 'sound-system-load-open'])]
+  ]);
   const locale = indonesian ? 'id' : 'en';
   for (const link of document.querySelectorAll('a[data-analytics-event]')) {
     const name = link.dataset.analyticsEvent;
     const lesson = link.dataset.analyticsLesson;
     const params = tutorials.has(name) ? { tutorial_locale: locale }
-      : name === 'class_ab_lab_open' && abLessons.has(lesson) ? { course_locale: locale, lesson_id: lesson } : null;
+      : courseLessons.get(name)?.has(lesson) ? { course_locale: locale, lesson_id: lesson } : null;
     if (!params) continue;
     link.addEventListener('click', event => {
       if (event.defaultPrevented || choice !== 'yes' || !installed) return;

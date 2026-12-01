@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/base.css"><link rel="stylesheet" href="/lab-assets/145cb360700b/lab.css">
-<link rel="stylesheet" href="/lab-assets/145cb360700b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
+<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/145cb360700b/courses.css">
-<script defer src="/lab-assets/145cb360700b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/389de490a260/courses.css">
+<script defer src="/lab-assets/389de490a260/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -66,6 +66,7 @@
     <h3>Expected readings</h3><p>Closed S1 reads around 0 Ω. Open S1 reads OL. R1 measures around 8 Ω in this model.</p>
     
     
+    
     <h3>Completion check</h3><p>You can point out the cable and load test points and explain what OL means.</p>
     <div class="course-module-links">
       
@@ -80,6 +81,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Select Start and open the oscilloscope. CH1 reads FG1 directly and CH2 reads the junction between R1 and R2.</li><li>Read Vpp and Frequency. Vpp is the difference between the highest and lowest points of the waveform.</li><li>Select R2. Set it to 3 kΩ in Properties, select Apply, and measure again. Return R2 to 1 kΩ.</li></ol>
     <h3>Expected readings</h3><p>CH1 stays at 2 Vpp. CH2 rises from 1 Vpp to 1.5 Vpp when R2 increases. Both channels stay at about 10 Hz.</p>
+    
     
     
     <h3>Completion check</h3><p>You can locate the volume output and observe its amplitude change on CH2.</p>
@@ -98,6 +100,7 @@
     <h3>Expected readings</h3><p>The supply is about 12 V. At the initial setting, CH1 reads about 1 Vpp and CH2 reads about 3 Vpp. When clipped, the output approaches the 0 V and 12 V limits.</p>
     
     
+    
     <h3>Completion check</h3><p>You can measure a gain of about three and restore the sine wave.</p>
     <div class="course-module-links">
       <a href="#volume">Previous module</a>
@@ -112,6 +115,7 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Select Start. Wait for about 3 s of simulation time at the initial 1 Hz. Record the Vpp on CH1 at R1 (woofer) and CH2 at R2 (tweeter).</li><li>Select FG1, set the frequency to 20 Hz, and select Apply. In the oscilloscope settings, choose 20 ms for Time/div. Select Reset to 0 V and Start. Wait for about 3 s and compare the channels again.</li><li>At 20 Hz, open S1 to break the tweeter branch. Watch both channels, then close S1 and confirm the CH2 signal returns.</li></ol>
     <h3>Expected readings</h3><p>At 1 Hz, the woofer reads about 1.96 Vpp and the tweeter 0.39 Vpp. At 20 Hz, the woofer reads about 0.49 Vpp and the tweeter 1.94 Vpp. With S1 open, CH2 is flat and CH1 still has a signal.</p>
+    
     
     
     <h3>Completion check</h3><p>You can identify which branch dominates at each frequency and demonstrate a fault that affects only the tweeter.</p>
@@ -130,6 +134,7 @@
     <h3>Expected readings</h3><p>Healthy: 2 V positive supply, about 0.20 Vpp on CH1 and 0.40 Vpp on CH2. Opening S1 drops the positive supply to 0 V. Opening S2 leaves about 0.40 Vpp at U1 OUT while R5 is flat. Clipping limits U1’s output to about −2 V and +2 V.</p>
     
     
+    
     <h3>Completion check</h3><p>For each symptom, you can locate the faulty block and record how the reading changes after repair.</p>
     <div class="course-module-links">
       <a href="#crossover">Previous module</a>
@@ -145,13 +150,14 @@
     <ol class="tutorial-instructions"><li>Open the completed example to see the component layout, supply paths, and probe points.</li><li>Open the workbench with the test source below. Build the circuit using the schematic, parts list, and wiring table.</li><li>When the readings match, change R2 from 1 kΩ to 3 kΩ. Measure again, return to 1 kΩ, then verify that closing S2 restores the signal after opening the driver path.</li></ol>
     <h3>Expected readings</h3><p>At R2 = 1 kΩ, CH1 is about 0.20 Vpp and CH2 about 0.40 Vpp at 10 Hz. At R2 = 3 kΩ, CH1 is about 0.30 Vpp and CH2 about 0.60 Vpp.</p>
     
+    
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Build from the schematic</h3>
     <p>FG1, G1, B1, B2, and supply switch S1 are prewired. The two DC sources provide +2 V and −2 V relative to G1. S1 starts closed.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=speaker-mono&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/145cb360700b/speaker-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/145cb360700b/speaker-mono-schematic.png" width="1360" height="756" loading="lazy" alt="Mono speaker schematic with the test source, R1–R2 volume divider, U1 amplifier, S2 output switch, and 8 Ω load R5."></a>
-      <figcaption><a href="/lab-assets/145cb360700b/speaker-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+      <a href="/lab-assets/389de490a260/speaker-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/389de490a260/speaker-mono-schematic.png" width="1360" height="756" loading="lazy" alt="Mono speaker schematic with the test source, R1–R2 volume divider, U1 amplifier, S2 output switch, and 8 Ω load R5."></a>
+      <figcaption><a href="/lab-assets/389de490a260/speaker-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
     </figure>
     <h4>Parts and values</h4>
     <p>Add the parts in table order so their numbers match. Rotate R2, R3, R5, and R6 once so their terminals are at the top and bottom. Leave R1, R4, U1, and S2 in their original orientation.</p>
@@ -192,9 +198,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/145cb360700b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/145cb360700b/share.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
+<script type="module" src="/lab-assets/389de490a260/share.mjs"></script>
 
 </body>
 </html>
