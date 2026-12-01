@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplifier Repair | ECSchema</title><meta name="description" content="Measure the supply and bias, trace a signal through two amplifier stages, and diagnose faults in the Virtual Lab. Finish by building a two-transistor mono amplifier from a schematic.">
+<link rel="canonical" href="https://ecschema.com/en/courses/amplifier-repair/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/amplifier-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-amplifier/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/amplifier-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Amplifier Repair"><meta property="og:description" content="Measure the supply and bias, trace a signal through two amplifier stages, and diagnose faults in the Virtual Lab. Finish by building a two-transistor mono amplifier from a schematic."><meta property="og:url" content="https://ecschema.com/en/courses/amplifier-repair/"><meta property="og:locale" content="en_US">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/base.css"><link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/lab.css">
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/courses.css">
+<script defer src="/lab-assets/47c3fa26c6e3/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav"><a class="brand" href="/en/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/en/lab/">Virtual Lab</a><a href="/en/circuits/">Circuit examples</a><a href="/en/courses/">Courses</a><a href="/id/kursus/montir-amplifier/" id="language-link" hreflang="id" lang="id">Indonesia</a></div><div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/en/courses/">Courses</a>
+    <h1>Amplifier Repair</h1><p>Measure the supply and bias, trace a signal through two amplifier stages, and diagnose faults in the Virtual Lab. Finish by building a two-transistor mono amplifier from a schematic.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#fundamentals">Start Module 1</a>
+      <button class="lab-button" type="button" data-share="/en/courses/amplifier-repair/" data-title="Amplifier Repair">Share course</button></div>
+  </header>
+  <p>If you are new to the Virtual Lab, start with the beginner’s guide to attaching probes and wiring components. <a href="/en/tutorial/">Virtual Lab Beginner’s Guide</a></p>
+  <p class="dim">The generator uses a low test frequency so the waveforms are easy to inspect. The final load is a 1 kΩ test resistor. Use the virtual instruments to read the results.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Module list</h2>
+    <ol><li><a href="#fundamentals">Identify amplifier blocks and instruments</a></li><li><a href="#bias">Measure the supply and transistor bias</a></li><li><a href="#gain">Measure gain and identify clipping</a></li><li><a href="#buffer">Test the buffer and load</a></li><li><a href="#troubleshooting">Diagnose amplifier faults</a></li><li><a href="#assembly">Build a two-transistor mono amplifier</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="fundamentals" aria-labelledby="fundamentals-heading">
+    <h2 id="fundamentals-heading">1. Identify amplifier blocks and instruments</h2>
+    <p>Locate the supply, ground, input, voltage gain stage, buffer, and load.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/amplifier-mono/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the mono amplifier. Trace FG1 through S2 and C1 to the base of Q1. Follow the Q1 collector to the Q2 base, then the Q2 emitter through C2 to load R6. Locate B1, S1, and ground G1.</li><li>Select Start. Open the multimeter in DC voltage mode. The red probe measures the right terminal of S1 and COM is at G1. Record the supply voltage.</li><li>Open the oscilloscope. CH1 reads FG1 and CH2 reads R6. Use Vpp to measure the difference between the highest and lowest points of each waveform.</li></ol>
+    <h3>Expected readings</h3><p>The supply is 9 V DC. The CH1 input is about 0.20 Vpp and the CH2 output is about 0.82 Vpp. Both are about 10 Hz.</p>
+    
+    
+    <h3>Completion check</h3><p>You can locate the supply and signal paths and choose the correct instrument and reference for each measurement.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Module list</a>
+      <a href="#bias">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="bias" aria-labelledby="bias-heading">
+    <h2 id="bias-heading">2. Measure the supply and transistor bias</h2>
+    <p>Check DC at the base, emitter, and collector with the test signal disconnected.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-bias" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/amplifier-bias/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the bias circuit. S1 starts closed and the example is prepared without a generator. Open the multimeter in DC voltage mode and keep COM at G1.</li><li>Move the red probe to Q1 B, E, and C in turn. Record the readings with R2 at 10 kΩ.</li><li>Set R2 to 2.2 kΩ and select Apply. Repeat the measurements. Return R2 to 10 kΩ and confirm the original readings come back.</li></ol>
+    <h3>Expected readings</h3><p>In the healthy circuit, B is about 1.51 V, E about 0.81 V, and C about 5.22 V. At R2 = 2.2 kΩ, B drops to about 0.40 V, E approaches 0 V, and C rises towards 9 V.</p>
+    
+    
+    <h3>Completion check</h3><p>You can show that changing the bias moves the transistor voltages while the supply stays at 9 V.</p>
+    <div class="course-module-links">
+      <a href="#fundamentals">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#gain">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="gain" aria-labelledby="gain-heading">
+    <h2 id="gain-heading">3. Measure gain and identify clipping</h2>
+    <p>Measure common-emitter gain and see how the waveform flattens with too much input.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-common-emitter" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/bjt-common-emitter/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the common-emitter example and select Start. Read CH2 Vpp at the base and CH1 Vpp at the collector. Compare the positions of the waveform peaks.</li><li>Divide CH1 Vpp by CH2 Vpp for the gain magnitude. In the oscilloscope settings, set CH1 Volt/div to 5 V so the upper limit is visible.</li><li>Select FG1 and raise the amplitude from 0.2 Vpp to 2 Vpp. Look for a flat top on CH1 near the supply. Return FG1 to 0.2 Vpp and check the waveform again.</li></ol>
+    <h3>Expected readings</h3><p>CH2 is about 0.196 Vpp and CH1 is about 0.91 Vpp. The collector waveform is inverted and gain is about 4.65. Under clipping, the top approaches 9 V.</p>
+    
+    
+    <h3>Completion check</h3><p>You can calculate gain, identify a clipped peak, and restore the sine wave.</p>
+    <div class="course-module-links">
+      <a href="#bias">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#buffer">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="buffer" aria-labelledby="buffer-heading">
+    <h2 id="buffer-heading">4. Test the buffer and load</h2>
+    <p>Compare the voltage at a 330 Ω load with a direct connection and an emitter follower.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-emitter-follower" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/bjt-emitter-follower/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the emitter follower, select Start, then select Through buffer. Record CH1 Vpp at the source and CH2 Vpp at the load.</li><li>Select Direct. Measure CH2 again with the 330 Ω load connected to the source through the 1 kΩ resistor.</li><li>Select Through buffer again and verify that the voltage at the load recovers.</li></ol>
+    <h3>Expected readings</h3><p>The input stays at 1 Vpp. The load reads about 0.25 Vpp through the direct path and 0.97 Vpp through the buffer.</p>
+    
+    
+    <h3>Completion check</h3><p>You can show the effect of the direct load and measure the improvement when the buffer is restored.</p>
+    <div class="course-module-links">
+      <a href="#gain">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#troubleshooting">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnose amplifier faults</h2>
+    <p>Distinguish supply, input path, bias, and load faults on the same amplifier.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">Open simulation <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/amplifier-mono/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Run the mono amplifier until it settles. Record the 9 V supply, about 0.20 Vpp on CH1, and about 0.82 Vpp on CH2. Restore each setting before starting the next case.</li><li>Open supply. Open S1 and measure DC on its right terminal. Watch CH2. If a residual trace remains, wait a few seconds or select Reset to 0 V, then Start. Close S1 and confirm the output recovers.</li><li>Open input path. Open S2. CH1 at FG1 still has a signal while CH2 at R6 is flat. To check beyond the switch, move CH2 to Q1 B and choose 1 V for CH2 Volt/div. Close S2, return CH2 to the top of R6, and set its scale back to 0.2 V.</li><li>Incorrect bias. Keep COM at G1 and move the red probe to Q1 C. Note that the healthy collector swings around 5 V. Change R2 from 10 kΩ to 2.2 kΩ. Measure again and watch CH2 flatten after the transient. Restore R2 to 10 kΩ.</li><li>Heavy load. Move the red probe back to the right terminal of S1. Change R6 from 1 kΩ to 47 Ω and compare CH2 amplitude. Check that the supply and FG1 signal are still present. Restore R6 to 1 kΩ and verify the output returns.</li></ol>
+    <h3>Expected readings</h3><p>With S1 open, the supply after the switch is near 0 V. With S2 open, FG1 stays at 0.20 Vpp and the load goes flat. At R2 = 2.2 kΩ, the Q1 collector is about 8.63 V. At R6 = 47 Ω, the output is about 0.22 Vpp. The output returns to about 0.82 Vpp after each repair.</p>
+    
+    
+    <h3>Completion check</h3><p>You can explain how the readings distinguish all four cases. For a flat output, use the trace when the Vpp field shows a dash.</p>
+    <div class="course-module-links">
+      <a href="#buffer">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#assembly">Next module</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Build a two-transistor mono amplifier</h2>
+    <p>Build and test Q1 first, then add the Q2 buffer and load.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">See the completed circuit <span class="course-new-tab">(new tab)</span></a>
+      <a href="/en/circuits/amplifier-mono/">Read the article</a></div>
+    <h3>Practice steps</h3>
+    <ol class="tutorial-instructions"><li>Open the completed example to find Q1, Q2, C1, and C2.</li><li>Open the lab with the test source below. Complete the Q1 connections and measure at its collector before adding Q2.</li><li>After the Q1 readings match, add Q2, C2, and the load. Measure the output, open and close S2 to test a fault, then save the circuit.</li></ol>
+    <h3>Expected readings</h3><p>Q1 on its own produces about 0.91 Vpp at the collector. The completed circuit gives about 0.82 Vpp into the 1 kΩ load for about 0.20 Vpp at 10 Hz.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Build from the schematic</h3>
+    <p>The 9 V source B1, G1, 10 Hz generator FG1, and test switches S1 and S2 are prewired. Keep both switches closed for healthy-circuit measurements.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=amplifier-mono&amp;setup=assembly" target="_blank" rel="noopener">Open the lab with the test source <span class="course-new-tab">(new tab)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" width="1440" height="760" loading="lazy" alt="Mono amplifier schematic with common-emitter Q1, emitter-follower Q2, and R6 after coupling capacitor C2."></a>
+      <figcaption><a href="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+    </figure>
+    <h4>Parts and values</h4>
+    <p>Place the parts as shown. Rotate R1 through R6 once so their terminals are at the top and bottom. Leave the capacitors and transistors in their original orientation.</p>
+    <table><thead><tr><th scope="col">Part</th><th scope="col">Setting</th></tr></thead>
+    <tbody><tr><th scope="row">R1</th><td>47 kΩ</td></tr><tr><th scope="row">R2</th><td>10 kΩ</td></tr><tr><th scope="row">R3</th><td>4.7 kΩ</td></tr><tr><th scope="row">R4</th><td>1 kΩ</td></tr><tr><th scope="row">Q1</th><td>NPN</td></tr><tr><th scope="row">C1</th><td>10 µF</td></tr><tr><th scope="row">Q2</th><td>NPN</td></tr><tr><th scope="row">R5</th><td>1 kΩ</td></tr><tr><th scope="row">C2</th><td>100 µF</td></tr><tr><th scope="row">R6</th><td>1 kΩ</td></tr></tbody></table>
+    <h4>Terminal connections</h4>
+    <p>Choose Wire, then tap the starting terminal and the destination. If a row lists several destinations, start again at the same terminal. On Q1 and Q2, B is at the left, C at the upper right, and E at the lower right.</p>
+    <h5>Stage 1 · Q1 voltage amplifier</h5><p>Add R1–R4, Q1, and C1. Once this stage is wired, attach CH2 to Q1 C and choose 2 V for CH2 Volt/div. Start the simulation. If the reading is near 0.91 Vpp, stop the simulation and continue to stage 2.</p><table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+    <tbody><tr><th scope="row">S1 right</th><td>R1 top, R3 top</td></tr><tr><th scope="row">R1 bottom</th><td>R2 top, Q1 B</td></tr><tr><th scope="row">R2 bottom</th><td>G1</td></tr><tr><th scope="row">R3 bottom</th><td>Q1 C</td></tr><tr><th scope="row">Q1 E</th><td>R4 top</td></tr><tr><th scope="row">R4 bottom</th><td>G1</td></tr><tr><th scope="row">S2 right</th><td>C1 left</td></tr><tr><th scope="row">C1 right</th><td>Q1 B</td></tr></tbody></table>
+    <h5>Stage 2 · Q2 buffer and load</h5><p>Add Q2, R5, C2, and R6. The direct link from Q1 C to Q2 B carries the signal and sets the Q2 bias. C2 passes the signal to R6 while blocking the emitter’s steady DC voltage.</p><table><thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+    <tbody><tr><th scope="row">Q1 C</th><td>Q2 B</td></tr><tr><th scope="row">S1 right</th><td>Q2 C</td></tr><tr><th scope="row">Q2 E</th><td>R5 top, C2 left</td></tr><tr><th scope="row">R5 bottom</th><td>G1</td></tr><tr><th scope="row">C2 right</th><td>R6 top</td></tr><tr><th scope="row">R6 bottom</th><td>G1</td></tr></tbody></table>
+    <p>CH1 is already on FG1 and the reference is at G1. Move CH2 from the Q1 collector to the top of R6 and return CH2 Volt/div to 0.2 V.</p>
+    <p>Start and wait about two seconds for the output to settle. Open S2 to see the output go flat, then close it and measure again. Use File → Save. On a phone, use More → Save.</p>
+  </section>
+    <h3>Completion check</h3><p>You can demonstrate gain at Q1, confirm the output after repair, and save the build.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Previous module</a>
+      <a href="#modules">Module list</a>
+      <a href="#finish">Course completion evidence</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Course completion evidence</h2><p>Save your mono amplifier. Record the readings at Q1 and at load R6, plus three readings for one case: healthy, faulty, and repaired.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/47c3fa26c6e3/site-search.mjs"></script>
+<script type="module" src="/lab-assets/47c3fa26c6e3/share.mjs"></script>
+
+</body>
+</html>

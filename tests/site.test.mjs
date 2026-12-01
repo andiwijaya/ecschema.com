@@ -5,6 +5,7 @@ import { layout, route, closestPoint } from '../lab-assets/schematic.mjs';
 import { templateCircuit, templates } from '../lab-assets/templates.mjs';
 import { tutorialImage } from '../tools/tutorial-content.mjs';
 import { speakerModuleExamples, speakerModuleIds } from '../tools/speaker-course.mjs';
+import { amplifierModuleExamples, amplifierModuleIds } from '../tools/amplifier-course.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const site = 'https://ecschema.com';
@@ -77,9 +78,33 @@ test('Montir Speaker follows Montir Radio and links each module, the share contr
   }
 });
 
+test('the third bilingual course links its six lessons, share button and two-stage amplifier workbench', () => {
+  for (const [lang, catalog, speaker, amplifier] of [
+    ['id', 'id/kursus/', 'montir-speaker', 'montir-amplifier'],
+    ['en', 'en/courses/', 'speaker-repair', 'amplifier-repair']
+  ]) {
+    const path = catalog + amplifier + '/';
+    const listing = read(catalog + 'index.html');
+    const syllabus = read(path + 'index.html');
+    assert.ok(listing.indexOf(`href="/${catalog + speaker}/"`) < listing.indexOf(`href="/${path}"`));
+    for (const page of [listing, syllabus]) assert.ok(page.includes(`data-share="/${path}"`));
+    assert.equal([...syllabus.matchAll(/class="lab-panel lesson-content course-module" id="(?!finish)([^"]+)"/g)]
+      .map(match => match[1]).join(), amplifierModuleIds.join());
+    for (const [index, id] of amplifierModuleIds.entries()) {
+      const section = syllabus.split(`id="${id}" aria-labelledby="${id}-heading"`)[1].split('</section>')[0];
+      assert.ok(section.includes(`href="/${lang}/lab/?circuit=${amplifierModuleExamples[index]}" target="_blank"`), id);
+    }
+    assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=amplifier-mono&amp;setup=assembly" target="_blank"`));
+    assert.match(syllabus, /<img src="[^"]+\/amplifier-mono-schematic\.png"/);
+    assert.equal([...syllabus.matchAll(/<h5>(?:Tahap|Stage) [12] ·/g)].length, 2);
+    assert.ok(read('sitemap.xml').includes(`<loc>${site}/${path}</loc>`));
+    assert.ok(read(`${lang}/circuits/amplifier-mono/index.html`).includes(`href="/${path}"`));
+  }
+});
+
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 2 * templates.length + 20);
+  assert.equal(pages.length, 2 * templates.length + 22);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -94,7 +119,7 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 16);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 18);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;

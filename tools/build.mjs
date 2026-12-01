@@ -16,6 +16,8 @@ import { radioCourse, radioModuleExamples, radioModuleIds } from './radio-course
 import { radioAssemblySearch } from '../lab-assets/radio-templates.mjs';
 import { speakerCourse, speakerModuleExamples, speakerModuleIds } from './speaker-course.mjs';
 import { speakerAssemblySearch } from '../lab-assets/speaker-templates.mjs';
+import { amplifierCourse, amplifierModuleExamples, amplifierModuleIds } from './amplifier-course.mjs';
+import { amplifierAssemblySearch } from '../lab-assets/amplifier-course-templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
@@ -41,11 +43,14 @@ const tutorialPath = lang => pagePath(lang, 'tutorial/');
 const coursesPath = lang => pagePath(lang, lang === 'id' ? 'kursus/' : 'courses/');
 const radioCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-radio/' : 'radio-repair/');
 const speakerCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-speaker/' : 'speaker-repair/');
+const amplifierCoursePath = lang => coursesPath(lang) + (lang === 'id' ? 'montir-amplifier/' : 'amplifier-repair/');
 const courseCatalog = [
   { key: 'radio', path: radioCoursePath, copy: radioCourse, ids: radioModuleIds, examples: radioModuleExamples,
     assembly: { query: radioAssemblySearch, diagram: 'radio-mw-schematic.png', width: 1322, height: 556 } },
   { key: 'speaker', path: speakerCoursePath, copy: speakerCourse, ids: speakerModuleIds, examples: speakerModuleExamples,
-    assembly: { query: speakerAssemblySearch, diagram: 'speaker-mono-schematic.png', width: 1360, height: 756 } }
+    assembly: { query: speakerAssemblySearch, diagram: 'speaker-mono-schematic.png', width: 1360, height: 756 } },
+  { key: 'amplifier', path: amplifierCoursePath, copy: amplifierCourse, ids: amplifierModuleIds, examples: amplifierModuleExamples,
+    assembly: { query: amplifierAssemblySearch, diagram: 'amplifier-mono-schematic.png', width: 1440, height: 760 } }
 ];
 const ohmsLab = lang => `${labPath(lang)}?circuit=ohms-law`;
 const other = lang => lang === 'id' ? 'en' : 'id';
@@ -763,6 +768,9 @@ function courseTable(columns, rows) {
 function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }) {
   const exercise = course.assembly;
   const diagram = labAsset(diagramFile);
+  const wiring = exercise.wiringStages
+    ? exercise.wiringStages.map(({ title, check, rows }) => `<h5>${eh(title)}</h5><p>${eh(check)}</p>${courseTable(exercise.wireColumns, rows)}`).join('\n    ')
+    : courseTable(exercise.wireColumns, exercise.wiring);
   return `<section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">${eh(exercise.title)}</h3>
     <p>${eh(exercise.lead)}</p>
@@ -776,7 +784,7 @@ function courseAssemblySection(lang, course, { query, diagram: diagramFile, widt
     ${courseTable(exercise.partColumns, exercise.parts)}
     <h4>${eh(exercise.wiringHeading)}</h4>
     <p>${eh(exercise.branching)}</p>
-    ${courseTable(exercise.wireColumns, exercise.wiring)}
+    ${wiring}
     <p>${eh(exercise.probe)}</p>
     <p>${eh(exercise.run)}</p>
   </section>`;

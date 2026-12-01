@@ -40,6 +40,7 @@
 }
 
 .course-assembly th { width: 34%; }
+.course-assembly h5 { margin: 14px 0 6px; font-size: .95rem; }
 .course-assembly td:not(:first-child) { font-family: inherit; }
 .course-assembly table { margin-bottom: 14px; }
 .course-schematic { margin: 14px 0 18px; }

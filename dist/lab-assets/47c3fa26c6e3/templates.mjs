@@ -7,6 +7,7 @@ import { transistorTemplates } from './transistor-templates.mjs';
 import { buildTransistorExample } from './transistor-circuits.mjs';
 import { buildRadioAssembly, buildRadioExample, radioTemplates } from './radio-templates.mjs';
 import { buildSpeakerExample, speakerAssemblySlug, speakerTemplates } from './speaker-templates.mjs';
+import { amplifierAssemblySlug, amplifierCourseTemplates, buildAmplifierCourseExample } from './amplifier-course-templates.mjs';
 
 export const templates = [
   {
@@ -127,10 +128,11 @@ export const templates = [
   ...boardTemplates,
   ...transistorTemplates,
   ...radioTemplates,
-  ...speakerTemplates
+  ...speakerTemplates,
+  ...amplifierCourseTemplates
 ];
 
-export const assemblyTemplateSlugs = ['radio-mw-am', speakerAssemblySlug];
+export const assemblyTemplateSlugs = ['radio-mw-am', speakerAssemblySlug, amplifierAssemblySlug];
 
 export function templateCircuit(slug, language = 'en', { assembly = false } = {}) {
   const lesson = templates.find(t => t.slug === slug) ?? templates[0];
@@ -156,6 +158,12 @@ export function templateCircuit(slug, language = 'en', { assembly = false } = {}
     const starter = assembly && lesson.slug === speakerAssemblySlug;
     if (starter) circuit.name = language === 'id' ? 'Rakit speaker mono · sumber uji' : 'Build a mono speaker · test source';
     buildSpeakerExample(circuit, lesson, { add, join, line }, starter);
+    return circuit;
+  }
+  if (amplifierCourseTemplates.includes(lesson)) {
+    const starter = assembly && lesson.slug === amplifierAssemblySlug;
+    if (starter) circuit.name = language === 'id' ? 'Rakit amplifier mono · sumber uji' : 'Build a mono amplifier · test source';
+    buildAmplifierCourseExample(circuit, lesson.slug, { add, join, line }, starter);
     return circuit;
   }
   if (transistorTemplates.includes(lesson)) {

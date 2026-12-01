@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montir Amplifier | ECSchema</title><meta name="description" content="Ukur catu dan bias, telusuri sinyal melewati dua tahap penguat, lalu diagnosis gangguan di Virtual Lab. Akhiri dengan merakit amplifier mono dua transistor dari skema.">
+<link rel="canonical" href="https://ecschema.com/id/kursus/montir-amplifier/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/courses/amplifier-repair/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/kursus/montir-amplifier/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/courses/amplifier-repair/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Montir Amplifier"><meta property="og:description" content="Ukur catu dan bias, telusuri sinyal melewati dua tahap penguat, lalu diagnosis gangguan di Virtual Lab. Akhiri dengan merakit amplifier mono dua transistor dari skema."><meta property="og:url" content="https://ecschema.com/id/kursus/montir-amplifier/"><meta property="og:locale" content="id_ID">
+
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/base.css"><link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/lab.css">
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/site-search.css">
+
+<link rel="stylesheet" href="/lab-assets/47c3fa26c6e3/courses.css">
+<script defer src="/lab-assets/47c3fa26c6e3/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+<header class="lab-nav"><a class="brand" href="/id/"><span>EC</span>Schema</a><div class="lab-nav-links"><a href="/id/lab/">Lab Virtual</a><a href="/id/circuits/">Contoh rangkaian</a><a href="/id/kursus/">Kursus</a><a href="/en/courses/amplifier-repair/" id="language-link" hreflang="en" lang="en">English</a></div><div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Cari di ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Cari di ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari di ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div></header>
+
+<main class="lesson-main course-main" id="main-content">
+  <header class="lesson-hero">
+    <a href="/id/kursus/">Kursus</a>
+    <h1>Montir Amplifier</h1><p>Ukur catu dan bias, telusuri sinyal melewati dua tahap penguat, lalu diagnosis gangguan di Virtual Lab. Akhiri dengan merakit amplifier mono dua transistor dari skema.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="#fundamentals">Mulai Modul 1</a>
+      <button class="lab-button" type="button" data-share="/id/kursus/montir-amplifier/" data-title="Montir Amplifier">Bagikan kursus</button></div>
+  </header>
+  <p>Jika baru memakai Virtual Lab, mulai dari panduan pemula untuk memasang probe dan menarik kabel. <a href="/id/tutorial/">Panduan Pemula Virtual Lab</a></p>
+  <p class="dim">Generator memakai frekuensi uji rendah agar gelombang mudah diamati. Beban akhir adalah resistor uji 1 kΩ. Semua hasil latihan dibaca di alat ukur virtual.</p>
+  <nav class="tutorial-contents" id="modules" aria-labelledby="module-list-heading">
+    <h2 id="module-list-heading">Daftar modul</h2>
+    <ol><li><a href="#fundamentals">Kenali blok amplifier dan alat ukurnya</a></li><li><a href="#bias">Ukur catu dan bias transistor</a></li><li><a href="#gain">Ukur penguatan dan kenali clipping</a></li><li><a href="#buffer">Uji buffer dan pengaruh beban</a></li><li><a href="#troubleshooting">Diagnosis gangguan amplifier</a></li><li><a href="#assembly">Rakit amplifier mono dua transistor</a></li></ol>
+  </nav>
+  <section class="lab-panel lesson-content course-module" id="fundamentals" aria-labelledby="fundamentals-heading">
+    <h2 id="fundamentals-heading">1. Kenali blok amplifier dan alat ukurnya</h2>
+    <p>Temukan catu, ground, masukan, tahap penguatan tegangan, buffer, dan beban.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/amplifier-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh amplifier mono. Ikuti FG1 melalui S2 dan C1 ke basis Q1. Ikuti kolektor Q1 ke basis Q2, lalu emitor Q2 melalui C2 ke beban R6. Temukan B1, S1, dan ground G1.</li><li>Pilih Jalankan. Buka Multimeter pada mode Tegangan DC. Probe merah sudah mengukur sisi kanan S1 dan COM di G1. Catat catu pada rangkaian.</li><li>Buka Osiloskop. CH1 mengukur FG1 dan CH2 mengukur R6. Gunakan Vpp untuk membaca selisih antara puncak tertinggi dan terendah gelombang.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Catu 9 V DC. Masukan CH1 sekitar 0,20 Vpp dan keluaran CH2 sekitar 0,82 Vpp, keduanya sekitar 10 Hz.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjuk jalur catu dan jalur sinyal, serta memilih alat ukur dan titik ground untuk masing-masing pengukuran.</p>
+    <div class="course-module-links">
+      
+      <a href="#modules">Daftar modul</a>
+      <a href="#bias">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="bias" aria-labelledby="bias-heading">
+    <h2 id="bias-heading">2. Ukur catu dan bias transistor</h2>
+    <p>Periksa tegangan DC di basis, emitor, dan kolektor saat penguat tidak menerima sinyal uji.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=amplifier-bias" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/amplifier-bias/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka rangkaian bias. S1 tertutup dan contoh ini sudah disiapkan tanpa generator. Pilih Multimeter dan mode Tegangan DC. Pertahankan COM pada G1.</li><li>Pindahkan probe merah ke Q1 B, E, dan C secara bergantian. Catat hasilnya saat R2 bernilai 10 kΩ.</li><li>Pilih R2 dan atur menjadi 2,2 kΩ. Pilih Terapkan lalu ulangi pengukuran. Kembalikan R2 ke 10 kΩ dan pastikan bacaan normal pulih.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Pada kondisi normal, B sekitar 1,51 V, E sekitar 0,81 V, dan C sekitar 5,22 V. Pada R2 = 2,2 kΩ, B turun ke sekitar 0,40 V, E mendekati 0 V, dan C naik mendekati 9 V.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan bahwa perubahan bias mengubah tegangan transistor meski catu tetap 9 V.</p>
+    <div class="course-module-links">
+      <a href="#fundamentals">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#gain">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="gain" aria-labelledby="gain-heading">
+    <h2 id="gain-heading">3. Ukur penguatan dan kenali clipping</h2>
+    <p>Ukur penguatan common-emitter dan lihat bagaimana puncak gelombang terpotong saat sinyal terlalu besar.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-common-emitter" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/bjt-common-emitter/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh common-emitter dan pilih Jalankan. Baca Vpp pada CH2 di basis dan CH1 di kolektor. Bandingkan posisi puncak kedua gelombang.</li><li>Bagi Vpp CH1 dengan Vpp CH2 untuk memperoleh besar penguatan. Di Pengaturan osiloskop, pilih 5 V pada CH1 Volt/div agar batas atas terlihat.</li><li>Pilih FG1. Naikkan amplitudo dari 0,2 Vpp ke 2 Vpp dan lihat bagian atas CH1 mendatar mendekati catu. Kembalikan FG1 ke 0,2 Vpp dan ukur lagi.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>CH2 sekitar 0,196 Vpp dan CH1 sekitar 0,91 Vpp. Keluaran terbalik dan penguatan sekitar 4,65 kali. Saat clipping, puncak atas mendekati 9 V.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menghitung penguatan, mengenali puncak terpotong, dan mengembalikan bentuk sinus.</p>
+    <div class="course-module-links">
+      <a href="#bias">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#buffer">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="buffer" aria-labelledby="buffer-heading">
+    <h2 id="buffer-heading">4. Uji buffer dan pengaruh beban</h2>
+    <p>Bandingkan tegangan pada beban 330 Ω saat terhubung langsung dan saat digerakkan oleh emitter follower.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=bjt-emitter-follower" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/bjt-emitter-follower/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh emitter follower, pilih Jalankan, lalu pilih Lewat buffer. Catat Vpp CH1 pada generator dan CH2 pada beban.</li><li>Pilih Langsung. Ukur kembali CH2 ketika beban terhubung langsung ke sumber lewat resistor 1 kΩ.</li><li>Pilih Lewat buffer lagi dan pastikan tegangan pada beban kembali naik.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Masukan tetap 1 Vpp. Beban membaca sekitar 0,25 Vpp pada jalur langsung dan 0,97 Vpp lewat buffer.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan pengaruh beban langsung dan perubahan bacaan saat buffer dipasang kembali.</p>
+    <div class="course-module-links">
+      <a href="#gain">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#troubleshooting">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+    <h2 id="troubleshooting-heading">5. Diagnosis gangguan amplifier</h2>
+    <p>Bedakan gangguan catu, jalur masukan, bias, dan beban pada rangkaian amplifier yang sama.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">Buka simulasi <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/amplifier-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Jalankan contoh amplifier mono hingga stabil. Catat catu 9 V, CH1 sekitar 0,20 Vpp, dan CH2 sekitar 0,82 Vpp. Pulihkan setiap setelan sebelum mencoba kasus berikutnya.</li><li>Catu putus. Buka S1. Ukur DC di sisi kanan S1 dan amati CH2. Jika masih ada sisa ayunan, tunggu beberapa detik atau pilih Ulang dari 0 V, lalu Jalankan. Tutup S1 dan cek keluaran pulih.</li><li>Jalur masukan putus. Buka S2. CH1 pada FG1 masih bergerak, sedangkan CH2 pada R6 mendatar. Untuk mengecek sesudah sakelar, pindahkan CH2 ke Q1 B dan pilih 1 V pada CH2 Volt/div. Tutup S2, kembalikan CH2 ke R6 atas dan skalanya ke 0,2 V.</li><li>Bias meleset. Pertahankan COM di G1 dan pindahkan probe merah ke Q1 C. Catat tegangan kolektor sehat yang berayun di sekitar 5 V. Ubah R2 dari 10 kΩ ke 2,2 kΩ. Ukur lagi dan lihat CH2 mendatar setelah transien reda. Kembalikan R2 ke 10 kΩ.</li><li>Beban terlalu berat. Kembalikan probe merah ke sisi kanan S1. Ubah R6 dari 1 kΩ ke 47 Ω dan bandingkan amplitudo CH2. Cek bahwa catu dan sinyal FG1 masih ada. Kembalikan R6 ke 1 kΩ dan pastikan CH2 pulih.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Saat S1 terbuka, catu setelah sakelar mendekati 0 V. Saat S2 terbuka, masukan FG1 masih 0,20 Vpp, tetapi beban datar. Dengan R2 = 2,2 kΩ, kolektor Q1 sekitar 8,63 V. Dengan R6 = 47 Ω, keluaran sekitar 0,22 Vpp. Setelah tiap perbaikan, CH2 kembali sekitar 0,82 Vpp.</p>
+    
+    
+    <h3>Cek selesai</h3><p>Kamu bisa menyebutkan bukti ukur untuk membedakan keempat kasus. Saat keluaran mendatar, bentuk gelombang tetap bisa diperiksa meski kolom Vpp menampilkan tanda pisah.</p>
+    <div class="course-module-links">
+      <a href="#buffer">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#assembly">Modul berikutnya</a>
+    </div>
+  </section><section class="lab-panel lesson-content course-module" id="assembly" aria-labelledby="assembly-heading">
+    <h2 id="assembly-heading">6. Rakit amplifier mono dua transistor</h2>
+    <p>Rakit dan uji tahap Q1 lebih dulu, lalu tambahkan buffer Q2 dan beban.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=amplifier-mono" target="_blank" rel="noopener">Lihat contoh yang sudah dirakit <span class="course-new-tab">(tab baru)</span></a>
+      <a href="/id/circuits/amplifier-mono/">Baca artikel</a></div>
+    <h3>Langkah praktik</h3>
+    <ol class="tutorial-instructions"><li>Buka contoh lengkap untuk mengenali posisi Q1, Q2, C1, dan C2.</li><li>Buka lab dengan sumber uji di bawah. Selesaikan sambungan tahap Q1 dan ukur dulu keluaran di kolektor sebelum memasang Q2.</li><li>Setelah tahap Q1 sesuai, tambahkan Q2, C2, dan beban. Ukur keluaran, buka lalu tutup S2 untuk menguji satu gangguan, kemudian simpan rakitan.</li></ol>
+    <h3>Bacaan yang diharapkan</h3><p>Tahap Q1 sendiri menghasilkan sekitar 0,91 Vpp pada kolektor. Rangkaian lengkap menghasilkan sekitar 0,82 Vpp pada beban 1 kΩ, dengan masukan sekitar 0,20 Vpp pada 10 Hz.</p>
+    
+    <section class="course-assembly" aria-labelledby="assembly-heading">
+    <h3 id="assembly-heading">Rakit dari skema</h3>
+    <p>Catu B1 9 V, G1, FG1 10 Hz, dan sakelar uji S1 serta S2 sudah terpasang. Biarkan kedua sakelar tertutup saat mengukur rangkaian sehat.</p>
+    <div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=amplifier-mono&amp;setup=assembly" target="_blank" rel="noopener">Buka lab dengan sumber uji <span class="course-new-tab">(tab baru)</span></a></div>
+    <figure class="course-schematic">
+      <a href="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" target="_blank" rel="noopener" aria-label="Perbesar skema (tab baru)"><img src="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" width="1440" height="760" loading="lazy" alt="Skema amplifier mono dengan Q1 common-emitter, Q2 emitter follower, dan beban R6 setelah kapasitor C2."></a>
+      <figcaption><a href="/lab-assets/47c3fa26c6e3/amplifier-mono-schematic.png" target="_blank" rel="noopener">Perbesar skema (tab baru)</a></figcaption>
+    </figure>
+    <h4>Komponen dan nilai</h4>
+    <p>Letakkan komponen mengikuti skema. Putar R1 sampai R6 sekali supaya terminalnya berada di atas dan bawah. Biarkan kapasitor dan transistor pada orientasi awal.</p>
+    <table><thead><tr><th scope="col">Komponen</th><th scope="col">Setelan</th></tr></thead>
+    <tbody><tr><th scope="row">R1</th><td>47 kΩ</td></tr><tr><th scope="row">R2</th><td>10 kΩ</td></tr><tr><th scope="row">R3</th><td>4,7 kΩ</td></tr><tr><th scope="row">R4</th><td>1 kΩ</td></tr><tr><th scope="row">Q1</th><td>NPN</td></tr><tr><th scope="row">C1</th><td>10 µF</td></tr><tr><th scope="row">Q2</th><td>NPN</td></tr><tr><th scope="row">R5</th><td>1 kΩ</td></tr><tr><th scope="row">C2</th><td>100 µF</td></tr><tr><th scope="row">R6</th><td>1 kΩ</td></tr></tbody></table>
+    <h4>Sambungan terminal</h4>
+    <p>Pilih Kabel, lalu sentuh terminal awal dan terminal tujuan. Bila satu baris punya beberapa tujuan, ulangi dari terminal awal. Pada Q1 dan Q2, B di kiri, C di kanan atas, dan E di kanan bawah.</p>
+    <h5>Tahap 1 · Penguat Q1</h5><p>Tambahkan R1–R4, Q1, dan C1. Setelah sambungan tahap ini lengkap, pasang CH2 pada Q1 C dan pilih 2 V pada CH2 Volt/div. Jalankan. Jika bacaan mendekati 0,91 Vpp, hentikan simulasi dan lanjut ke tahap 2.</p><table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">S1 kanan</th><td>R1 atas, R3 atas</td></tr><tr><th scope="row">R1 bawah</th><td>R2 atas, Q1 B</td></tr><tr><th scope="row">R2 bawah</th><td>G1</td></tr><tr><th scope="row">R3 bawah</th><td>Q1 C</td></tr><tr><th scope="row">Q1 E</th><td>R4 atas</td></tr><tr><th scope="row">R4 bawah</th><td>G1</td></tr><tr><th scope="row">S2 kanan</th><td>C1 kiri</td></tr><tr><th scope="row">C1 kanan</th><td>Q1 B</td></tr></tbody></table>
+    <h5>Tahap 2 · Buffer Q2 dan beban</h5><p>Tambahkan Q2, R5, C2, dan R6. Hubungan langsung Q1 C ke Q2 B membawa sinyal sekaligus bias untuk Q2. C2 meneruskan sinyal ke R6 setelah tegangan DC pada emitor dipisahkan.</p><table><thead><tr><th scope="col">Dari</th><th scope="col">Ke</th></tr></thead>
+    <tbody><tr><th scope="row">Q1 C</th><td>Q2 B</td></tr><tr><th scope="row">S1 kanan</th><td>Q2 C</td></tr><tr><th scope="row">Q2 E</th><td>R5 atas, C2 kiri</td></tr><tr><th scope="row">R5 bawah</th><td>G1</td></tr><tr><th scope="row">C2 kanan</th><td>R6 atas</td></tr><tr><th scope="row">R6 bawah</th><td>G1</td></tr></tbody></table>
+    <p>CH1 sudah terpasang pada FG1 dan referensi pada G1. Pindahkan CH2 dari kolektor Q1 ke terminal atas R6, lalu pilih kembali 0,2 V pada CH2 Volt/div.</p>
+    <p>Jalankan dan tunggu sekitar 2 detik agar keluaran stabil. Buka S2 untuk melihat keluaran mendatar, lalu tutup dan ukur kembali. Simpan melalui File → Simpan. Di ponsel, pilih Lainnya → Simpan.</p>
+  </section>
+    <h3>Cek selesai</h3><p>Kamu bisa menunjukkan penguatan pada tahap Q1, mengukur kembali keluaran setelah perbaikan, dan menyimpan rangkaian.</p>
+    <div class="course-module-links">
+      <a href="#troubleshooting">Modul sebelumnya</a>
+      <a href="#modules">Daftar modul</a>
+      <a href="#finish">Bukti selesai kursus</a>
+    </div>
+  </section>
+  <section class="lab-panel lesson-content course-module" id="finish">
+    <h2>Bukti selesai kursus</h2><p>Simpan amplifier mono. Catat hasil ukur tahap Q1, hasil akhir pada beban R6, dan tiga bacaan dari satu kasus: sehat, saat gangguan, dan setelah perbaikan.</p>
+  </section>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Cari di ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Tutup</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Kata kunci</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Cari kursus, rangkaian, panduan…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/47c3fa26c6e3/site-search.mjs"></script>
+<script type="module" src="/lab-assets/47c3fa26c6e3/share.mjs"></script>
+
+</body>
+</html>
