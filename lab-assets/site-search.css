@@ -1,6 +1,8 @@
 .lab-nav { gap: clamp(8px, 1.5vw, 23px); }
 .lab-nav .lab-nav-links { flex: 1 1 auto; min-width: 0; }
-.site-header-search {
+.lab-nav .lab-nav-links a { white-space: nowrap; }
+.lab-nav .site-header-search {
+  display: block;
   position: relative;
   flex: 1 1 340px;
   min-width: 230px;
@@ -100,7 +102,7 @@
 
 @media (max-width: 820px) {
   .lab-nav { flex-wrap: wrap; }
-  .site-header-search { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .lab-nav .site-header-search { flex: 1 1 100%; max-width: none; min-width: 0; }
   .site-search-panel { inset-inline: 0; width: auto; }
 }
 @media (max-width: 670px) {

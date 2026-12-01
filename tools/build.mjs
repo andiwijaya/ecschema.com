@@ -118,14 +118,13 @@ function searchResults(suffix) {
 
 function headerSearch(lang) {
   const s = searchCopy[lang];
-  return `<section class="site-header-search" aria-label="${eh(s.title)}">
+  return `<div class="site-header-search">
   <form class="site-search-form" role="search" aria-label="${eh(s.title)}">
-    <label class="visually-hidden" for="site-header-query">${eh(s.title)}</label>
-    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.placeholder)}">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="${eh(s.title)}" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="${eh(s.title)}">
     <button class="lab-button site-search-submit" type="submit">${searchIcon}<span>${eh(s.button)}</span></button>
   </form>
   <div class="site-search-panel" hidden>${searchResults('-header')}</div>
-</section>`;
+</div>`;
 }
 
 function searchDialog(lang) {

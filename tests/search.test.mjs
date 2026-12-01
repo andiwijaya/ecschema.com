@@ -19,7 +19,11 @@ test('site headers expose a search field and the lab toolbar exposes its search 
       assert.match(html, /class="app-titlebar"[\s\S]*?class="lab-button site-search-trigger"[^>]*aria-haspopup="dialog" aria-controls="site-search"/);
     } else {
       assert.match(html, /<header class="lab-nav"[\s\S]*?<form class="site-search-form" role="search"/);
-      assert.match(html, /type="search" id="site-header-query" aria-controls="site-search-results-header"/);
+      const label = html.includes('<html lang="id">') ? 'Cari di ECSchema' : 'Search ECSchema';
+      const input = html.match(/<input [^>]* id="site-header-query"[^>]*>/)?.[0];
+      assert.ok(input?.includes(`aria-label="${label}"`), file);
+      assert.ok(input.includes(`placeholder="${label}"`), file);
+      assert.doesNotMatch(html, /<label [^>]*for="site-header-query"/);
     }
     assert.match(html, /<dialog class="lab-dialog site-search-dialog" id="site-search"/);
     assert.ok(html.includes(`src="/lab-assets/${version}/site-search.mjs"`), file);
