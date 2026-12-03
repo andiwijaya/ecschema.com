@@ -246,7 +246,7 @@ test('both lab pages expose five DMM modes and exercises and all new component c
       assert.ok(html.includes(`data-meter-lesson="${mode}"`));
     }
     for (const type of ['diode', 'led', 'npn', 'pnp']) assert.ok(html.includes(`data-tool="${type}"`));
-    assert.match(html, /id="multimeter-tab" role="tab" aria-controls="multimeter-pane"/);
+    assert.match(html, /data-right-tab="instruments" type="button" aria-controls="workspace-instruments"/);
     assert.match(html, /<output id="meter-value" aria-label="[^"]+" aria-live="polite"/);
     assert.ok(html.includes('<option value="v-ohm">V/Ω</option><option value="amp">A/mA</option>'));
     assert.ok(html.includes('data-tool="meter-red"') && html.includes('data-tool="meter-black"'));
@@ -287,7 +287,9 @@ test('the free lab links each responsive workspace toggle to a panel and keeps c
     for (const action of ['new', 'start', 'stop', 'save', 'reset', 'delete-selected']) {
       assert.equal(lab.split(`data-action="${action}"`).length, 2);
     }
-    for (const panel of ['meter', 'scope', 'sketch', 'output', 'diagnostics']) {
+    assert.match(lab, /class="workspace-right"[\s\S]*?id="workspace-instruments"[\s\S]*?id="workspace-inspector"[\s\S]*?id="workspace-results"/);
+    assert.match(lab, /data-meter-adjust aria-controls="workspace-instruments"/);
+    for (const panel of ['scope', 'sketch', 'output', 'diagnostics']) {
       assert.ok(lab.includes(`data-workspace-deck="${panel}" aria-expanded="false" aria-controls="deck-${panel}"`));
       assert.equal(lab.split(`id="deck-${panel}"`).length, 2);
     }

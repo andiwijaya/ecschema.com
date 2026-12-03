@@ -63,6 +63,16 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   const notes = workspace.querySelector('#workspace-lesson-notes');
   const files = document.getElementById('open-dialog');
   const fileTabs = dockTabs(toggles.get('practice').panel);
+  const right = workspace.querySelector('.workspace-right');
+  const rightTabs = [...right.querySelectorAll('[data-right-tab]')];
+  const rightBar = right.querySelector('.app-right-tabs');
+  const rightClose = right.querySelector('[data-right-close]');
+  const foldedMeter = right.querySelector('.workspace-meter-fold');
+  const adjustMeter = right.querySelector('[data-meter-adjust]');
+  const phoneMeasure = workspace.querySelector('.app-bottom [data-app-panel=measure]');
+  const reading = workspace.querySelector('#meter-summary');
+  const canvasReading = workspace.querySelector('#meter-canvas-reading');
+  const panelReading = right.querySelector('#meter-panel-reading');
   const deck = workspace.querySelector('.app-deck-body');
   const deckButtons = [...workspace.querySelectorAll('[data-workspace-deck]')];
   const scope = workspace.querySelector('#workspace-scope');
@@ -70,6 +80,9 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   const menus = [...workspace.querySelectorAll('.app-menu')];
   const desktop = new Set(['parts']);
   let overlay = null;
+  let sidePanel = null;
+  let meterFolded = false;
+  let sideOrigin = null;
   let output = preferScope && !compact.matches ? 'scope' : null;
   let expanded = false;
   let nativeFullscreen = false;
@@ -85,14 +98,16 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
 
   function render() {
     const visible = compact.matches ? new Set(overlay ? [overlay] : []) : desktop;
+    const folded = compact.matches && sidePanel === 'instruments' && meterFolded;
+    const meterOpen = sidePanel === 'instruments' && !folded;
     for (const [key, { button, panel }] of toggles) {
       if (key === 'practice') {
         panel.hidden = false;
         button.setAttribute('aria-expanded', String(files.open));
         continue;
       }
-      const show = key === 'instruments' ? output === 'meter' : visible.has(key);
-      if (!show && panel.contains(document.activeElement) && key !== 'instruments') {
+      const show = key === 'instruments' ? meterOpen : key === 'inspector' ? sidePanel === key : visible.has(key);
+      if (!show && panel.contains(document.activeElement) && !['inspector', 'instruments'].includes(key)) {
         const origin = button.getClientRects().length ? button : canvas.querySelector('svg');
         origin?.focus({ preventScroll: true });
       }
@@ -101,6 +116,15 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     }
     left.hidden = !['controls', 'parts', 'explorer'].some(key => visible.has(key));
     for (const tab of left.querySelectorAll('[data-app-tab]')) tab.setAttribute('aria-pressed', String(visible.has(tab.dataset.appTab)));
+    right.hidden = !sidePanel;
+    rightBar.hidden = folded;
+    foldedMeter.hidden = !folded;
+    const destination = meterOpen ? panelReading : canvasReading;
+    if (reading.parentElement !== destination) destination.append(reading);
+    phoneMeasure.setAttribute('aria-expanded', String(meterOpen));
+    phoneMeasure.toggleAttribute('data-active', sidePanel === 'instruments');
+    adjustMeter.setAttribute('aria-expanded', String(meterOpen));
+    for (const tab of rightTabs) tab.setAttribute('aria-pressed', String(sidePanel === tab.dataset.rightTab));
     workspace.dataset.sheet = overlay ?? '';
     deck.hidden = !output;
     workspace.toggleAttribute('data-deck-open', Boolean(output));
@@ -123,8 +147,35 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     canvas.querySelector('svg').focus({ preventScroll: true });
   }
 
+  function showSide(key, { toggle = false, origin = null, focus = false } = {}) {
+    const previous = sidePanel;
+    const next = toggle && previous === key && !meterFolded ? null : key;
+    if (origin && !right.contains(origin) && next) sideOrigin = origin;
+    if (compact.matches && next) {
+      overlay = null;
+      if (output) setDeck(null);
+    }
+    const restoreFocus = !next && right.contains(document.activeElement);
+    sidePanel = next;
+    meterFolded = false;
+    if (next === 'instruments') onMeter();
+    render();
+    if (restoreFocus) {
+      const fallback = previous === 'inspector'
+        ? toggles.get('inspector').button : compact.matches ? phoneMeasure : toggles.get('instruments').button;
+      const target = sideOrigin?.getClientRects().length ? sideOrigin : fallback;
+      target.focus({ preventScroll: true });
+    } else if (next && focus) {
+      rightTabs.find(tab => tab.dataset.rightTab === next).focus({ preventScroll: true });
+    }
+    if (!next) sideOrigin = null;
+  }
+
   function show(key, toggle = false) {
-    if (compact.matches) overlay = toggle && overlay === key ? null : key;
+    if (compact.matches) {
+      if (sidePanel) showSide(null);
+      overlay = toggle && overlay === key ? null : key;
+    }
     else if (toggle && desktop.has(key)) desktop.delete(key);
     else {
       if (key === 'parts') desktop.delete('explorer');
@@ -148,8 +199,10 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     output = closing ? null : next;
     if (origin && !closing) deckOrigin = origin;
     if (previous !== output) expanded = false;
-    if (compact.matches) overlay = null;
-    if (output === 'meter') onMeter();
+    if (compact.matches && output) {
+      overlay = null;
+      if (sidePanel) showSide(null);
+    }
     if (output === 'scope') onScope();
     render();
     if (restore) {
@@ -186,7 +239,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
 
   function prepareMenu(menu) {
     for (const button of menu.querySelectorAll('[data-app-command]')) {
-      const target = workspace.querySelector(`[data-action="${button.dataset.appCommand}"]`);
+      const target = document.querySelector(`[data-action="${button.dataset.appCommand}"]`);
       button.disabled = !target || target.disabled || (target.hidden && button.dataset.appCommand === 'step');
       if (target && ['start', 'stop', 'reset'].includes(button.dataset.appCommand)) button.textContent = target.textContent;
     }
@@ -201,11 +254,14 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
 
   for (const [key, { button }] of toggles) button.addEventListener('click', () => {
     if (key === 'practice') showFiles('circuit-examples-tab');
-    else if (key === 'instruments') setDeck('meter', true);
+    else if (key === 'instruments' || key === 'inspector') showSide(key, { toggle: true, origin: button, focus: true });
     else show(key, true);
   });
   for (const button of left.querySelectorAll('[data-app-tab]')) button.addEventListener('click', () => show(button.dataset.appTab));
   for (const button of deckButtons) button.addEventListener('click', () => setDeck(button.dataset.workspaceDeck, true, button));
+  for (const button of rightTabs) button.addEventListener('click', () => showSide(button.dataset.rightTab));
+  rightClose.addEventListener('click', () => showSide(null));
+  adjustMeter.addEventListener('click', () => showSide('instruments', { focus: true }));
 
   document.addEventListener('click', event => {
     const source = event.target;
@@ -214,7 +270,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     if (ownMenu && source.closest('.app-flyout a, .site-search-trigger, [data-analytics-preferences]')) closeMenus();
     const command = source.closest('[data-app-command]');
     if (command) {
-      const target = workspace.querySelector(`[data-action="${command.dataset.appCommand}"]`);
+      const target = document.querySelector(`[data-action="${command.dataset.appCommand}"]`);
       if (files.contains(command)) files.close();
       closeMenus();
       target?.click();
@@ -223,12 +279,15 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     const opener = source.closest('[data-app-panel]');
     if (!opener) return;
     const panel = opener.dataset.appPanel;
-    if (panel === 'files' || panel === 'examples' || panel === 'exercises') {
-      showFiles(({ examples: 'circuit-examples-tab', exercises: 'meter-exercises-tab' })[panel]);
+    if (['new', 'files', 'examples', 'exercises'].includes(panel)) {
+      showFiles(({ examples: 'circuit-examples-tab', exercises: 'meter-exercises-tab' })[panel], panel !== 'new');
+      if (panel === 'new') files.querySelector('[data-app-command=try-ohms]').focus();
     } else if (panel === 'shortcuts') document.getElementById('shortcut-dialog').showModal();
     else if (panel === 'fullscreen') toggleFullscreen();
     else if (panel === 'instructions') guide.click();
-    else if (panel === 'measure') setDeck('meter', true, opener);
+    else if (panel === 'measure' || panel === 'inspector') {
+      showSide(panel === 'measure' ? 'instruments' : panel, { toggle: true, origin: opener, focus: true });
+    }
     else if (['scope', 'output', 'sketch', 'diagnostics'].includes(panel)) setDeck(panel, false, opener);
     else if (toggles.has(panel)) {
       show(panel, true);
@@ -243,6 +302,8 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   });
   compact.addEventListener('change', () => {
     overlay = null;
+    meterFolded = false;
+    if (compact.matches && sidePanel) output = null;
     render();
   });
   fullscreen.addEventListener('click', toggleFullscreen);
@@ -260,10 +321,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   workspace.addEventListener('click', event => {
     const source = event.target;
     const closeButton = source.closest('[data-workspace-close]');
-    if (closeButton) {
-      if (closeButton.dataset.workspaceClose === 'instruments') setDeck(null);
-      else close(closeButton.dataset.workspaceClose);
-    }
+    if (closeButton) close(closeButton.dataset.workspaceClose);
     if (source.closest('[data-deck-close]')) setDeck(null);
     if (source.closest('[data-workspace-view-scope]')) {
       setDeck('scope');
@@ -276,6 +334,11 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     }
     if (!compact.matches) return;
     if (source.closest('#workspace-parts button[data-tool]')) { close('parts'); revealCanvas(); }
+    if (source.closest('#workspace-instruments button[data-tool], #workspace-instruments [data-action=meter-place-pair]')) {
+      meterFolded = true;
+      render();
+      if (!canvas.contains(document.activeElement)) revealCanvas();
+    }
     if (source.closest('.app-deck-body button[data-tool], .app-deck-body [data-action=meter-place-pair]')) {
       setDeck(null);
       revealCanvas();
@@ -290,6 +353,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     } else if (overlay) close(overlay);
     else if (expanded) { expanded = false; render(); }
     else if (output) setDeck(null);
+    else if (sidePanel) showSide(null);
     else if (focusMode) toggleFullscreen();
     else return;
     event.preventDefault();
@@ -320,19 +384,22 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     openFiles: showFiles,
     openDeck: setDeck,
     closeDeck() { setDeck(null); },
-    closeProperties() { close('inspector'); },
+    closeProperties() { if (sidePanel === 'inspector') showSide(null); },
     build() {
       partsQuery.value = '';
       partsQuery.dispatchEvent(new Event('input'));
       show('parts');
       partsQuery.focus({ preventScroll: true });
     },
-    measure() { setDeck('meter', false, document.activeElement); },
+    measure() { showSide('instruments', { origin: document.activeElement, focus: true }); },
     revealCanvas,
-    inspect() { show('inspector'); },
+    inspect() { if (!(compact.matches && sidePanel === 'instruments' && meterFolded)) showSide('inspector'); },
     loaded(openScope) {
       if (files.open) files.close();
       overlay = null;
+      sidePanel = null;
+      meterFolded = false;
+      sideOrigin = null;
       output = openScope && !compact.matches ? 'scope' : null;
       expanded = false;
       render();

@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
-<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
-<link rel="stylesheet" href="/lab-assets/389de490a260/workspace.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/base.css"><link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/lab.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/site-search.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/workspace.css">
 
-<script defer src="/lab-assets/389de490a260/analytics.js"></script>
+<script defer src="/lab-assets/fcd0f36eeb96/analytics.js"></script>
 </head>
 <body class="lab-page workbench-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -34,30 +34,27 @@
       <button type="button" class="lab-button app-phone-file" data-app-panel="files">File</button>
       <span id="app-document" class="app-document"></span>
       <button class="lab-button site-search-trigger" type="button" aria-label="Cari di ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span>Cari</span></button>
-      <div class="tool-group workspace-run"><button class="lab-button prominent" data-action="start" type="button">Jalankan</button><button class="lab-button " data-action="stop" type="button">Hentikan</button></div>
+      <div class="tool-group workspace-run"><button class="lab-button prominent" data-action="start" type="button">Jalankan</button><button class="lab-button prominent" data-action="stop" type="button">Jeda</button></div>
     </div>
     <nav class="app-menubar" aria-label="Perintah editor">
-      <details class="app-menu "><summary>File</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="new">Baru</button><button class="lab-button" type="button" data-app-panel="files">Buka</button><button class="lab-button" type="button" data-app-panel="examples">Contoh rangkaian</button><button class="lab-button" type="button" data-app-command="save">Simpan <kbd>Ctrl+S</kbd></button><button class="lab-button" type="button" data-app-command="save-as">Simpan sebagai</button><button class="lab-button" type="button" data-app-command="import">Impor JSON</button><button class="lab-button" type="button" data-app-command="export">Ekspor JSON</button></div></details>
+      <details class="app-menu "><summary>File</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="new">Baru</button><button class="lab-button" type="button" data-app-panel="files">Buka</button><button class="lab-button" type="button" data-app-panel="examples">Contoh rangkaian</button><button class="lab-button" type="button" data-app-command="save">Simpan <kbd>Ctrl+S</kbd></button><button class="lab-button" type="button" data-app-command="save-as">Simpan sebagai</button><button class="lab-button" type="button" data-app-command="import">Impor JSON</button><button class="lab-button" type="button" data-app-command="export">Ekspor JSON</button></div></details>
       <details class="app-menu "><summary>Edit</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="undo">Urungkan <kbd>Ctrl+Z</kbd></button><button class="lab-button" type="button" data-app-command="redo">Ulangi <kbd>Ctrl+Y</kbd></button><button class="lab-button" type="button" data-app-command="cancel-tool">Batalkan alat <kbd>Esc</kbd></button><button class="lab-button" type="button" data-app-command="delete-selected">Hapus <kbd>Del</kbd></button></div></details>
       <details class="app-menu "><summary>Tampilan</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="parts">Komponen</button><button class="lab-button" type="button" data-app-panel="inspector">Properti</button><button class="lab-button" type="button" data-app-command="fit">Paskan rangkaian</button><button class="lab-button" type="button" data-app-panel="fullscreen">Layar penuh</button></div></details>
       <details class="app-menu "><summary>Simulasi</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="start">Jalankan</button><button class="lab-button" type="button" data-app-command="stop">Hentikan</button><button class="lab-button" type="button" data-app-command="step">Langkah</button><button class="lab-button" type="button" data-app-command="reset">Reset pembacaan</button><button class="lab-button" type="button" data-app-panel="controls">Kontrol</button></div></details>
       <details class="app-menu "><summary>Bantuan</summary><div class="app-flyout"><a class="lab-link " href="/id/tutorial/">Panduan Pemula</a><a class="lab-link " href="/id/lab/troubleshooting/">Misi troubleshooting</a><a class="lab-link " href="/id/circuits/">Contoh rangkaian</a><button class="lab-button" type="button" data-app-panel="exercises">Latihan multimeter</button><button class="lab-button" type="button" data-app-panel="shortcuts">Pintasan keyboard</button><a class="lab-link" href="/en/lab/" id="language-link" hreflang="en" lang="en">English</a><a class="lab-link " href="/id/privacy/">Privasi</a><button class="lab-button site-search-trigger" type="button" aria-haspopup="dialog" aria-controls="site-search">Cari di ECSchema</button><button class="lab-button" data-analytics-preferences type="button">Preferensi Analytics</button></div></details>
     </nav>
-    <div class="workspace-entry" hidden>
-      <div class="workspace-start-paths" role="group" aria-label="Mulai rangkaian" hidden><button class="lab-button prominent" data-action="try-ohms" type="button">Coba Hukum Ohm</button><button class="lab-button " data-action="entry-new" type="button">Rakit dari nol</button></div>
-      <button class="lab-button " data-action="resume-draft" type="button" hidden>Lanjutkan draf</button>
-    </div><div class="workspace-ribbon" role="group" aria-label="Perintah editor">
+    <div hidden><button class="lab-button " data-action="try-ohms" type="button">Coba Hukum Ohm</button><button class="lab-button " data-action="entry-new" type="button">Rakit dari nol</button><button class="lab-button " data-action="resume-draft" type="button">Lanjutkan draf</button><button class="lab-button " data-action="new" type="button">Baru</button><button class="lab-button " data-action="open" type="button">Buka</button><button class="lab-button " data-action="save" type="button">Simpan</button><button class="lab-button " data-action="save-as" type="button">Simpan sebagai</button></div>
+    <div class="workspace-ribbon" role="group" aria-label="Perintah editor">
       <div class="app-tools">
-        <button class="lab-button " data-action="new" type="button">Baru</button><button class="lab-button " data-action="open" type="button">Buka</button><button class="lab-button " data-action="save" type="button">Simpan</button><button class="lab-button " data-action="save-as" type="button" hidden>Simpan sebagai</button>
-      </div><div class="app-tools">
-        <button type="button" class="lab-button history-button" data-action="undo" aria-label="Urungkan" title="Urungkan"><span class="wide-label">Urungkan</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Ulangi" title="Ulangi"><span class="wide-label">Ulangi</span><span class="compact-label" aria-hidden="true">↷</span></button>
-      </div><div class="app-tools">
         <button class="lab-button " data-action="select" type="button">Pilih</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Kabel</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="parts" aria-controls="workspace-parts" aria-expanded="true">
-    Komponen</button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="explorer" aria-controls="workspace-explorer" aria-expanded="false">
-    Explorer</button>
+    Komponen</button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="instruments" aria-controls="workspace-instruments" aria-expanded="false">
+    Ukur</button>
       </div>
-      <div class="app-tools app-tools-end"><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="controls" aria-controls="workspace-controls" aria-expanded="false">
-    Kontrol</button><button class="lab-button " data-action="step" type="button" hidden>Langkah</button><button class="lab-button " data-action="reset" type="button">Reset pembacaan</button></div>
+      <div class="app-tools"><button type="button" class="lab-button history-button" data-action="undo" aria-label="Urungkan" title="Urungkan"><span class="wide-label">Urungkan</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Ulangi" title="Ulangi"><span class="wide-label">Ulangi</span><span class="compact-label" aria-hidden="true">↷</span></button></div>
+      <div hidden><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="controls" aria-controls="workspace-controls" aria-expanded="false">
+    Kontrol</button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="explorer" aria-controls="workspace-explorer" aria-expanded="false">
+    Explorer</button><button class="lab-button " data-action="step" type="button" hidden>Langkah</button><button class="lab-button " data-action="reset" type="button">Reset pembacaan</button></div>
+      <details class="app-menu app-overflow"><summary>Lainnya</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="files">Buka</button><button class="lab-button" type="button" data-app-command="save">Simpan</button><button class="lab-button" type="button" data-app-panel="explorer">Explorer</button><button class="lab-button" type="button" data-app-panel="controls">Kontrol</button><button class="lab-button" type="button" data-app-command="step">Langkah</button><button class="lab-button" type="button" data-app-command="reset">Reset pembacaan</button></div></details>
       <button class="lab-button workspace-fullscreen" type="button" data-workspace-fullscreen aria-pressed="false"><span data-fullscreen-label>Layar penuh</span><span data-fullscreen-label hidden>Keluar layar penuh</span></button>
     </div>
     
@@ -106,37 +103,20 @@
     Properti</button></div><div class="tool-group"><button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>Petunjuk</button><button class="lab-button" data-tool="pan" aria-label="Geser kanvas" aria-pressed="false" type="button"><span class="app-wide-label">Geser kanvas</span><span class="app-short-label" aria-hidden="true">Geser</span></button>
       <button class="lab-button" data-action="enlarge" aria-label="Perbesar" type="button">+</button><button class="lab-button" data-action="shrink" aria-label="Perkecil" type="button">−</button>
       <button class="lab-button" data-action="fit" aria-label="Paskan rangkaian" type="button"><span class="app-wide-label">Paskan rangkaian</span><span class="app-short-label" aria-hidden="true">Paskan</span></button></div></div>
-        <div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Pembacaan multimeter" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+        <div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div id="meter-canvas-reading"><div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Pembacaan multimeter" aria-live="polite">—</output><span id="meter-status" role="status"></span></div></div>
           <div id="ohms-reading" class="workspace-reading" hidden><output aria-live="polite"></output><button class="lab-button" data-workspace-measure type="button">Ukur sendiri</button></div>
           <div class="workspace-cue"><span id="canvas-instruction" aria-live="polite"></span><button class="lab-button " data-action="cancel-tool" type="button" hidden>Batalkan alat</button><button class="lab-button " data-action="delete-selected" type="button" hidden>Hapus kabel</button></div></div>
         <div class="board-shell"><svg id="schematic" role="group" tabindex="-1" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Pilih komponen untuk ditaruh di kisi.</p>
           <div id="app-context" class="app-context" popover aria-label="Edit"><button class="lab-button" type="button" data-context="inspect">Properti</button><button class="lab-button" type="button" data-context="move">Pindahkan</button><button class="lab-button" type="button" data-app-command="delete-selected">Hapus <kbd>Del</kbd></button></div></div>
         <div class="canvas-footer"><label class="canvas-keys"><input id="current-toggle" type="checkbox">Tampilkan arus cabang</label></div>
       </section>
-      <aside class="lab-panel inspector" id="workspace-inspector" tabindex="0" aria-labelledby="inspector-heading">
-        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">Properti</h2><button class="lab-button" data-workspace-close="inspector" type="button" aria-label="Tutup">×</button></div><div id="component-detail"></div></section>
-        <section><h2>Probe tegangan dasar</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
-          <dl class="readings"><dt>Positif</dt><dd id="probe-positive"></dd><dt>Negatif</dt><dd id="probe-negative"></dd></dl>
-          <div class="detail-actions"><button class="lab-button" data-tool="probe-p" aria-pressed="false" type="button"><span>Atur probe +</span></button> <button class="lab-button" data-tool="probe-n" aria-pressed="false" type="button"><span>Atur probe −</span></button> <button class="lab-button " data-action="clear-probe" type="button">Lepas probe</button></div>
-          <p class="dim" id="probe-note"></p>
-        </section>
-        
-      </aside>
-    </div>
-    
-      <div class="app-deck" id="workspace-results">
-        <div class="app-deck-bar" role="group" aria-label="Alat ukur">
-          <button class="lab-button" type="button" data-workspace-deck="meter" aria-expanded="false" aria-controls="deck-meter">Multimeter</button><button class="lab-button" type="button" data-workspace-deck="scope" aria-expanded="false" aria-controls="deck-scope">Osiloskop</button><button class="lab-button" type="button" data-workspace-deck="sketch" aria-expanded="false" aria-controls="deck-sketch">Sketch / Serial</button><button class="lab-button" type="button" data-workspace-deck="output" aria-expanded="false" aria-controls="deck-output">Hasil</button><button class="lab-button" type="button" data-workspace-deck="diagnostics" aria-expanded="false" aria-controls="deck-diagnostics">Diagnostik</button>
-          <button class="lab-button app-deck-close" type="button" data-deck-close aria-label="Ciutkan panel">×</button>
+      <div class="workspace-right" hidden>
+        <div class="app-side-tabs app-right-tabs" role="group" aria-label="Panel ruang kerja">
+          <button class="lab-button" data-right-tab="instruments" type="button" aria-controls="workspace-instruments" aria-pressed="false">Multimeter</button>
+          <button class="lab-button" data-right-tab="inspector" type="button" aria-controls="workspace-inspector" aria-pressed="false">Properti</button>
+          <button class="lab-button workspace-right-close" type="button" data-right-close aria-label="Ciutkan panel">×</button>
         </div>
-        <div class="app-deck-body" hidden>
-          <div id="deck-meter" class="app-deck-view" hidden><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="instruments" aria-controls="workspace-instruments" aria-expanded="false">
-    Alat ukur</button><aside class="workspace-dock" id="workspace-instruments" aria-label="Alat ukur" hidden>
-    <div class="workspace-dock-bar">
-      <div class="workspace-dock-tabs" role="tablist" aria-label="Alat ukur"><button class="lab-button" type="button" id="multimeter-tab" role="tab" aria-controls="multimeter-pane" aria-selected="true" tabindex="0">Multimeter</button></div>
-      <button class="lab-button workspace-dock-close" type="button" data-workspace-close="instruments" aria-label="Tutup"><span aria-hidden="true">×</span></button>
-    </div>
-    <div class="workspace-dock-content" id="multimeter-pane" role="tabpanel" aria-labelledby="multimeter-tab"><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
+        <section id="workspace-instruments" aria-label="Multimeter" hidden><div id="meter-panel-reading"></div><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
       <div class="meter-settings">
         <label for="meter-mode">Mode pengukuran<select id="meter-mode"><option value="voltage">Tegangan DC</option><option value="current">Arus DC</option><option value="resistance">Resistansi</option><option value="continuity">Kontinuitas</option><option value="diode">Uji Dioda</option></select></label>
         <label for="meter-port">Port probe merah<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
@@ -155,8 +135,24 @@
   </div></div>
       <div class="meter-pair-action"><button class="lab-button " data-action="meter-place-pair" type="button">Pasang kedua probe</button></div>
       <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">Lihat latihan</a></div>
-    </section></div>
-  </aside></div>
+    </section></section>
+        <div class="workspace-meter-fold" hidden><span id="meter-fold-status"></span><button class="lab-button" type="button" data-meter-adjust aria-controls="workspace-instruments" aria-expanded="false">Atur</button></div>
+      <aside class="lab-panel inspector" id="workspace-inspector" tabindex="0" hidden aria-labelledby="inspector-heading">
+        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">Properti</h2></div><div id="component-detail"></div></section>
+        <section><h2>Probe tegangan dasar</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+          <dl class="readings"><dt>Positif</dt><dd id="probe-positive"></dd><dt>Negatif</dt><dd id="probe-negative"></dd></dl>
+          <div class="detail-actions"><button class="lab-button" data-tool="probe-p" aria-pressed="false" type="button"><span>Atur probe +</span></button> <button class="lab-button" data-tool="probe-n" aria-pressed="false" type="button"><span>Atur probe −</span></button> <button class="lab-button " data-action="clear-probe" type="button">Lepas probe</button></div>
+          <p class="dim" id="probe-note"></p>
+        </section>
+      </aside>
+      </div>
+    </div>
+      <div class="app-deck" id="workspace-results">
+        <div class="app-deck-bar" role="group" aria-label="Alat ukur">
+          <button class="lab-button" type="button" data-workspace-deck="scope" aria-expanded="false" aria-controls="deck-scope">Osiloskop</button><button class="lab-button" type="button" data-workspace-deck="sketch" aria-expanded="false" aria-controls="deck-sketch">Sketch / Serial</button><button class="lab-button" type="button" data-workspace-deck="output" aria-expanded="false" aria-controls="deck-output">Hasil</button><button class="lab-button" type="button" data-workspace-deck="diagnostics" aria-expanded="false" aria-controls="deck-diagnostics">Diagnostik</button>
+          <button class="lab-button app-deck-close" type="button" data-deck-close aria-label="Ciutkan panel">×</button>
+        </div>
+        <div class="app-deck-body" hidden>
           <div id="deck-scope" class="app-deck-view" hidden><div class="workspace-scope" id="workspace-scope"><section class="scope-panel" id="scope-panel" aria-labelledby="scope-heading" hidden>
     <header class="scope-heading"><h3 id="scope-heading" tabindex="-1">Osiloskop</h3><span id="scope-status" role="status"></span><div class="tool-group"><button class="lab-button" data-workspace-expand-scope type="button" aria-controls="scope-plot" aria-pressed="false">Perbesar grafik</button><button class="lab-button" data-workspace-hide-scope type="button" aria-label="Tutup">×</button></div></header>
     <div class="workspace-scope-display"><svg id="scope-plot" role="img" aria-labelledby="scope-heading" aria-describedby="scope-axis"></svg>
@@ -245,7 +241,7 @@
     </div>
     <div class="app-statusbar"><button type="button" class="status-badge" id="simulation-state" aria-live="polite" aria-controls="deck-diagnostics" data-app-panel="diagnostics">Siap</button><span id="app-clock" hidden></span><span id="app-selection"></span><p class="live-actions" id="action-status" role="status"></p><span id="workspace-draft-status" role="status"></span></div>
     <div class="app-bottom" role="group" aria-label="Perintah editor">
-      <button class="lab-button" type="button" data-app-panel="parts">+ Komponen</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Kabel</span></button><button class="lab-button" type="button" data-app-panel="measure">Ukur</button>
+      <button class="lab-button" type="button" data-app-panel="parts">+ Komponen</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Kabel</span></button><button class="lab-button" type="button" data-app-panel="measure" aria-controls="workspace-instruments" aria-expanded="false">Ukur</button>
       <details class="app-menu "><summary>Lainnya</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="undo">Urungkan</button><button class="lab-button" type="button" data-app-command="redo">Ulangi</button><button class="lab-button" type="button" data-app-command="save">Simpan</button><button class="lab-button" type="button" data-app-command="step">Langkah</button><button class="lab-button" type="button" data-app-command="reset">Reset pembacaan</button><button class="lab-button" type="button" data-app-panel="controls">Kontrol</button><button class="lab-button" type="button" data-app-panel="scope">Osiloskop</button><button class="lab-button" type="button" data-app-panel="sketch">Sketch / Serial</button><button class="lab-button" type="button" data-app-panel="output">Hasil</button><button class="lab-button" type="button" data-app-panel="diagnostics">Diagnostik</button><button class="lab-button" type="button" data-app-panel="instructions">Petunjuk</button><button class="lab-button" type="button" data-app-panel="parts">Komponen</button><button class="lab-button" type="button" data-app-panel="inspector">Properti</button><button class="lab-button" type="button" data-app-command="fit">Paskan rangkaian</button><button class="lab-button" type="button" data-app-panel="fullscreen">Layar penuh</button><a class="lab-link " href="/id/tutorial/">Panduan Pemula</a><a class="lab-link " href="/id/lab/troubleshooting/">Misi troubleshooting</a><a class="lab-link " href="/id/circuits/">Contoh rangkaian</a><button class="lab-button" type="button" data-app-panel="exercises">Latihan multimeter</button><button class="lab-button" type="button" data-app-panel="shortcuts">Pintasan keyboard</button><a class="lab-link" href="/en/lab/" data-language-link hreflang="en" lang="en">English</a><a class="lab-link " href="/id/privacy/">Privasi</a><button class="lab-button site-search-trigger" type="button" aria-haspopup="dialog" aria-controls="site-search">Cari di ECSchema</button><button class="lab-button" data-analytics-preferences type="button">Preferensi Analytics</button></div></details>
     </div>
   </section>
@@ -268,7 +264,7 @@
 </dialog>
 <dialog class="lab-dialog app-file-dialog" id="open-dialog" aria-labelledby="open-title">
   <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="open-title">Explorer</h2>
-  <div class="app-file-actions"><button class="lab-button" type="button" data-app-command="new">Baru</button><button class="lab-button" type="button" data-app-command="save-as">Simpan sebagai</button><button class="lab-button" type="button" hidden data-app-command="resume-draft">Lanjutkan draf</button><button class="lab-button " data-action="import" type="button">Impor JSON</button><button class="lab-button " data-action="export" type="button">Ekspor JSON</button></div>
+  <div class="app-file-actions"><button class="lab-button" type="button" data-app-command="try-ohms">Coba Hukum Ohm</button><button class="lab-button" type="button" data-app-command="entry-new">Rakit dari nol</button><button class="lab-button" type="button" hidden data-app-command="resume-draft">Lanjutkan draf</button><button class="lab-button" type="button" data-app-command="save-as">Simpan sebagai</button><button class="lab-button " data-action="import" type="button">Impor JSON</button><button class="lab-button " data-action="export" type="button">Ekspor JSON</button></div>
   <aside class="workspace-dock" id="workspace-practice" aria-label="Latihan" hidden>
     <div class="workspace-dock-bar">
       <div class="workspace-dock-tabs" role="tablist" aria-label="Latihan"><button class="lab-button" type="button" id="saved-circuits-tab" role="tab" aria-controls="saved-circuits-pane" aria-selected="true" tabindex="0">Rangkaian Saya</button><button class="lab-button" type="button" id="meter-exercises-tab" role="tab" aria-controls="meter-exercises-pane" aria-selected="false" tabindex="-1">Latihan multimeter</button><button class="lab-button" type="button" id="circuit-examples-tab" role="tab" aria-controls="circuit-examples-pane" aria-selected="false" tabindex="-1">Contoh rangkaian</button></div>
@@ -380,8 +376,8 @@
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
 
-<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
-<script type="module" src="/lab-assets/389de490a260/lab.mjs"></script>
-<script type="module" src="/lab-assets/389de490a260/example-shelf.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/site-search.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/lab.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/example-shelf.mjs"></script>
 </body>
 </html>

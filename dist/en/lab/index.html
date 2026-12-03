@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/389de490a260/base.css"><link rel="stylesheet" href="/lab-assets/389de490a260/lab.css">
-<link rel="stylesheet" href="/lab-assets/389de490a260/site-search.css">
-<link rel="stylesheet" href="/lab-assets/389de490a260/workspace.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/base.css"><link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/lab.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/site-search.css">
+<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/workspace.css">
 
-<script defer src="/lab-assets/389de490a260/analytics.js"></script>
+<script defer src="/lab-assets/fcd0f36eeb96/analytics.js"></script>
 </head>
 <body class="lab-page workbench-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,30 +34,27 @@
       <button type="button" class="lab-button app-phone-file" data-app-panel="files">File</button>
       <span id="app-document" class="app-document"></span>
       <button class="lab-button site-search-trigger" type="button" aria-label="Search ECSchema" aria-haspopup="dialog" aria-controls="site-search"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
-      <div class="tool-group workspace-run"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button " data-action="stop" type="button">Stop</button></div>
+      <div class="tool-group workspace-run"><button class="lab-button prominent" data-action="start" type="button">Start</button><button class="lab-button prominent" data-action="stop" type="button">Pause</button></div>
     </div>
     <nav class="app-menubar" aria-label="Editor commands">
-      <details class="app-menu "><summary>File</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="new">New</button><button class="lab-button" type="button" data-app-panel="files">Open</button><button class="lab-button" type="button" data-app-panel="examples">Circuit examples</button><button class="lab-button" type="button" data-app-command="save">Save <kbd>Ctrl+S</kbd></button><button class="lab-button" type="button" data-app-command="save-as">Save as</button><button class="lab-button" type="button" data-app-command="import">Import JSON</button><button class="lab-button" type="button" data-app-command="export">Export JSON</button></div></details>
+      <details class="app-menu "><summary>File</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="new">New</button><button class="lab-button" type="button" data-app-panel="files">Open</button><button class="lab-button" type="button" data-app-panel="examples">Circuit examples</button><button class="lab-button" type="button" data-app-command="save">Save <kbd>Ctrl+S</kbd></button><button class="lab-button" type="button" data-app-command="save-as">Save as</button><button class="lab-button" type="button" data-app-command="import">Import JSON</button><button class="lab-button" type="button" data-app-command="export">Export JSON</button></div></details>
       <details class="app-menu "><summary>Edit</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="undo">Undo <kbd>Ctrl+Z</kbd></button><button class="lab-button" type="button" data-app-command="redo">Redo <kbd>Ctrl+Y</kbd></button><button class="lab-button" type="button" data-app-command="cancel-tool">Cancel tool <kbd>Esc</kbd></button><button class="lab-button" type="button" data-app-command="delete-selected">Delete <kbd>Del</kbd></button></div></details>
       <details class="app-menu "><summary>View</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="parts">Components</button><button class="lab-button" type="button" data-app-panel="inspector">Properties</button><button class="lab-button" type="button" data-app-command="fit">Fit circuit</button><button class="lab-button" type="button" data-app-panel="fullscreen">Full screen</button></div></details>
       <details class="app-menu "><summary>Simulation</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="start">Start</button><button class="lab-button" type="button" data-app-command="stop">Stop</button><button class="lab-button" type="button" data-app-command="step">Step</button><button class="lab-button" type="button" data-app-command="reset">Reset readings</button><button class="lab-button" type="button" data-app-panel="controls">Controls</button></div></details>
       <details class="app-menu "><summary>Help</summary><div class="app-flyout"><a class="lab-link " href="/en/tutorial/">Beginner’s Guide</a><a class="lab-link " href="/en/lab/troubleshooting/">Troubleshooting missions</a><a class="lab-link " href="/en/circuits/">Circuit examples</a><button class="lab-button" type="button" data-app-panel="exercises">Multimeter practice</button><button class="lab-button" type="button" data-app-panel="shortcuts">Keyboard shortcuts</button><a class="lab-link" href="/id/lab/" id="language-link" hreflang="id" lang="id">Indonesia</a><a class="lab-link " href="/en/privacy/">Privacy</a><button class="lab-button site-search-trigger" type="button" aria-haspopup="dialog" aria-controls="site-search">Search ECSchema</button><button class="lab-button" data-analytics-preferences type="button">Analytics preferences</button></div></details>
     </nav>
-    <div class="workspace-entry" hidden>
-      <div class="workspace-start-paths" role="group" aria-label="Start a circuit" hidden><button class="lab-button prominent" data-action="try-ohms" type="button">Try Ohm’s Law</button><button class="lab-button " data-action="entry-new" type="button">Build from scratch</button></div>
-      <button class="lab-button " data-action="resume-draft" type="button" hidden>Resume draft</button>
-    </div><div class="workspace-ribbon" role="group" aria-label="Editor commands">
+    <div hidden><button class="lab-button " data-action="try-ohms" type="button">Try Ohm’s Law</button><button class="lab-button " data-action="entry-new" type="button">Build from scratch</button><button class="lab-button " data-action="resume-draft" type="button">Resume draft</button><button class="lab-button " data-action="new" type="button">New</button><button class="lab-button " data-action="open" type="button">Open</button><button class="lab-button " data-action="save" type="button">Save</button><button class="lab-button " data-action="save-as" type="button">Save as</button></div>
+    <div class="workspace-ribbon" role="group" aria-label="Editor commands">
       <div class="app-tools">
-        <button class="lab-button " data-action="new" type="button">New</button><button class="lab-button " data-action="open" type="button">Open</button><button class="lab-button " data-action="save" type="button">Save</button><button class="lab-button " data-action="save-as" type="button" hidden>Save as</button>
-      </div><div class="app-tools">
-        <button type="button" class="lab-button history-button" data-action="undo" aria-label="Undo" title="Undo"><span class="wide-label">Undo</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Redo" title="Redo"><span class="wide-label">Redo</span><span class="compact-label" aria-hidden="true">↷</span></button>
-      </div><div class="app-tools">
         <button class="lab-button " data-action="select" type="button">Select</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Wire</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="parts" aria-controls="workspace-parts" aria-expanded="true" aria-label="Components">
-    <span class="workspace-panel-long">Components</span><span class="workspace-panel-short">Parts</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="explorer" aria-controls="workspace-explorer" aria-expanded="false">
-    Explorer</button>
+    <span class="workspace-panel-long">Components</span><span class="workspace-panel-short">Parts</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="instruments" aria-controls="workspace-instruments" aria-expanded="false">
+    Measure</button>
       </div>
-      <div class="app-tools app-tools-end"><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="controls" aria-controls="workspace-controls" aria-expanded="false">
-    Controls</button><button class="lab-button " data-action="step" type="button" hidden>Step</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
+      <div class="app-tools"><button type="button" class="lab-button history-button" data-action="undo" aria-label="Undo" title="Undo"><span class="wide-label">Undo</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Redo" title="Redo"><span class="wide-label">Redo</span><span class="compact-label" aria-hidden="true">↷</span></button></div>
+      <div hidden><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="controls" aria-controls="workspace-controls" aria-expanded="false">
+    Controls</button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="explorer" aria-controls="workspace-explorer" aria-expanded="false">
+    Explorer</button><button class="lab-button " data-action="step" type="button" hidden>Step</button><button class="lab-button " data-action="reset" type="button">Reset readings</button></div>
+      <details class="app-menu app-overflow"><summary>More</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-panel="files">Open</button><button class="lab-button" type="button" data-app-command="save">Save</button><button class="lab-button" type="button" data-app-panel="explorer">Explorer</button><button class="lab-button" type="button" data-app-panel="controls">Controls</button><button class="lab-button" type="button" data-app-command="step">Step</button><button class="lab-button" type="button" data-app-command="reset">Reset readings</button></div></details>
       <button class="lab-button workspace-fullscreen" type="button" data-workspace-fullscreen aria-pressed="false"><span data-fullscreen-label>Full screen</span><span data-fullscreen-label hidden>Exit full screen</span></button>
     </div>
     
@@ -106,37 +103,20 @@
     Properties</button></div><div class="tool-group"><button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>Instructions</button><button class="lab-button" data-tool="pan" aria-label="Pan" aria-pressed="false" type="button"><span class="app-wide-label">Pan</span><span class="app-short-label" aria-hidden="true">Pan</span></button>
       <button class="lab-button" data-action="enlarge" aria-label="Zoom in" type="button">+</button><button class="lab-button" data-action="shrink" aria-label="Zoom out" type="button">−</button>
       <button class="lab-button" data-action="fit" aria-label="Fit circuit" type="button"><span class="app-wide-label">Fit circuit</span><span class="app-short-label" aria-hidden="true">Fit</span></button></div></div>
-        <div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div>
+        <div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div id="meter-canvas-reading"><div class="meter-summary" id="meter-summary" hidden><span id="meter-connection"></span><output id="meter-value" aria-label="Multimeter reading" aria-live="polite">—</output><span id="meter-status" role="status"></span></div></div>
           <div id="ohms-reading" class="workspace-reading" hidden><output aria-live="polite"></output><button class="lab-button" data-workspace-measure type="button">Measure it yourself</button></div>
           <div class="workspace-cue"><span id="canvas-instruction" aria-live="polite"></span><button class="lab-button " data-action="cancel-tool" type="button" hidden>Cancel tool</button><button class="lab-button " data-action="delete-selected" type="button" hidden>Delete wire</button></div></div>
         <div class="board-shell"><svg id="schematic" role="group" tabindex="-1" aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>Choose a component to place on the grid.</p>
           <div id="app-context" class="app-context" popover aria-label="Edit"><button class="lab-button" type="button" data-context="inspect">Properties</button><button class="lab-button" type="button" data-context="move">Move</button><button class="lab-button" type="button" data-app-command="delete-selected">Delete <kbd>Del</kbd></button></div></div>
         <div class="canvas-footer"><label class="canvas-keys"><input id="current-toggle" type="checkbox">Show branch current</label></div>
       </section>
-      <aside class="lab-panel inspector" id="workspace-inspector" tabindex="0" aria-labelledby="inspector-heading">
-        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">Properties</h2><button class="lab-button" data-workspace-close="inspector" type="button" aria-label="Close">×</button></div><div id="component-detail"></div></section>
-        <section><h2>Basic voltage probe</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
-          <dl class="readings"><dt>Positive</dt><dd id="probe-positive"></dd><dt>Negative</dt><dd id="probe-negative"></dd></dl>
-          <div class="detail-actions"><button class="lab-button" data-tool="probe-p" aria-pressed="false" type="button"><span>Set + probe</span></button> <button class="lab-button" data-tool="probe-n" aria-pressed="false" type="button"><span>Set − probe</span></button> <button class="lab-button " data-action="clear-probe" type="button">Clear probes</button></div>
-          <p class="dim" id="probe-note"></p>
-        </section>
-        
-      </aside>
-    </div>
-    
-      <div class="app-deck" id="workspace-results">
-        <div class="app-deck-bar" role="group" aria-label="Instruments">
-          <button class="lab-button" type="button" data-workspace-deck="meter" aria-expanded="false" aria-controls="deck-meter">Multimeter</button><button class="lab-button" type="button" data-workspace-deck="scope" aria-expanded="false" aria-controls="deck-scope">Oscilloscope</button><button class="lab-button" type="button" data-workspace-deck="sketch" aria-expanded="false" aria-controls="deck-sketch">Sketch / Serial</button><button class="lab-button" type="button" data-workspace-deck="output" aria-expanded="false" aria-controls="deck-output">Results</button><button class="lab-button" type="button" data-workspace-deck="diagnostics" aria-expanded="false" aria-controls="deck-diagnostics">Diagnostics</button>
-          <button class="lab-button app-deck-close" type="button" data-deck-close aria-label="Collapse panel">×</button>
+      <div class="workspace-right" hidden>
+        <div class="app-side-tabs app-right-tabs" role="group" aria-label="Workspace panels">
+          <button class="lab-button" data-right-tab="instruments" type="button" aria-controls="workspace-instruments" aria-pressed="false">Multimeter</button>
+          <button class="lab-button" data-right-tab="inspector" type="button" aria-controls="workspace-inspector" aria-pressed="false">Properties</button>
+          <button class="lab-button workspace-right-close" type="button" data-right-close aria-label="Collapse panel">×</button>
         </div>
-        <div class="app-deck-body" hidden>
-          <div id="deck-meter" class="app-deck-view" hidden><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="instruments" aria-controls="workspace-instruments" aria-expanded="false" aria-label="Instruments">
-    <span class="workspace-panel-long">Instruments</span><span class="workspace-panel-short">Measure</span></button><aside class="workspace-dock" id="workspace-instruments" aria-label="Instruments" hidden>
-    <div class="workspace-dock-bar">
-      <div class="workspace-dock-tabs" role="tablist" aria-label="Instruments"><button class="lab-button" type="button" id="multimeter-tab" role="tab" aria-controls="multimeter-pane" aria-selected="true" tabindex="0">Multimeter</button></div>
-      <button class="lab-button workspace-dock-close" type="button" data-workspace-close="instruments" aria-label="Close"><span aria-hidden="true">×</span></button>
-    </div>
-    <div class="workspace-dock-content" id="multimeter-pane" role="tabpanel" aria-labelledby="multimeter-tab"><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
+        <section id="workspace-instruments" aria-label="Multimeter" hidden><div id="meter-panel-reading"></div><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
       <div class="meter-settings">
         <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option><option value="diode">Diode test</option></select></label>
         <label for="meter-port">Red probe port<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
@@ -155,8 +135,24 @@
   </div></div>
       <div class="meter-pair-action"><button class="lab-button " data-action="meter-place-pair" type="button">Place both probes</button></div>
       <div class="meter-panel-footer"><span id="meter-placement" role="status"></span><a href="#meter-practice">View exercises</a></div>
-    </section></div>
-  </aside></div>
+    </section></section>
+        <div class="workspace-meter-fold" hidden><span id="meter-fold-status"></span><button class="lab-button" type="button" data-meter-adjust aria-controls="workspace-instruments" aria-expanded="false">Settings</button></div>
+      <aside class="lab-panel inspector" id="workspace-inspector" tabindex="0" hidden aria-labelledby="inspector-heading">
+        <section><div class="workspace-inspector-heading"><h2 id="inspector-heading">Properties</h2></div><div id="component-detail"></div></section>
+        <section><h2>Basic voltage probe</h2><output class="probe-readout" id="probe-value" aria-live="polite">—</output>
+          <dl class="readings"><dt>Positive</dt><dd id="probe-positive"></dd><dt>Negative</dt><dd id="probe-negative"></dd></dl>
+          <div class="detail-actions"><button class="lab-button" data-tool="probe-p" aria-pressed="false" type="button"><span>Set + probe</span></button> <button class="lab-button" data-tool="probe-n" aria-pressed="false" type="button"><span>Set − probe</span></button> <button class="lab-button " data-action="clear-probe" type="button">Clear probes</button></div>
+          <p class="dim" id="probe-note"></p>
+        </section>
+      </aside>
+      </div>
+    </div>
+      <div class="app-deck" id="workspace-results">
+        <div class="app-deck-bar" role="group" aria-label="Instruments">
+          <button class="lab-button" type="button" data-workspace-deck="scope" aria-expanded="false" aria-controls="deck-scope">Oscilloscope</button><button class="lab-button" type="button" data-workspace-deck="sketch" aria-expanded="false" aria-controls="deck-sketch">Sketch / Serial</button><button class="lab-button" type="button" data-workspace-deck="output" aria-expanded="false" aria-controls="deck-output">Results</button><button class="lab-button" type="button" data-workspace-deck="diagnostics" aria-expanded="false" aria-controls="deck-diagnostics">Diagnostics</button>
+          <button class="lab-button app-deck-close" type="button" data-deck-close aria-label="Collapse panel">×</button>
+        </div>
+        <div class="app-deck-body" hidden>
           <div id="deck-scope" class="app-deck-view" hidden><div class="workspace-scope" id="workspace-scope"><section class="scope-panel" id="scope-panel" aria-labelledby="scope-heading" hidden>
     <header class="scope-heading"><h3 id="scope-heading" tabindex="-1">Oscilloscope</h3><span id="scope-status" role="status"></span><div class="tool-group"><button class="lab-button" data-workspace-expand-scope type="button" aria-controls="scope-plot" aria-pressed="false">Expand graph</button><button class="lab-button" data-workspace-hide-scope type="button" aria-label="Close">×</button></div></header>
     <div class="workspace-scope-display"><svg id="scope-plot" role="img" aria-labelledby="scope-heading" aria-describedby="scope-axis"></svg>
@@ -245,7 +241,7 @@
     </div>
     <div class="app-statusbar"><button type="button" class="status-badge" id="simulation-state" aria-live="polite" aria-controls="deck-diagnostics" data-app-panel="diagnostics">Ready</button><span id="app-clock" hidden></span><span id="app-selection"></span><p class="live-actions" id="action-status" role="status"></p><span id="workspace-draft-status" role="status"></span></div>
     <div class="app-bottom" role="group" aria-label="Editor commands">
-      <button class="lab-button" type="button" data-app-panel="parts">+ Parts</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Wire</span></button><button class="lab-button" type="button" data-app-panel="measure">Measure</button>
+      <button class="lab-button" type="button" data-app-panel="parts">+ Parts</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Wire</span></button><button class="lab-button" type="button" data-app-panel="measure" aria-controls="workspace-instruments" aria-expanded="false">Measure</button>
       <details class="app-menu "><summary>More</summary><div class="app-flyout"><button class="lab-button" type="button" data-app-command="undo">Undo</button><button class="lab-button" type="button" data-app-command="redo">Redo</button><button class="lab-button" type="button" data-app-command="save">Save</button><button class="lab-button" type="button" data-app-command="step">Step</button><button class="lab-button" type="button" data-app-command="reset">Reset readings</button><button class="lab-button" type="button" data-app-panel="controls">Controls</button><button class="lab-button" type="button" data-app-panel="scope">Oscilloscope</button><button class="lab-button" type="button" data-app-panel="sketch">Sketch / Serial</button><button class="lab-button" type="button" data-app-panel="output">Results</button><button class="lab-button" type="button" data-app-panel="diagnostics">Diagnostics</button><button class="lab-button" type="button" data-app-panel="instructions">Instructions</button><button class="lab-button" type="button" data-app-panel="parts">Components</button><button class="lab-button" type="button" data-app-panel="inspector">Properties</button><button class="lab-button" type="button" data-app-command="fit">Fit circuit</button><button class="lab-button" type="button" data-app-panel="fullscreen">Full screen</button><a class="lab-link " href="/en/tutorial/">Beginner’s Guide</a><a class="lab-link " href="/en/lab/troubleshooting/">Troubleshooting missions</a><a class="lab-link " href="/en/circuits/">Circuit examples</a><button class="lab-button" type="button" data-app-panel="exercises">Multimeter practice</button><button class="lab-button" type="button" data-app-panel="shortcuts">Keyboard shortcuts</button><a class="lab-link" href="/id/lab/" data-language-link hreflang="id" lang="id">Indonesia</a><a class="lab-link " href="/en/privacy/">Privacy</a><button class="lab-button site-search-trigger" type="button" aria-haspopup="dialog" aria-controls="site-search">Search ECSchema</button><button class="lab-button" data-analytics-preferences type="button">Analytics preferences</button></div></details>
     </div>
   </section>
@@ -268,7 +264,7 @@
 </dialog>
 <dialog class="lab-dialog app-file-dialog" id="open-dialog" aria-labelledby="open-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="open-title">Explorer</h2>
-  <div class="app-file-actions"><button class="lab-button" type="button" data-app-command="new">New</button><button class="lab-button" type="button" data-app-command="save-as">Save as</button><button class="lab-button" type="button" hidden data-app-command="resume-draft">Resume draft</button><button class="lab-button " data-action="import" type="button">Import JSON</button><button class="lab-button " data-action="export" type="button">Export JSON</button></div>
+  <div class="app-file-actions"><button class="lab-button" type="button" data-app-command="try-ohms">Try Ohm’s Law</button><button class="lab-button" type="button" data-app-command="entry-new">Build from scratch</button><button class="lab-button" type="button" hidden data-app-command="resume-draft">Resume draft</button><button class="lab-button" type="button" data-app-command="save-as">Save as</button><button class="lab-button " data-action="import" type="button">Import JSON</button><button class="lab-button " data-action="export" type="button">Export JSON</button></div>
   <aside class="workspace-dock" id="workspace-practice" aria-label="Practice" hidden>
     <div class="workspace-dock-bar">
       <div class="workspace-dock-tabs" role="tablist" aria-label="Practice"><button class="lab-button" type="button" id="saved-circuits-tab" role="tab" aria-controls="saved-circuits-pane" aria-selected="true" tabindex="0">My Circuits</button><button class="lab-button" type="button" id="meter-exercises-tab" role="tab" aria-controls="meter-exercises-pane" aria-selected="false" tabindex="-1">Multimeter practice</button><button class="lab-button" type="button" id="circuit-examples-tab" role="tab" aria-controls="circuit-examples-pane" aria-selected="false" tabindex="-1">Circuit examples</button></div>
@@ -380,8 +376,8 @@
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
 
-<script type="module" src="/lab-assets/389de490a260/site-search.mjs"></script>
-<script type="module" src="/lab-assets/389de490a260/lab.mjs"></script>
-<script type="module" src="/lab-assets/389de490a260/example-shelf.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/site-search.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/lab.mjs"></script>
+<script type="module" src="/lab-assets/fcd0f36eeb96/example-shelf.mjs"></script>
 </body>
 </html>

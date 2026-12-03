@@ -292,7 +292,7 @@ function updateTimeControls({ tick = false } = {}) {
   const start = $('[data-action=start]'), pause = $('[data-action=stop]');
   start.disabled = running;
   pause.disabled = !running;
-  pause.textContent = active ? tr.pause : t.stop;
+  pause.textContent = troubleshooting ? t.stop : tr.pause;
   $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
   start.textContent = state.simulation === 'stopped' && active ? (language === 'id' ? 'Lanjut' : 'Resume') : t.start;
@@ -400,10 +400,8 @@ function storeDraft() {
 }
 
 function renderDraft() {
-  const paths = $('.workspace-start-paths');
   const resume = $('[data-action=resume-draft]');
   const status = $('#workspace-draft-status');
-  paths.hidden = !entryVisible;
   resume.hidden = !recovery || (recovery.circuit.id === state.circuit.id && !entryVisible);
   for (const fileResume of document.querySelectorAll('[data-app-command=resume-draft]')) fileResume.hidden = resume.hidden;
   const saved = savedDocument === state.circuit.id;
@@ -412,7 +410,6 @@ function renderDraft() {
       : (language === 'id' ? 'Belum disimpan' : 'Not saved');
   meterText('workspace-draft-status', localStatus);
   status.dataset.dirty = String(state.dirty);
-  $('.workspace-entry').hidden = paths.hidden;
 }
 
 function renderInstruments() {
@@ -898,6 +895,7 @@ function renderMeter() {
   meterText('meter-help', m.help[mode]);
   const lead = activeMeterLead();
   meterText('meter-placement', lead ? m.picking(lead) : '');
+  if (!troubleshooting) meterText('meter-fold-status', lead ? m.active(lead) : m.attachment(attached, m.modes[mode]));
 }
 
 function setMeter(key, value, nextTool = null) {
@@ -934,7 +932,7 @@ function renderStatus() {
   const status = state.solveError || warning ? 'invalid' : state.simulation;
   const badge = $('#simulation-state');
   badge.dataset.state = status;
-  meterText('simulation-state', isTransient() && status === 'stopped' ? tr.paused : t[status]);
+  meterText('simulation-state', !troubleshooting && status === 'stopped' ? tr.paused : t[status]);
   const messages = $('#simulation-messages');
   const hint = state.simulation === 'running' ? t.valid : isTransient() ? tr.pausedHint : t.startHint;
   const signature = JSON.stringify([state.solveError, warnings, hint]);
@@ -1316,7 +1314,7 @@ board.addEventListener('keydown', event => {
   if (lead && selector === 'pin') {
     if (state.tool === 'meter-pair-black') board.querySelector(`[data-pin="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     else if (!$('#workspace-instruments')?.hidden) $(`[data-tool=meter-${lead === 'red' ? 'black' : 'red'}]`).focus({ preventScroll: true });
-    else $('[data-workspace-toggle=instruments]')?.focus({ preventScroll: true });
+    else if (!troubleshooting) $('[data-meter-adjust]').focus({ preventScroll: true });
     return;
   }
   if (scope && selector === 'pin') {
@@ -1459,12 +1457,18 @@ function downloadJson() {
 const actions = {
   new: () => replaceCircuit(() => { load(emptyCircuit(t.untitled)); workspace.loaded(false); workspace.build(); }),
   'entry-new': () => actions.new(),
-  'try-ohms': () => replaceCircuit(() => {
-    if (state.lesson !== 'ohms-law' || state.dirty) load(templateCircuit('ohms-law', language), 'ohms-law');
+  'try-ohms': () => {
+    if (state.lesson !== 'ohms-law' || state.dirty) {
+      replaceCircuit(() => {
+        load(templateCircuit('ohms-law', language), 'ohms-law');
+        workspace.loaded(false);
+        actions.start();
+      });
+      return;
+    }
     actions.start();
-    $('[data-workspace-measure]')?.focus({ preventScroll: true });
     workspace.revealCanvas();
-  }),
+  },
   'resume-draft': () => {
     const draft = recovery;
     if (draft) replaceCircuit(() => { load(draft.circuit, draft.lesson, draft.meterOpen, 'ready', draft); workspace.loaded(draft.scopeOpen); });
