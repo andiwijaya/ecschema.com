@@ -1,4 +1,4 @@
-:root{--lab-paper:#f0f5f5;--lab-panel:#fff;--lab-text:#142629;--lab-muted:#4f676b;--lab-line:#d4e0e0;--lab-teal:#00665a;--lab-accent:#b7f1cf;--lab-board:#11272b;--lab-mono:'DM Mono',Consolas,monospace;--lab-radius:14px}
+:root{--lab-paper:var(--ui-surface);--lab-panel:#fff;--lab-text:#142629;--lab-muted:#4f676b;--lab-line:var(--ui-divider);--lab-teal:var(--ui-accent);--lab-accent:#b7f1cf;--lab-board:#11272b;--lab-mono:Consolas,monospace;--lab-radius:8px}
 .lab-page,.lesson-page{background:var(--lab-paper);color:var(--lab-text)}
 .lab-page :is(button,input,select,textarea),.lesson-page :is(button,input,select,textarea){font:inherit}
 :is(.lab-page,.lesson-page) :focus-visible,.home-lab :focus-visible{outline:3px solid #3685f2;outline-offset:3px}
@@ -11,7 +11,7 @@
 .lab-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 20px}
 .lab-intro h1,.lesson-hero h1{font-size:clamp(2rem,4vw,3.65rem);line-height:1.05;letter-spacing:-.06em;margin:0}
 .lab-intro p{margin:4px 0;color:var(--lab-muted);max-width:340px}
-.lab-button,.lab-link{display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:7px 12px;border:1px solid #c7d7d7;border-radius:8px;background:#fff;color:var(--lab-text);font-weight:750!important;line-height:1.25;cursor:pointer;text-align:center;text-decoration:none}
+.lab-button,.lab-link{display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:7px 12px;border:1px solid var(--lab-line);border-radius:var(--ui-radius);background:#fff;color:var(--lab-text);font-weight:650!important;line-height:1.25;cursor:pointer;text-align:center;text-decoration:none}
 .lab-button:hover:not(:disabled),.lab-link:hover{background:#eaf7f3;border-color:#82b7ad}.lab-button:disabled{opacity:.46;cursor:default}
 .lab-button.prominent,.lab-link.prominent{background:var(--lab-teal);border-color:var(--lab-teal);color:white}.lab-button.prominent:hover:not(:disabled),.lab-link.prominent:hover{background:#004d44;border-color:#004d44}
 .lab-button.danger{color:#aa292f}.lab-button[aria-pressed=true],.tool[aria-pressed=true]{background:#d6f4e9;border-color:#2d8d7c;color:#004f45}
