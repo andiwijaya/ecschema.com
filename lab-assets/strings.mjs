@@ -250,6 +250,8 @@ export const magneticStrings = {
 
 export const scopeStrings = {
   id: {
+    workspace: 'Tampilan pengukuran', schematic: 'Skema', splitter: 'Tinggi skema dan osiloskop',
+    focus: 'Fokus Osiloskop', backToSchematic: 'Kembali ke skema', details: 'Pengaturan lanjut dan hasil', channelReadings: 'Pembacaan kanal',
     constant: 'Tegangan konstan pada jendela ini.',
     highWidth: 'Lebar HIGH', dutyCycle: 'Duty cycle', singlePulse: 'Satu pulsa terukur.',
     title: 'Osiloskop', reference: 'Referensi', waveform: 'Bentuk gelombang', sine: 'Sinus', square: 'Kotak', triangle: 'Segitiga',
@@ -263,6 +265,8 @@ export const scopeStrings = {
     timeOrigin: 'Waktu terhadap trigger', timeLabels: 'Waktu simulasi', clipping: 'Kurva melewati skala. Besarkan Volt/div.'
   },
   en: {
+    workspace: 'Measurement view', schematic: 'Schematic', splitter: 'Schematic and oscilloscope height',
+    focus: 'Focus Oscilloscope', backToSchematic: 'Back to schematic', details: 'Advanced settings and readings', channelReadings: 'Channel readings',
     constant: 'Voltage is constant in this window.',
     highWidth: 'HIGH width', dutyCycle: 'Duty cycle', singlePulse: 'One pulse measured.',
     title: 'Oscilloscope', reference: 'Reference', waveform: 'Waveform', sine: 'Sine', square: 'Square', triangle: 'Triangle',

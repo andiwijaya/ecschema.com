@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/base.css"><link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/lab.css">
-<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/site-search.css">
-<link rel="stylesheet" href="/lab-assets/fcd0f36eeb96/workspace.css">
+<link rel="stylesheet" href="/lab-assets/0db9973a0063/base.css"><link rel="stylesheet" href="/lab-assets/0db9973a0063/lab.css">
+<link rel="stylesheet" href="/lab-assets/0db9973a0063/site-search.css">
+<link rel="stylesheet" href="/lab-assets/0db9973a0063/workspace.css">
 
-<script defer src="/lab-assets/fcd0f36eeb96/analytics.js"></script>
+<script defer src="/lab-assets/0db9973a0063/analytics.js"></script>
 </head>
 <body class="lab-page workbench-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -48,7 +48,7 @@
       <div class="app-tools">
         <button class="lab-button " data-action="select" type="button">Select</button><button class="lab-button" data-tool="wire" aria-pressed="false" type="button"><span>Wire</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="parts" aria-controls="workspace-parts" aria-expanded="true" aria-label="Components">
     <span class="workspace-panel-long">Components</span><span class="workspace-panel-short">Parts</span></button><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="instruments" aria-controls="workspace-instruments" aria-expanded="false">
-    Measure</button>
+    Measure</button><button class="lab-button" type="button" data-scope-open aria-controls="deck-scope" aria-expanded="false">Oscilloscope</button>
       </div>
       <div class="app-tools"><button type="button" class="lab-button history-button" data-action="undo" aria-label="Undo" title="Undo"><span class="wide-label">Undo</span><span class="compact-label" aria-hidden="true">↶</span></button><button type="button" class="lab-button history-button" data-action="redo" aria-label="Redo" title="Redo"><span class="wide-label">Redo</span><span class="compact-label" aria-hidden="true">↷</span></button></div>
       <div hidden><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="controls" aria-controls="workspace-controls" aria-expanded="false">
@@ -98,7 +98,11 @@
           <button class="tool" data-tool="wire" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M3 7h9v12h9"/></svg><span>Wire</span></button><button class="tool" data-tool="battery" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h9m0-8v16m5-13v10m0-5h8"/></svg><span>Battery</span></button><button class="tool" data-tool="resistor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h4l2-4 3 8 3-8 3 8 3-4h4"/></svg><span>Resistor</span></button><button class="tool" data-tool="ground" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M12 3v12m-8 0h16m-12 3h8m-6 3h4"/></svg><span>Ground</span></button><button class="tool" data-tool="capacitor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h8m6 0h8M9 5v16m6-16v16"/></svg><span>Capacitor</span></button><button class="tool" data-tool="inductor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 14h3a4 6 0 0 1 8 0a4 6 0 0 1 8 0h3"/></svg><span>Inductor</span></button><button class="tool" data-tool="switch" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h6m2-1 8-6m0 7h6"/></svg><span>Switch</span></button><button class="tool" data-tool="changeover" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 6h7m-7 12h7m15-6h-6L8 6"/></svg><span>Two-way switch</span></button><button class="tool" data-tool="relay" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M4 1v5a3 2 0 0 1 0 4a3 2 0 0 1 0 4a3 2 0 0 1 0 4v5M16 1v6l5 8v8m-9 0v-8"/></svg><span>Relay</span></button><button class="tool" data-tool="diode" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7"/></svg><span>Diode</span></button><button class="tool" data-tool="zener" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 13h5m0-6 10 6-10 6zm10-6v12m0-6h7M16 7l3-3m-3 15-3 3"/></svg><span>Zener diode</span></button><button class="tool" data-tool="led" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 15h5m0-5 10 5-10 5zm10-5v10m0-5h7M13 8l5-5m-3 0h3v3m0 3 5-5m-3 0h3v3"/></svg><span>LED</span></button><button class="tool" data-tool="npn" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-7-4 1 4-4-1"/></svg><span>NPN</span></button><button class="tool" data-tool="pnp" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M2 12h7m0-7v14m0-10 8-6h4m-12 12 8 6h4m-10-14-1 2 4 1"/></svg><span>PNP</span></button><button class="tool" data-tool="mosfet" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 12h7M8 5v14m4-16v5m0 2v4m0 2v5m0-15h8V1m-8 17h8v5"/></svg><span>N-channel MOSFET</span></button><button class="tool" data-tool="generator" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 12h4m14 0h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0m3 0c2-6 5 6 8 0"/></svg><span>Signal generator</span></button><button class="tool" data-tool="opamp" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h5m-5 9h5M6 4l14 8.5L6 21zm14 8.5h3M8 8h3m-1.5-1.5v3m-1.5 7.5h3"/></svg><span>Op-amp</span></button><button class="tool" data-tool="timer555" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M6 3h12v19H6zm-5 3h5m-5 4h5m-5 4h5m-5 4h5m12-12h5m-5 4h5m-5 4h5m-5 4h5M9 15v-5h5v5"/></svg><span>IC 555</span></button><button class="tool" data-tool="not" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 12h4M5 5l12 7-12 7zm12 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m4 0h2"/></svg><span>NOT</span></button><button class="tool" data-tool="and" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h4m-4 8h4M5 4h7a8 8 0 0 1 0 16H5zm15 8h3"/></svg><span>AND</span></button><button class="tool" data-tool="or" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h5m-5 8h5M5 4q6 8 0 16 10 0 15-8Q15 4 5 4m15 8h3"/></svg><span>OR</span></button><button class="tool" data-tool="nand" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h4m-4 8h4M5 5h6a7 7 0 0 1 0 14H5zm13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg><span>NAND</span></button><button class="tool" data-tool="nor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h5m-5 8h5M5 5q6 7 0 14 8 0 13-7Q13 5 5 5m13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg><span>NOR</span></button><button class="tool" data-tool="xor" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 8h4m-4 8h4M3 4q6 8 0 16M7 4q6 8 0 16 8 0 13-8Q15 4 7 4m13 8h3"/></svg><span>XOR</span></button><button class="tool" data-tool="regulator" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M1 10h4m14 0h4M5 5h14v10H5zm7 10v8m-4-13h8"/></svg><span>12 V regulator</span></button><button class="tool" data-tool="uno" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-4v-2h6v4"/></svg><span>Arduino Uno R3</span></button><button class="tool" data-tool="esp32" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-2h6m-6-4h6"/></svg><span>ESP32 DevKitC</span></button><button class="tool" data-tool="probe-p" aria-pressed="false" type="button"><svg viewBox="0 0 24 25" aria-hidden="true"><path d="M7 20V7h10m-5-4v8m4 8h6"/></svg><span>Probe</span></button>
         </div></div></section>
       </div>
-      <section class="canvas-panel" aria-labelledby="circuit-name">
+      <div class="scope-view-switch" role="group" aria-label="Measurement view" hidden>
+        <button class="lab-button" type="button" data-scope-view="schematic" aria-controls="workspace-schematic" aria-pressed="true">Schematic</button>
+        <button class="lab-button" type="button" data-scope-view="graph" aria-controls="desktop-scope-view" aria-pressed="false">Oscilloscope</button>
+      </div>
+      <section class="canvas-panel" id="workspace-schematic" aria-labelledby="circuit-name">
         <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">Ohm’s Law</h2><button class="lab-button workspace-toggle" type="button" data-workspace-toggle="inspector" aria-controls="workspace-inspector" aria-expanded="false">
     Properties</button></div><div class="tool-group"><button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>Instructions</button><button class="lab-button" data-tool="pan" aria-label="Pan" aria-pressed="false" type="button"><span class="app-wide-label">Pan</span><span class="app-short-label" aria-hidden="true">Pan</span></button>
       <button class="lab-button" data-action="enlarge" aria-label="Zoom in" type="button">+</button><button class="lab-button" data-action="shrink" aria-label="Zoom out" type="button">−</button>
@@ -110,13 +114,15 @@
           <div id="app-context" class="app-context" popover aria-label="Edit"><button class="lab-button" type="button" data-context="inspect">Properties</button><button class="lab-button" type="button" data-context="move">Move</button><button class="lab-button" type="button" data-app-command="delete-selected">Delete <kbd>Del</kbd></button></div></div>
         <div class="canvas-footer"><label class="canvas-keys"><input id="current-toggle" type="checkbox">Show branch current</label></div>
       </section>
+      <div class="scope-divider" data-scope-divider role="separator" aria-orientation="horizontal" aria-controls="workspace-schematic" aria-label="Schematic and oscilloscope height" tabindex="0" hidden></div>
+      <div id="desktop-scope-view" hidden></div>
       <div class="workspace-right" hidden>
         <div class="app-side-tabs app-right-tabs" role="group" aria-label="Workspace panels">
           <button class="lab-button" data-right-tab="instruments" type="button" aria-controls="workspace-instruments" aria-pressed="false">Multimeter</button>
           <button class="lab-button" data-right-tab="inspector" type="button" aria-controls="workspace-inspector" aria-pressed="false">Properties</button>
           <button class="lab-button workspace-right-close" type="button" data-right-close aria-label="Collapse panel">×</button>
         </div>
-        <section id="workspace-instruments" aria-label="Multimeter" hidden><div id="meter-panel-reading"></div><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
+        <section id="workspace-instruments" aria-label="Multimeter" hidden><div id="meter-panel-reading"></div><button class="lab-button" type="button" data-scope-adjust-meter aria-controls="meter-panel" aria-expanded="false" hidden>Settings</button><section class="meter-panel" id="meter-panel" aria-label="Multimeter">
       <div class="meter-settings">
         <label for="meter-mode">Measurement mode<select id="meter-mode"><option value="voltage">DC voltage</option><option value="current">DC current</option><option value="resistance">Resistance</option><option value="continuity">Continuity</option><option value="diode">Diode test</option></select></label>
         <label for="meter-port">Red probe port<select id="meter-port"><option value="v-ohm">V/Ω</option><option value="amp">A/mA</option></select></label>
@@ -126,11 +132,11 @@
       <p class="meter-help" id="meter-help"></p><p class="meter-help" id="meter-audio-error" role="status" hidden>Audio is unavailable. Use the continuity indicator.</p>
       <div class="meter-leads"><div class="meter-lead meter-lead-red">
     <span class="meter-lead-point" id="meter-red-point"></span>
-    <button class="lab-button" data-tool="meter-red" aria-pressed="false" type="button"><span>Place red probe</span></button>
+    <button class="lab-button" data-tool="meter-red" aria-pressed="false" aria-label="Place red probe" type="button"><span class="tool-label-full">Place red probe</span><span class="tool-label-short" aria-hidden="true">Place</span></button>
     <button class="lab-button meter-detach" data-action="meter-remove-red" type="button" aria-label="Disconnect red probe" title="Disconnect red probe"><span aria-hidden="true">×</span></button>
   </div> <div class="meter-lead meter-lead-black">
     <span class="meter-lead-point" id="meter-black-point"></span>
-    <button class="lab-button" data-tool="meter-black" aria-pressed="false" type="button"><span>Place black probe</span></button>
+    <button class="lab-button" data-tool="meter-black" aria-pressed="false" aria-label="Place black probe" type="button"><span class="tool-label-full">Place black probe</span><span class="tool-label-short" aria-hidden="true">Place</span></button>
     <button class="lab-button meter-detach" data-action="meter-remove-black" type="button" aria-label="Disconnect black probe" title="Disconnect black probe"><span aria-hidden="true">×</span></button>
   </div></div>
       <div class="meter-pair-action"><button class="lab-button " data-action="meter-place-pair" type="button">Place both probes</button></div>
@@ -145,6 +151,13 @@
           <p class="dim" id="probe-note"></p>
         </section>
       </aside>
+        <section id="desktop-scope-controls" aria-label="Oscilloscope settings" hidden>
+          <h3>Oscilloscope settings</h3>
+          <div id="desktop-scope-settings"></div>
+          <div id="desktop-scope-probes"></div>
+          <button class="lab-button" type="button" data-scope-details-toggle aria-controls="desktop-scope-details" aria-expanded="false">Advanced settings and readings</button>
+          <div id="desktop-scope-details" hidden></div>
+        </section>
       </div>
     </div>
       <div class="app-deck" id="workspace-results">
@@ -154,19 +167,22 @@
         </div>
         <div class="app-deck-body" hidden>
           <div id="deck-scope" class="app-deck-view" hidden><div class="workspace-scope" id="workspace-scope"><section class="scope-panel" id="scope-panel" aria-labelledby="scope-heading" hidden>
-    <header class="scope-heading"><h3 id="scope-heading" tabindex="-1">Oscilloscope</h3><span id="scope-status" role="status"></span><div class="tool-group"><button class="lab-button" data-workspace-expand-scope type="button" aria-controls="scope-plot" aria-pressed="false">Expand graph</button><button class="lab-button" data-workspace-hide-scope type="button" aria-label="Close">×</button></div></header>
+    <header class="scope-heading"><h3 id="scope-heading" tabindex="-1">Oscilloscope</h3><span id="scope-status" role="status"></span><div class="tool-group"><button class="lab-button" data-workspace-expand-scope type="button" aria-controls="scope-plot" aria-pressed="false"><span class="scope-label-mobile">Expand graph</span><span class="scope-label-focus">Focus Oscilloscope</span><span class="scope-label-return">Back to schematic</span></button><button class="lab-button" data-workspace-hide-scope type="button" aria-label="Close">×</button></div></header>
     <div class="workspace-scope-display"><svg id="scope-plot" role="img" aria-labelledby="scope-heading" aria-describedby="scope-axis"></svg>
-    <p class="scope-axis"><span id="scope-axis"></span><span id="scope-clipping" hidden>Trace exceeds scale. Increase Volt/div.</span></p></div>
-    <div class="workspace-scope-settings"><div class="scope-settings" role="group" aria-label="Oscilloscope settings">
-      <label>Time/div<select data-scope-field="timeDiv" id="scope-timeDiv"><option value="0.001">1 ms</option><option value="0.002">2 ms</option><option value="0.005">5 ms</option><option value="0.01">10 ms</option><option value="0.02">20 ms</option><option value="0.05">50 ms</option><option value="0.1">100 ms</option><option value="0.2">200 ms</option><option value="0.5">500 ms</option><option value="1">1 s</option><option value="2">2 s</option></select></label>
-      <label>CH1 Volt/div<select data-scope-field="ch1Div" id="scope-ch1Div"><option value="0.1">0.1 V</option><option value="0.2">0.2 V</option><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2">2 V</option><option value="5">5 V</option><option value="10">10 V</option></select></label><label>CH2 Volt/div<select data-scope-field="ch2Div" id="scope-ch2Div"><option value="0.1">0.1 V</option><option value="0.2">0.2 V</option><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2">2 V</option><option value="5">5 V</option><option value="10">10 V</option></select></label>
-      <label>Trigger source<select data-scope-field="trigger" id="scope-trigger"><option value="ch1">CH1</option><option value="ch2">CH2</option></select></label>
-      <label>Level (V)<input type="number" required min="-36" max="36" step="any" id="scope-level" data-scope-field="level"></label>
-      <label>Trigger edge<select data-scope-field="edge" id="scope-edge"><option value="rising">Rising</option><option value="falling">Falling</option></select></label>
-    </div><fieldset class="scope-cursors"><legend>Time cursors</legend>
+    <div class="scope-axis"><span id="scope-axis"></span><span id="scope-clipping" hidden>Trace exceeds scale. Increase Volt/div.</span>
+      <div class="scope-quick-readings" aria-label="Channel readings"><div class="scope-channel ch1"><strong>CH1</strong><span id="scope-quick-vpp-ch1">—</span><span id="scope-quick-frequency-ch1">—</span></div><div class="scope-channel ch2"><strong>CH2</strong><span id="scope-quick-vpp-ch2">—</span><span id="scope-quick-frequency-ch2">—</span></div></div>
+    </div></div>
+    <div id="scope-focus-cursors" hidden></div>
+    <div id="mobile-scope-settings"><div class="workspace-scope-settings" id="scope-settings-content"><div class="scope-settings" role="group" aria-label="Oscilloscope settings">
+      <label class="scope-basic">Time/div<select data-scope-field="timeDiv" id="scope-timeDiv"><option value="0.001">1 ms</option><option value="0.002">2 ms</option><option value="0.005">5 ms</option><option value="0.01">10 ms</option><option value="0.02">20 ms</option><option value="0.05">50 ms</option><option value="0.1">100 ms</option><option value="0.2">200 ms</option><option value="0.5">500 ms</option><option value="1">1 s</option><option value="2">2 s</option></select></label>
+      <label class="scope-advanced scope-scale">CH1 Volt/div<select data-scope-field="ch1Div" id="scope-ch1Div"><option value="0.1">0.1 V</option><option value="0.2">0.2 V</option><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2">2 V</option><option value="5">5 V</option><option value="10">10 V</option></select></label><label class="scope-advanced scope-scale">CH2 Volt/div<select data-scope-field="ch2Div" id="scope-ch2Div"><option value="0.1">0.1 V</option><option value="0.2">0.2 V</option><option value="0.5">0.5 V</option><option value="1">1 V</option><option value="2">2 V</option><option value="5">5 V</option><option value="10">10 V</option></select></label>
+      <label class="scope-basic">Trigger source<select data-scope-field="trigger" id="scope-trigger"><option value="ch1">CH1</option><option value="ch2">CH2</option></select></label>
+      <label class="scope-advanced">Level (V)<input type="number" required min="-36" max="36" step="any" id="scope-level" data-scope-field="level"></label>
+      <label class="scope-advanced">Trigger edge<select data-scope-field="edge" id="scope-edge"><option value="rising">Rising</option><option value="falling">Falling</option></select></label>
+    </div><fieldset class="scope-cursors scope-advanced"><legend>Time cursors</legend>
       <label>A<input type="range" min="0" max="1" step="0.001" id="scope-cursorA" data-scope-field="cursorA"></label><label>B<input type="range" min="0" max="1" step="0.001" id="scope-cursorB" data-scope-field="cursorB"></label>
-      <output id="scope-delta" aria-live="polite"></output></fieldset></div>
-    <div class="scope-measurements"><div class="scope-channel ch1"><h4>CH1</h4>
+      <output id="scope-delta" aria-live="polite"></output></fieldset></div></div>
+    <div id="mobile-scope-details"><div id="scope-details-content"><div class="scope-measurements"><div class="scope-channel ch1"><h4>CH1</h4>
       <dl><div><dt>Vpp</dt><dd id="scope-vpp-ch1">—</dd></div><div><dt>Period</dt><dd id="scope-period-ch1">—</dd></div>
       <div><dt>Frequency</dt><dd id="scope-frequency-ch1">—</dd></div>
       <div><dt>Vmin</dt><dd id="scope-min-ch1">—</dd></div>
@@ -183,15 +199,15 @@
       <dt>Rising edge</dt><dd id="scope-input-rising">—</dd>
       <dt>Falling edge</dt><dd id="scope-input-falling">—</dd>
       <dt>Hysteresis width</dt><dd id="scope-hysteresis">—</dd>
-    </dl></section>
-  </section></div><div id="app-scope-tools"><div class="scope-tools"><button class="lab-button" type="button" data-action="scope-toggle" aria-expanded="false" aria-controls="scope-panel scope-probes">Oscilloscope</button>
+    </dl></section></div></div>
+  </section></div><div id="mobile-scope-probes"><div id="app-scope-tools"><div class="scope-tools"><button class="lab-button" type="button" data-action="scope-toggle" aria-expanded="false" aria-controls="scope-panel scope-probes">Oscilloscope</button>
     <div id="scope-probes" class="scope-probes" hidden><div class="scope-lead ch1"><strong>CH1</strong><span id="scope-pin-ch1"></span>
         <button class="lab-button" data-tool="scope-ch1" aria-pressed="false" type="button"><span>Place CH1</span></button>
         <button class="lab-button scope-detach" data-action="scope-remove-ch1" type="button" aria-label="Disconnect CH1">×</button></div><div class="scope-lead ch2"><strong>CH2</strong><span id="scope-pin-ch2"></span>
         <button class="lab-button" data-tool="scope-ch2" aria-pressed="false" type="button"><span>Place CH2</span></button>
         <button class="lab-button scope-detach" data-action="scope-remove-ch2" type="button" aria-label="Disconnect CH2">×</button></div><div class="scope-lead reference"><strong>Reference</strong><span id="scope-pin-reference"></span>
         <button class="lab-button" data-tool="scope-reference" aria-pressed="false" aria-label="Place Reference" type="button"><span>Place REF</span></button>
-        <button class="lab-button scope-detach" data-action="scope-remove-reference" type="button" aria-label="Disconnect Reference">×</button></div></div><button class="lab-button" data-workspace-view-scope type="button">View graph</button></div></div></div>
+        <button class="lab-button scope-detach" data-action="scope-remove-reference" type="button" aria-label="Disconnect Reference">×</button></div></div><button class="lab-button" data-workspace-view-scope type="button">View graph</button></div></div></div></div>
           <div id="deck-sketch" class="app-deck-view" hidden><section class="sketch-panel" id="sketch-panel" aria-label="Sketch editor" hidden>
     <div class="sketch-head">
       <label for="sketch-board">Target board</label><select id="sketch-board"></select>
@@ -376,8 +392,8 @@
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
 
-<script type="module" src="/lab-assets/fcd0f36eeb96/site-search.mjs"></script>
-<script type="module" src="/lab-assets/fcd0f36eeb96/lab.mjs"></script>
-<script type="module" src="/lab-assets/fcd0f36eeb96/example-shelf.mjs"></script>
+<script type="module" src="/lab-assets/0db9973a0063/site-search.mjs"></script>
+<script type="module" src="/lab-assets/0db9973a0063/lab.mjs"></script>
+<script type="module" src="/lab-assets/0db9973a0063/example-shelf.mjs"></script>
 </body>
 </html>
