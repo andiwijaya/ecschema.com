@@ -14,6 +14,9 @@ export const svg = (tag, attributes = {}, content) => {
 
 const pinOffsets = {
   battery: { p: [-48, 0], n: [48, 0] },
+  rechargeable: { p: [-48, 0], n: [48, 0] },
+  'solar-panel': { p: [-48, 0], n: [48, 0] },
+  'solar-charger': { in: [-65, 0], out: [65, 0], low: [0, 60] },
   generator: { p: [-48, 0], n: [48, 0] },
   resistor: { a: [-48, 0], b: [48, 0] },
   switch: { a: [-48, 0], b: [48, 0] },
@@ -184,8 +187,15 @@ function currentArrow(line, current) {
 
 function drawSymbol(c) {
   const group = svg('g', { transform: `rotate(${c.rotation})` });
-  if (c.type === 'battery') {
+  if (c.type === 'battery' || c.type === 'rechargeable') {
     group.append(path('M -48 0 H -8 M 8 0 H 48 M -8 -18 V 18 M 8 -11 V 11'));
+    if (c.type === 'rechargeable') group.append(path('M -25 21 A 27 27 0 0 0 25 21 M 15 22 L 25 21 L 24 31'));
+  } else if (c.type === 'solar-panel') {
+    group.append(path('M -48 0 H -25 M 25 0 H 48 M -25 -22 H 25 V 22 H -25 Z M -8 -22 V 22 M 8 -22 V 22 M -25 0 H 25'));
+  } else if (c.type === 'solar-charger') {
+    group.append(path('M -65 0 H -47 M 47 0 H 65 M 0 31 V 60'));
+    group.append(svg('rect', { x: -47, y: -31, width: 94, height: 62, rx: 5, class: 'symbol-path ic-shape' }));
+    group.append(svg('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'ic-mark' }, 'CC/CV'));
   } else if (c.type === 'generator') {
     group.append(path('M -48 0 H -21 M 21 0 H 48 M -21 0 A 21 21 0 1 0 21 0 A 21 21 0 1 0 -21 0'));
     const icon = { sine: 'M -14 0 C -7 -19 7 19 14 0', square: 'M -14 8 H -7 V -8 H 7 V 8 H 14', triangle: 'M -14 7 L -7 -7 L 7 7 L 14 -7' };
@@ -305,17 +315,19 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     group.append(svg('rect', { ...bounds, rx: 10, class: 'part-target', transform: `rotate(${c.rotation})` }), drawSymbol(c));
     if (c.type === 'relay') updateRelay(group, measurement);
     if (integratedTypes.includes(c.type)) updateIC(group, measurement);
-    if (c.type === 'battery') for (const [position, sign] of [[-26, '+'], [26, '−']]) {
+    const polarityShift = c.type === 'battery' ? 26 : 31;
+    if (['battery', 'rechargeable', 'solar-panel'].includes(c.type)) for (const [position, sign] of [[-polarityShift, '+'], [polarityShift, '−']]) {
       const [x, y] = offsets(position, c.rotation === 180 ? 16 : -16, c.rotation);
       group.append(svg('text', { x, y, class: 'polarity-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, sign));
     }
     const side = c.rotation % 180 !== 0;
     const transistor = ['npn', 'pnp', 'mosfet'].includes(c.type);
-    const source = ['battery', 'generator'].includes(c.type);
+    const source = ['battery', 'generator', 'rechargeable', 'solar-panel'].includes(c.type);
     const label = micro ? { x: 0, y: side ? -69 : -92, 'text-anchor': 'middle' }
       : side ? { x: source ? -28 : 22, y: -5, 'text-anchor': source ? 'end' : 'start' }
       : { x: transistor ? 43 : 0, y: c.type === 'ground' || c.type === 'led' ? 28 : transistor ? 2
-        : c.type === 'timer555' ? -91 : integratedTypes.includes(c.type) ? -46 : ['changeover', 'generator'].includes(c.type) ? -32 : -22,
+        : c.type === 'timer555' ? -91 : integratedTypes.includes(c.type) ? -46
+          : c.type === 'solar-charger' ? -40 : ['changeover', 'generator'].includes(c.type) ? -32 : -22,
         'text-anchor': transistor ? 'start' : 'middle' };
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
     const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? formatQuantity(c.volts ?? 12, 'V', lang)
@@ -341,7 +353,8 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const transistor = owner?.type === 'npn' || owner?.type === 'pnp';
     const changeover = owner?.type === 'changeover';
     const magneticPins = magneticStrings[lang].pins[owner?.type];
-    const integratedPins = icPinNames[owner?.type] ?? (logicTypes.includes(owner?.type) ? icPinNames.logic : null);
+    const integratedPins = icPinNames[owner?.type] ?? (logicTypes.includes(owner?.type) ? icPinNames.logic
+      : owner?.type === 'solar-charger' ? { in: 'IN+', out: 'BAT+', low: 'GND' } : null);
     const boardPin = owner && Object.hasOwn(boards, owner.type) ? boardPinLabel(owner.type, pin) : null;
     const pinNames = polarized ? { a: t.anode, k: t.cathode } : transistor ? { b: t.base, c: t.collector, e: t.emitter }
       : changeover ? { a: t.chargeTerminal, b: t.dischargeTerminal, c: t.commonTerminal } : magneticPins ?? integratedPins;

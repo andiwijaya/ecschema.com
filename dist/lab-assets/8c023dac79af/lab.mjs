@@ -20,6 +20,9 @@ import { boardLimit, boardPinLabel, boards, compileBoard, hasBoards } from './bo
 import { bjtTypes } from './semiconductors.mjs';
 import { initializeWorkspace } from './workspace.mjs';
 import { clearDraft, readDraft, writeDraft } from './lab-draft.mjs';
+import { hasSolarCharge, solarSpeeds, validInitialSoc, validIrradiance } from './solar-charge.mjs';
+import { solarView } from './solar-view.mjs';
+import { solarStrings } from './solar-strings.mjs';
 import './share.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -48,7 +51,8 @@ const state = {
   circuit: templateCircuit(defaultLesson.slug, language, { assembly: courseAssembly }), lesson: courseAssembly ? null : defaultLesson.slug,
   camera: null, selection: null, tool: null, pending: null, showCurrent: false,
   simulation: defaultLesson.type && !defaultLesson.transient && !troubleshooting ? 'running' : 'ready', result: null, solveError: false, past: [], future: [],
-  meterOpen: Boolean(!troubleshooting && !defaultLesson.instrument && (defaultLesson.transient || defaultLesson.type === 'bjt')),
+  meterOpen: Boolean(!troubleshooting && !defaultLesson.instrument && defaultLesson.type !== 'solar' &&
+    (defaultLesson.transient || defaultLesson.type === 'bjt')),
   scopeOpen: Boolean(defaultLesson.instrument && !troubleshooting),
   soundEnabled: false, soundUnavailable: false, dirty: false
 };
@@ -58,12 +62,13 @@ let draftError = false;
 let savedDocument = null;
 let transient = new TransientRun();
 let transientTimer = null;
+let solarSpeed = 60;
 const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
 const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
 const hasMagnetic = circuit => circuit.components.some(item => magneticTypes.includes(item.type));
 const hasTimer = circuit => circuit.components.some(item => item.type === 'timer555');
 const hasBjt = circuit => circuit.components.some(item => bjtTypes.includes(item.type));
-const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit) || hasBoards(circuit));
+const usesTime = circuit => Boolean(circuit.scope || hasCapacitor(circuit) || hasGenerator(circuit) || hasMagnetic(circuit) || hasTimer(circuit) || hasBoards(circuit) || hasSolarCharge(circuit));
 let sketchBoardId = '';
 const drafts = new Map();
 const draftKey = id => `${state.circuit.id}:${id}`;
@@ -76,6 +81,22 @@ const clockRefreshMilliseconds = 500;
 let displayedClockMilliseconds = 0;
 const eventFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
 const renderChart = troubleshooting ? null : transientChart($('#transient-panel'), language);
+const renderSolar = troubleshooting ? null : solarView($('#solar-results'), $('#solar-summary'), language, {
+  configure(irradiance, initialSoc) {
+    const panel = state.circuit.components.find(item => item.type === 'solar-panel');
+    const battery = state.circuit.components.find(item => item.type === 'rechargeable');
+    if (!panel || !validIrradiance(irradiance)) return;
+    const applyInitial = battery && state.simulation === 'ready' && validInitialSoc(initialSoc);
+    if (panel.irradiance === irradiance && (!applyInitial || battery.initialSoc === initialSoc)) return;
+    change(() => {
+      panel.irradiance = irradiance;
+      if (applyInitial) battery.initialSoc = initialSoc;
+    });
+  },
+  setLoad(closed) { setSwitch(state.circuit.components.find(item => item.type === 'switch'), closed); },
+  setSpeed(value) { if (solarSpeeds.includes(value)) solarSpeed = value; },
+  reset() { actions.reset(); }
+});
 const renderScope = troubleshooting ? null : scopeView($('#scope-panel'), $('.scope-tools'), language, (key, value, live) => {
   if (live) { state.circuit.scope[key] = value; renderInstruments(); }
   else change(() => { state.circuit.scope[key] = value; }, { recalc: false });
@@ -157,9 +178,10 @@ function reportSimulation(marker, restored) {
 
 function advanceTime(milliseconds) {
   try {
-    const { result, advanced } = transient.advance(state.circuit, milliseconds);
+    const { result, advanced, solarCompleted } = transient.advance(state.circuit, milliseconds, { solarSpeed });
     state.result = result;
     if (!advanced) state.simulation = 'stopped';
+    if (solarCompleted) document.dispatchEvent(new CustomEvent('ecschema-solar-complete'));
   } catch (error) {
     state.result = null;
     state.solveError = true;
@@ -189,7 +211,9 @@ function advanceTime(milliseconds) {
 
 function syncTimer() {
   const running = isTransient() && state.simulation === 'running';
-  if (running && transientTimer === null) transientTimer = setInterval(() => advanceTime(sampleMilliseconds), sampleMilliseconds);
+  if (running && transientTimer === null) transientTimer = setInterval(() => {
+    if (!document.hidden || !hasSolarCharge(state.circuit)) advanceTime(sampleMilliseconds);
+  }, sampleMilliseconds);
   if (!running && transientTimer !== null) { clearInterval(transientTimer); transientTimer = null; }
 }
 
@@ -293,7 +317,8 @@ function updateTimeControls({ tick = false } = {}) {
   start.disabled = running;
   pause.disabled = !running;
   pause.textContent = troubleshooting ? t.stop : tr.pause;
-  $('[data-action=reset]').textContent = active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
+  $('[data-action=reset]').textContent = hasSolarCharge(state.circuit) ? solarStrings[language].reset
+    : active ? hasCapacitor(state.circuit) ? tr.reset : sc.reset : t.reset;
   if (troubleshooting) return;
   start.textContent = state.simulation === 'stopped' && active ? (language === 'id' ? 'Lanjut' : 'Resume') : t.start;
   const appClock = $('#app-clock');
@@ -414,6 +439,8 @@ function renderDraft() {
 
 function renderInstruments() {
   if (troubleshooting) return;
+  renderSolar({ active: hasSolarCharge(state.circuit), circuit: state.circuit, result: state.result,
+    run: transient.solarRun, simulation: state.simulation, solarSpeed });
   renderSketch();
   renderRelayMonitor();
   renderICMonitor();
@@ -943,7 +970,8 @@ function renderStatus() {
   else if (warnings.length) {
     const list = element('ul');
     for (const warning of warnings) {
-      const message = t[warning.code === 'ground' ? 'groundWarning' : warning.code];
+      const message = t[warning.code === 'ground' ? 'groundWarning' : warning.code] ??
+        solarStrings[language].diagnostics[warning.code] ?? t.simulationError;
       const row = element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? ''));
       if (!troubleshooting && state.circuit.components.some(item => item.id === warning.id)) {
         row.append(' ', button(language === 'id' ? `Lihat ${warning.id}` : `Show ${warning.id}`, () => {
@@ -973,9 +1001,10 @@ function remember(before) {
 
 function change(mutate, { recalc = true, marker = null, trackDraft = true } = {}) {
   const wasTransient = isTransient();
+  const wasSolar = hasSolarCharge(state.circuit);
   const before = troubleshooting ? null : record();
   if (mutate() === false) return false;
-  if (wasTransient && !isTransient()) transient = new TransientRun();
+  if ((wasTransient && !isTransient()) || (wasSolar && !hasSolarCharge(state.circuit))) transient = new TransientRun();
   if (before) {
     remember(before);
     if (trackDraft) { state.dirty = true; storeDraft(); }
@@ -1016,6 +1045,7 @@ function load(circuit, lesson = null, meterOpen = Boolean(circuit.meter), simula
   change(() => {
     drafts.clear();
     transient = new TransientRun();
+    solarSpeed = 60;
     Object.assign(state, { circuit, lesson, meterOpen, scopeOpen: recovered?.scopeOpen ?? Boolean(circuit.scope), selection: null, pending: null, tool: null, camera: circuitBounds(circuit), simulation, dirty: Boolean(recovered) });
   }, { trackDraft: false });
 }

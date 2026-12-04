@@ -10,6 +10,7 @@ import { buildSpeakerExample, speakerAssemblySlug, speakerTemplates } from './sp
 import { amplifierAssemblySlug, amplifierCourseTemplates, buildAmplifierCourseExample } from './amplifier-course-templates.mjs';
 import { classABSlug, classABTemplates, buildPushPull } from './class-ab-templates.mjs';
 import { buildSoundSystem, soundSystemSlug, soundSystemTemplates } from './sound-system-templates.mjs';
+import { buildSolarExample, solarTemplate } from './solar-template.mjs';
 
 export const templates = [
   {
@@ -127,6 +128,7 @@ export const templates = [
   },
   ...icTemplates,
   ...powerTemplates,
+  solarTemplate,
   ...boardTemplates,
   ...transistorTemplates,
   ...radioTemplates,
@@ -150,6 +152,11 @@ export function templateCircuit(slug, language = 'en', { assembly = false } = {}
   };
   const join = (id, x, y) => { circuit.junctions.push({ id, x, y }); return `@${id}`; };
   const line = (...points) => points.slice(1).forEach((point, i) => wire(circuit, points[i], point));
+  if (lesson === solarTemplate) {
+    const toggle = buildSolarExample({ add, join, line });
+    circuit.components.find(item => item.id === toggle).closed = false;
+    return circuit;
+  }
   if (lesson.type === 'radio') {
     const layout = { add, join, line };
     if (assembly && lesson.slug === 'radio-mw-am') {

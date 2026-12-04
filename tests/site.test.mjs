@@ -178,7 +178,8 @@ test('bilingual sitemap, article share and example deep links agree', () => {
       const example = `/${lang}/lab/?circuit=${slug}`;
       const html = read(`${article.slice(1)}index.html`);
       assert.ok(sitemap.includes(`<loc>${site}${article}</loc>`));
-      assert.ok(html.includes(`data-share="${article}"`));
+      const share = html.match(/data-share="([^"]+)"/)?.[1];
+      assert.equal(new URL(share, site).href, site + article);
       assert.ok(html.includes(`href="${example}"`));
       assert.ok(read(`${lang}/lab/index.html`).includes(`data-share="${example}"`));
     }
