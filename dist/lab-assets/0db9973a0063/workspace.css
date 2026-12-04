@@ -633,3 +633,147 @@
   #workbench .workspace-right:not(:has(.workspace-meter-fold:not([hidden]))) { grid-area: 1 / 2; width: auto; max-height: none; border-radius: 0; }
   #workbench[data-deck-open] .workspace-cue:has(#canvas-instruction:not([data-active])):not(:has(button:not([hidden]))) { display: none; }
 }
+
+.scope-label-focus, .scope-label-return, .scope-quick-readings, .tool-label-short { display: none; }
+#mobile-scope-details { grid-column: 1 / -1; }
+
+@media (min-width: 901px) {
+  #workbench .app-deck-bar [data-workspace-deck=scope] { display: none; }
+  #workbench [data-scope-open][aria-expanded=true] { background: var(--lab-teal); border-color: var(--lab-teal); color: white; }
+
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .lab-layout {
+    grid-template-columns: auto minmax(0, 1fr) clamp(272px, 23vw, 340px);
+  }
+  #workbench[data-scope-layout=split] .lab-layout { grid-template-rows: var(--schematic-height) 8px minmax(0, 1fr); }
+  #workbench[data-scope-layout=tabs] .lab-layout { grid-template-rows: 34px minmax(0, 1fr); }
+  #workbench[data-scope-layout=focus] .lab-layout { grid-template-rows: minmax(0, 1fr); }
+  #workbench[data-scope-layout=focus] .workspace-left { display: none; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .workspace-left { grid-row: 1 / -1; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .workspace-right {
+    grid-row: 1 / -1;
+    width: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .workspace-right :is(#workspace-instruments, .inspector) {
+    flex: none;
+    overflow: visible;
+  }
+  #workbench[data-scope-layout=tabs] .canvas-panel, #workbench[data-scope-layout=tabs] #desktop-scope-view { grid-area: 2 / 2; }
+  #workbench[data-scope-layout=split] #desktop-scope-view { grid-area: 3 / 2; }
+  #workbench[data-scope-layout=focus] #desktop-scope-view { grid-area: 1 / 1 / 2 / 3; }
+
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .canvas-panel { position: relative; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .canvas-header { padding: 3px 8px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .canvas-header .lab-button { min-height: 28px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .workspace-cue:not(:has(#canvas-instruction[data-active], button:not([hidden]))) { display: none; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) .canvas-footer {
+    position: absolute;
+    inset: auto auto 0 0;
+    background: var(--lab-board);
+    font-size: .75rem;
+  }
+  .scope-view-switch { display: flex; align-items: stretch; grid-area: 1 / 2; gap: 4px; padding: 2px 8px; background: var(--app-frame); }
+  .scope-view-switch .lab-button { min-height: 0; padding: 2px 9px; }
+  .scope-divider {
+    grid-area: 2 / 2;
+    display: grid;
+    place-items: center;
+    cursor: ns-resize;
+    touch-action: none;
+    background: var(--app-frame);
+  }
+  .scope-divider::before { content: ''; width: 46px; height: 4px; border-radius: 3px; background: #6f8589; }
+  #workbench .scope-divider:focus-visible { outline-offset: -2px; background: #d7eeea; }
+
+  #desktop-scope-view, #desktop-scope-view :is(#deck-scope, #workspace-scope) { min-height: 0; height: 100%; min-width: 0; }
+  #workbench #desktop-scope-view #scope-panel {
+    height: 100%;
+    min-height: 0;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 3px;
+    padding: 3px 10px 4px;
+  }
+  #workbench[data-scope-layout=focus] #desktop-scope-view #scope-panel { grid-template-rows: auto minmax(0, 1fr) auto; }
+  #desktop-scope-view :is(#mobile-scope-settings, #mobile-scope-details, #mobile-scope-probes) { display: none; }
+  #desktop-scope-view .scope-heading { flex-wrap: nowrap; align-items: center; padding: 0; }
+  #desktop-scope-view .scope-heading .lab-button { min-height: 28px; padding: 2px 8px; font-size: .82rem; }
+  #desktop-scope-view :is([data-workspace-hide-scope], .scope-label-mobile) { display: none; }
+  #desktop-scope-view .scope-label-focus, #workbench[data-scope-layout=focus] #desktop-scope-view .scope-label-return { display: inline; }
+  #workbench[data-scope-layout=focus] #desktop-scope-view .scope-label-focus { display: none; }
+  #workbench[data-scope-layout=focus] #desktop-scope-view .scope-heading .tool-group { order: -1; }
+  #workbench[data-scope-layout=focus] #desktop-scope-view #scope-status { margin-inline-start: auto; }
+  #desktop-scope-view .workspace-scope-display { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  #workbench #desktop-scope-view #scope-plot { display: block; height: 100%; min-height: 0; margin: 0; border-radius: 3px; }
+  #desktop-scope-view .scope-axis { margin: 0; font-size: .72rem; line-height: 16px; }
+  #desktop-scope-view .scope-quick-readings { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; }
+  .scope-quick-readings .scope-channel { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font-size: .8rem; }
+  .scope-quick-readings .ch1 strong { color: #ffcf76; }
+  .scope-quick-readings .ch2 strong { color: #8fddfd; }
+  #scope-focus-cursors .scope-cursors { min-width: 0; margin: 0; padding: 0 8px 3px; }
+
+  #desktop-scope-controls { flex: none; padding: 4px 9px 8px; border-top: 1px solid var(--app-line); color: var(--app-ink); }
+  #desktop-scope-controls h3 { margin: 2px 0 5px; font-size: .9rem; }
+  #desktop-scope-controls .scope-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  #desktop-scope-controls :is(.scope-settings label, .scope-cursors, .scope-lead span) { color: var(--app-ink); }
+  #desktop-scope-controls :is(.scope-settings input, .scope-settings select) {
+    min-width: 0;
+    width: 100%;
+    min-height: 28px;
+    padding: 2px 4px;
+    background: white;
+    color: var(--app-ink);
+    border-color: var(--app-line);
+  }
+  #desktop-scope-controls:not([data-show-details]) .scope-advanced, #desktop-scope-controls [data-action=scope-toggle], #workbench #desktop-scope-controls [data-workspace-view-scope] { display: none; }
+  #workbench[data-scope-layout=focus] #desktop-scope-controls .scope-scale { display: grid; }
+  #desktop-scope-controls :is(#app-scope-tools, .scope-tools) { margin: 0; padding: 0; border: 0; background: transparent; color: var(--app-ink); }
+  #desktop-scope-controls #scope-probes { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 4px 0; }
+  #desktop-scope-controls .scope-lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    min-width: 0;
+    gap: 4px;
+    padding: 2px 4px;
+    border-color: var(--app-line);
+    background: white;
+  }
+  #desktop-scope-controls .scope-lead > :is(strong, span) { grid-column: auto; }
+  #desktop-scope-controls .scope-lead strong { padding: 1px 3px; border-radius: 3px; color: #172b2e; font-size: .75rem; }
+  #desktop-scope-controls .scope-lead.ch1 strong { background: #ffcf76; }
+  #desktop-scope-controls .scope-lead.ch2 strong { background: #8fddfd; }
+  #desktop-scope-controls .scope-lead.reference strong { background: #b5f1ce; }
+  #desktop-scope-controls .scope-lead span { overflow-wrap: anywhere; font-size: .73rem; }
+  #desktop-scope-controls .lab-button, [data-scope-adjust-meter] { min-height: 26px; padding: 2px 5px; font-size: .74rem; }
+  #desktop-scope-controls .scope-lead .lab-button { background: white; border-color: var(--app-line); color: var(--app-ink); }
+  #desktop-scope-controls .scope-lead .lab-button[aria-pressed=true] { background: #d6f4e9; border-color: var(--lab-teal); }
+  #desktop-scope-details .scope-measurements { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel-reading .meter-summary { padding: 4px 8px 0; gap: 1px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel-reading #meter-value { padding: 3px 4px; font-size: 1.42rem; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px;
+    padding: 4px 8px;
+  }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel :is(.meter-settings, .meter-leads, .meter-help) { grid-column: 1 / -1; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-help { order: 3; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-pair-action { margin: 0; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel #meter-placement,
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel-reading .meter-summary[data-status=missing-probes] #meter-status { display: none; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel :is(.meter-settings, .meter-leads) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-settings select { min-height: 28px; padding: 2px; font-size: .78rem; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel :is(.meter-help, .meter-com) { margin: 1px 0; font-size: .71rem; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-leads { margin-top: 3px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-lead { gap: 2px; padding: 3px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .lab-button { min-height: 28px; padding: 2px 4px; font-size: .74rem; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-detach { width: 24px; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-lead-point { font-size: .75rem; line-height: 1.2; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .tool-label-full { display: none; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .tool-label-short { display: inline; }
+  #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-panel-footer { min-height: 18px; margin: 1px 0; font-size: .75rem; }
+  [data-scope-adjust-meter] { margin: 3px 8px; }
+}

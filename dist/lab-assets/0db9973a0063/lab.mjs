@@ -1520,6 +1520,7 @@ const actions = {
   'cancel-tool': () => { state.tool = null; state.pending = null; render(); board.focus({ preventScroll: true }); },
   'meter-place-pair': event => {
     state.meterOpen = true;
+    workspace?.prepareProbe();
     chooseTool('meter-pair-red');
     if (event.detail === 0 && activeMeterLead()) board.querySelector('[data-pin]')?.focus({ preventScroll: true });
   },
@@ -1550,6 +1551,7 @@ $('[data-workspace-hide-scope]')?.addEventListener('click', () => {
   workspace.closeDeck();
 });
 for (const control of document.querySelectorAll('[data-tool]')) control.addEventListener('click', event => {
+  if (/^(meter|scope)-/.test(control.dataset.tool) && control.dataset.tool !== state.tool) workspace?.prepareProbe();
   chooseTool(control.dataset.tool);
   if ((activeMeterLead() || activeScopeLead()) && event.detail === 0) board.querySelector('[data-pin]')?.focus();
 });

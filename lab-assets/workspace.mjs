@@ -50,6 +50,124 @@ function filterItems(input, items, empty, category, afterFilter) {
   return filter;
 }
 
+function desktopScopeLayout(workspace, layout, canvas) {
+  const $ = selector => workspace.querySelector(selector);
+  const view = $('#desktop-scope-view');
+  const controls = $('#desktop-scope-controls');
+  const scopeDeck = $('#deck-scope');
+  const deckHome = scopeDeck.parentElement;
+  const switcher = $('.scope-view-switch');
+  const tabs = [...switcher.querySelectorAll('[data-scope-view]')];
+  const divider = $('[data-scope-divider]');
+  const settings = $('#scope-settings-content');
+  const cursors = settings.querySelector('.scope-cursors');
+  const focusCursors = $('#scope-focus-cursors');
+  const details = $('#desktop-scope-details');
+  const detailsToggle = $('[data-scope-details-toggle]');
+  const meterAdjust = $('[data-scope-adjust-meter]');
+  const meter = $('#meter-panel');
+  const placements = [
+    [scopeDeck, view, deckHome],
+    [settings, $('#desktop-scope-settings'), $('#mobile-scope-settings')],
+    [$('#app-scope-tools'), $('#desktop-scope-probes'), $('#mobile-scope-probes')],
+    [$('#scope-details-content'), details, $('#mobile-scope-details')]
+  ];
+  const move = (node, parent) => { if (node.parentElement !== parent) parent.append(node); };
+  const minimumSchematic = 290;
+  const minimumScope = 213;
+  const dividerHeight = 8;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  let active = false;
+  let focus = false;
+  let meterOpen = false;
+  let graphTab = true;
+  let showDetails = false;
+  let showMeterSettings = false;
+  let ratio = 0.55;
+
+  function render() {
+    const height = layout.clientHeight;
+    const short = height < minimumSchematic + minimumScope + dividerHeight;
+    const showGraph = active && (focus || !short || graphTab);
+    const showSchematic = !active || (!focus && (!short || !graphTab));
+    const split = active && !short && !focus;
+    const limit = Math.max(minimumSchematic, height - minimumScope - dividerHeight);
+    const schematicHeight = clamp(Math.round(height * ratio), minimumSchematic, limit);
+    const activeElement = document.activeElement;
+    const hadScopeFocus = scopeDeck.contains(activeElement) || controls.contains(activeElement) || activeElement === divider;
+
+    workspace.dataset.scopeLayout = !active ? '' : focus ? 'focus' : short ? 'tabs' : 'split';
+    for (const [node, desktop, mobile] of placements) move(node, active ? desktop : mobile);
+    move(cursors, active && focus ? focusCursors : settings);
+    focusCursors.hidden = !active || !focus;
+    canvas.hidden = !showSchematic;
+    view.hidden = !showGraph;
+    switcher.hidden = !active || !short || focus;
+    divider.hidden = !split;
+    controls.hidden = !active;
+    layout.style.setProperty('--schematic-height', `${schematicHeight}px`);
+    divider.setAttribute('aria-valuemin', String(minimumSchematic));
+    divider.setAttribute('aria-valuemax', String(limit));
+    divider.setAttribute('aria-valuenow', String(schematicHeight));
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String((tab.dataset.scopeView === 'graph') === graphTab));
+
+    details.hidden = !showDetails;
+    controls.toggleAttribute('data-show-details', showDetails);
+    detailsToggle.setAttribute('aria-expanded', String(showDetails));
+    const compactMeter = active && (short || focus) && meterOpen;
+    meterAdjust.hidden = !compactMeter;
+    meter.hidden = compactMeter && !showMeterSettings;
+    meterAdjust.setAttribute('aria-expanded', String(compactMeter && showMeterSettings));
+
+    if (active && hadScopeFocus && (document.activeElement !== activeElement || !activeElement.getClientRects().length)) {
+      const fallback = switcher.hidden ? $('[data-workspace-expand-scope]') : tabs[Number(graphTab)];
+      const target = activeElement.getClientRects().length ? activeElement : fallback;
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function resize(value) {
+    const height = layout.clientHeight;
+    ratio = clamp(value, minimumSchematic, height - minimumScope - dividerHeight) / height;
+    render();
+  }
+
+  let drag = null;
+  divider.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    drag = { id: event.pointerId, y: event.clientY, height: Number(divider.getAttribute('aria-valuenow')) };
+    divider.setPointerCapture(event.pointerId);
+  });
+  divider.addEventListener('pointermove', event => {
+    if (event.pointerId === drag?.id) resize(drag.height + event.clientY - drag.y);
+  });
+  divider.addEventListener('lostpointercapture', () => { drag = null; });
+  divider.addEventListener('keydown', event => {
+    const current = Number(divider.getAttribute('aria-valuenow'));
+    const sizes = { ArrowUp: current - 16, ArrowDown: current + 16, Home: minimumSchematic, End: layout.clientHeight };
+    if (!Object.hasOwn(sizes, event.key)) return;
+    event.preventDefault();
+    resize(sizes[event.key]);
+  });
+  for (const tab of tabs) tab.addEventListener('click', () => { graphTab = tab.dataset.scopeView === 'graph'; render(); });
+  detailsToggle.addEventListener('click', () => { showDetails = !showDetails; render(); });
+  meterAdjust.addEventListener('click', () => { showMeterSettings = !showMeterSettings; render(); });
+  new ResizeObserver(() => { if (active) render(); }).observe(layout);
+
+  return {
+    update(open, expanded, measure) {
+      if (!active && open) graphTab = true;
+      if (!open) showDetails = showMeterSettings = false;
+      active = open;
+      focus = expanded;
+      meterOpen = measure;
+      render();
+    },
+    exposeSchematic() { graphTab = false; },
+    get schematicHidden() { return canvas.hidden; }
+  };
+}
+
 export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, preferScope }) {
   const compact = matchMedia('(max-width: 900px)');
   const canvas = workspace.querySelector('.canvas-panel');
@@ -76,6 +194,8 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   const deck = workspace.querySelector('.app-deck-body');
   const deckButtons = [...workspace.querySelectorAll('[data-workspace-deck]')];
   const scope = workspace.querySelector('#workspace-scope');
+  const scopeOpenButton = workspace.querySelector('[data-scope-open]');
+  const scopeLayout = desktopScopeLayout(workspace, workspace.querySelector('.lab-layout'), canvas);
   const partsQuery = workspace.querySelector('#parts-query');
   const menus = [...workspace.querySelectorAll('.app-menu')];
   const desktop = new Set(['parts']);
@@ -100,6 +220,8 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     const visible = compact.matches ? new Set(overlay ? [overlay] : []) : desktop;
     const folded = compact.matches && sidePanel === 'instruments' && meterFolded;
     const meterOpen = sidePanel === 'instruments' && !folded;
+    const shownOutput = compact.matches && sidePanel ? null : output;
+    const desktopScope = !compact.matches && shownOutput === 'scope';
     for (const [key, { button, panel }] of toggles) {
       if (key === 'practice') {
         panel.hidden = false;
@@ -116,8 +238,9 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     }
     left.hidden = !['controls', 'parts', 'explorer'].some(key => visible.has(key));
     for (const tab of left.querySelectorAll('[data-app-tab]')) tab.setAttribute('aria-pressed', String(visible.has(tab.dataset.appTab)));
-    right.hidden = !sidePanel;
+    right.hidden = !sidePanel && !desktopScope;
     rightBar.hidden = folded;
+    rightClose.hidden = !sidePanel;
     foldedMeter.hidden = !folded;
     const destination = meterOpen ? panelReading : canvasReading;
     if (reading.parentElement !== destination) destination.append(reading);
@@ -126,17 +249,19 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     adjustMeter.setAttribute('aria-expanded', String(meterOpen));
     for (const tab of rightTabs) tab.setAttribute('aria-pressed', String(sidePanel === tab.dataset.rightTab));
     workspace.dataset.sheet = overlay ?? '';
-    deck.hidden = !output;
-    workspace.toggleAttribute('data-deck-open', Boolean(output));
-    workspace.dataset.deck = output ?? '';
-    workspace.toggleAttribute('data-deck-expanded', expanded && output === 'scope');
-    scope.toggleAttribute('data-expanded', expanded && output === 'scope');
+    deck.hidden = !shownOutput || desktopScope;
+    workspace.toggleAttribute('data-deck-open', Boolean(shownOutput));
+    workspace.dataset.deck = shownOutput ?? '';
+    workspace.toggleAttribute('data-deck-expanded', expanded && shownOutput === 'scope' && !desktopScope);
+    scope.toggleAttribute('data-expanded', expanded && shownOutput === 'scope' && !desktopScope);
     for (const button of deckButtons) {
-      const active = output === button.dataset.workspaceDeck;
+      const active = shownOutput === button.dataset.workspaceDeck;
       button.setAttribute('aria-expanded', String(active));
       document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
     }
-    scope.querySelector('[data-workspace-expand-scope]').setAttribute('aria-pressed', String(expanded && output === 'scope'));
+    scopeOpenButton.setAttribute('aria-expanded', String(desktopScope));
+    scope.querySelector('[data-workspace-expand-scope]').setAttribute('aria-pressed', String(expanded && shownOutput === 'scope'));
+    scopeLayout.update(desktopScope, expanded, meterOpen);
     workspace.toggleAttribute('data-fullscreen', focusMode);
     fullscreen.setAttribute('aria-pressed', String(focusMode));
     enterLabel.hidden = focusMode;
@@ -195,7 +320,8 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     const previous = output;
     const closing = !next || (toggle && previous === next);
     const activeView = previous && document.getElementById('deck-' + previous);
-    const restore = closing && (activeView?.contains(document.activeElement) || document.activeElement.closest('[data-deck-close]'));
+    const restore = closing && (activeView?.contains(document.activeElement)
+      || document.activeElement.closest('[data-deck-close], #desktop-scope-controls, [data-scope-divider], .scope-view-switch'));
     output = closing ? null : next;
     if (origin && !closing) deckOrigin = origin;
     if (previous !== output) expanded = false;
@@ -259,6 +385,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   });
   for (const button of left.querySelectorAll('[data-app-tab]')) button.addEventListener('click', () => show(button.dataset.appTab));
   for (const button of deckButtons) button.addEventListener('click', () => setDeck(button.dataset.workspaceDeck, true, button));
+  scopeOpenButton.addEventListener('click', () => setDeck('scope', true, scopeOpenButton));
   for (const button of rightTabs) button.addEventListener('click', () => showSide(button.dataset.rightTab));
   rightClose.addEventListener('click', () => showSide(null));
   adjustMeter.addEventListener('click', () => showSide('instruments', { focus: true }));
@@ -303,7 +430,6 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
   compact.addEventListener('change', () => {
     overlay = null;
     meterFolded = false;
-    if (compact.matches && sidePanel) output = null;
     render();
   });
   fullscreen.addEventListener('click', toggleFullscreen);
@@ -328,9 +454,12 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
       scope.querySelector('#scope-heading').focus({ preventScroll: true });
     }
     if (source.closest('[data-workspace-expand-scope]')) {
+      const leavingFocus = expanded;
       expanded = !expanded;
+      if (leavingFocus && !compact.matches) scopeLayout.exposeSchematic();
       deck.scrollTop = 0;
       render();
+      if (leavingFocus && !compact.matches && !scope.querySelector('#scope-heading').getClientRects().length) revealCanvas();
     }
     if (!compact.matches) return;
     if (source.closest('#workspace-parts button[data-tool]')) { close('parts'); revealCanvas(); }
@@ -351,6 +480,7 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
       lastMenu.open = false;
       lastMenu.querySelector('summary').focus();
     } else if (overlay) close(overlay);
+    else if (/^(meter|scope)-/.test(canvas.querySelector('svg').dataset.tool)) workspace.querySelector('[data-action=cancel-tool]').click();
     else if (expanded) { expanded = false; render(); }
     else if (output) setDeck(null);
     else if (sidePanel) showSide(null);
@@ -393,6 +523,13 @@ export function initializeWorkspace(workspace, { onMeter, onScope, onFiles, pref
     },
     measure() { showSide('instruments', { origin: document.activeElement, focus: true }); },
     revealCanvas,
+    prepareProbe() {
+      if (compact.matches || output !== 'scope' || !scopeLayout.schematicHidden) return;
+      expanded = false;
+      scopeLayout.exposeSchematic();
+      render();
+      revealCanvas();
+    },
     inspect() { if (!(compact.matches && sidePanel === 'instruments' && meterFolded)) showSide('inspector'); },
     loaded(openScope) {
       if (files.open) files.close();

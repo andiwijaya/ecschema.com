@@ -353,6 +353,20 @@ test('the free lab offers all three generator examples and keyboard-operable sco
   }
 });
 
+test('desktop scope layouts share one plot, meter and probe controls across their mounting points', () => {
+  for (const lang of ['id', 'en']) {
+    const html = read(`${lang}/lab/index.html`);
+    assert.match(html, /data-scope-open aria-controls="deck-scope" aria-expanded="false"/);
+    assert.match(html, /data-scope-divider role="separator" aria-orientation="horizontal" aria-controls="workspace-schematic"/);
+    assert.match(html, /data-scope-view="graph" aria-controls="desktop-scope-view"/);
+    assert.match(html, /data-scope-details-toggle aria-controls="desktop-scope-details"/);
+    for (const id of ['scope-plot', 'scope-probes', 'scope-settings-content', 'scope-focus-cursors', 'scope-quick-vpp-ch1', 'meter-panel']) {
+      assert.equal(html.split(`id="${id}"`).length, 2, id);
+    }
+    assert.doesNotMatch(read(`${lang}/lab/troubleshooting/index.html`), /data-scope-open|desktop-scope-view/);
+  }
+});
+
 test('V7 features the relay driver, all three examples and the magnetic controls in both languages', () => {
   for (const lang of ['id', 'en']) {
     const html = read(`${lang}/lab/index.html`);

@@ -32,8 +32,9 @@ function tracePath(points, key, x, y) {
 
 function draw(board, capture, settings, number) {
   const width = board.clientWidth;
-  if (!width) return;
-  const left = 15, top = 12, bottom = 174, right = width - 15;
+  const height = board.clientHeight;
+  if (width <= 30 || height <= 20) return;
+  const left = 15, top = 5, bottom = height - 15, right = width - 15;
   const middle = (top + bottom) / 2;
   const duration = capture.end - capture.start;
   const x = t => left + (t - capture.start) * (right - left) / duration;
@@ -41,7 +42,7 @@ function draw(board, capture, settings, number) {
   const labels = [];
   const grids = [];
   const line = (x1, x2, y1, y2, className, extra = {}) => svg('line', { x1, x2, y1, y2, class: className, ...extra });
-  board.setAttribute('viewBox', `0 0 ${width} 199`);
+  board.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const clip = svg('clipPath', { id: 'scope-view-clip' });
   clip.append(svg('rect', { x: left, y: top, width: right - left, height: bottom - top }));
   const defs = svg('defs');
@@ -52,7 +53,7 @@ function draw(board, capture, settings, number) {
     grids.push(line(column, column, top, bottom, 'scope-grid'));
     if (i % 2 === 0) {
       const relative = time - (capture.trigger ?? capture.start);
-      labels.push(svg('text', { x: column, y: 191, 'text-anchor': i === 0 ? 'start' : i === scopeColumns ? 'end' : 'middle' },
+      labels.push(svg('text', { x: column, y: bottom + 12, 'text-anchor': i === 0 ? 'start' : i === scopeColumns ? 'end' : 'middle' },
         number.format(Math.abs(relative) < 1e-9 ? 0 : relative * (duration < 1 ? 1000 : 1))));
     }
   }
@@ -78,12 +79,13 @@ function draw(board, capture, settings, number) {
 export function scopeView(panel, strip, language, onSettings) {
   const t = scopeStrings[language];
   const local = strings[language];
-  const $ = selector => panel.querySelector(selector);
+  const workspace = panel.closest('[data-workspace]');
+  const $ = selector => workspace.querySelector(selector);
   const board = $('#scope-plot');
   const status = $('#scope-status');
   const probes = strip.querySelector('#scope-probes');
   const toggle = strip.querySelector('[data-action=scope-toggle]');
-  const fields = [...panel.querySelectorAll('[data-scope-field]')];
+  const fields = [...workspace.querySelectorAll('[data-scope-field]')];
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
   const volts = value => `${number.format(value)} V`;
   const time = value => value < 1 ? `${number.format(value * 1000)} ms` : `${number.format(value)} s`;
@@ -110,11 +112,15 @@ export function scopeView(panel, strip, language, onSettings) {
     $('#scope-clipping').hidden = !scopeChannels.some(key => capture.points.some(point => Math.abs(point[key]) > settings[`${key}Div`] * 4));
     for (const key of scopeChannels) {
       const measurements = scopeMeasurements(capture.points, key, pulse, true);
-      setText($(`#scope-vpp-${key}`), formatted(measurements.vpp, volts));
+      const vpp = formatted(measurements.vpp, volts);
+      const frequency = formatted(measurements.frequency, value => `${number.format(value)} Hz`);
+      setText($(`#scope-vpp-${key}`), vpp);
+      setText($(`#scope-quick-vpp-${key}`), vpp === '—' ? vpp : `${vpp}pp`);
       setText($(`#scope-min-${key}`), formatted(measurements.min, volts));
       setText($(`#scope-max-${key}`), formatted(measurements.max, volts));
       setText($(`#scope-period-${key}`), formatted(measurements.period, time));
-      setText($(`#scope-frequency-${key}`), formatted(measurements.frequency, value => `${number.format(value)} Hz`));
+      setText($(`#scope-frequency-${key}`), frequency);
+      setText($(`#scope-quick-frequency-${key}`), frequency);
       if (pulse) {
         setText($(`#scope-high-${key}`), formatted(measurements.high, time));
         setText($(`#scope-duty-${key}`), formatted(measurements.duty, value => `${number.format(value)}%`));
@@ -164,7 +170,7 @@ export function scopeView(panel, strip, language, onSettings) {
       const value = String(settings[field.dataset.scopeField]);
       if (field.value !== value && (field.tagName === 'SELECT' || field !== document.activeElement)) field.value = value;
     }
-    for (const metric of panel.querySelectorAll('[data-pulse-metric]')) metric.hidden = !pulse;
+    for (const metric of workspace.querySelectorAll('[data-pulse-metric]')) metric.hidden = !pulse;
     $('#scope-thresholds').hidden = !thresholds;
     state = { settings, samples, result, pulse, thresholds };
     render();
