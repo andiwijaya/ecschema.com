@@ -635,6 +635,7 @@ function solarPanel(lang) {
       <label>${eh(t.irradiance)}<input id="solar-irradiance" type="number" min="0" max="1000" step="any" required></label>
       <label>${eh(t.socInitial)}<input id="solar-initial" type="number" min="10" max="100" step="any" aria-describedby="solar-initial-hint" required></label>
       <button class="lab-button" type="submit">${eh(t.apply)}</button>
+      <button class="lab-button" type="button" data-solar-reset>${eh(t.reset)}</button>
       <div class="solar-preset">${[0, 200, 1000].map((level, i) => `<button class="lab-button" type="button" data-solar-level="${level}">${eh(t.lightLevels[i])}</button>`).join('')}</div>
       <label>${eh(t.speed)}<select id="solar-speed">${solarSpeeds.map(value => `<option value="${value}"${value === 60 ? ' selected' : ''}>×${value}</option>`).join('')}</select></label>
       <label class="solar-load"><input id="solar-load" type="checkbox"><span id="solar-load-label">${eh(t.load)}</span></label>

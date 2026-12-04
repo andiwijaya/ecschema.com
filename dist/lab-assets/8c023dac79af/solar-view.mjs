@@ -26,6 +26,7 @@ export function solarView(panel, summary, language, actions) {
   });
   speed.addEventListener('change', () => actions.setSpeed(Number(speed.value)));
   load.addEventListener('change', () => actions.setLoad(load.checked));
+  $('[data-solar-reset]').addEventListener('click', actions.reset);
 
   function drawHistory(run, finalSample) {
     if (!run || !finalSample) { chart.replaceChildren(); events.replaceChildren(); return; }

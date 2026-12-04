@@ -94,7 +94,8 @@ const renderSolar = troubleshooting ? null : solarView($('#solar-results'), $('#
     });
   },
   setLoad(closed) { setSwitch(state.circuit.components.find(item => item.type === 'switch'), closed); },
-  setSpeed(value) { if (solarSpeeds.includes(value)) solarSpeed = value; }
+  setSpeed(value) { if (solarSpeeds.includes(value)) solarSpeed = value; },
+  reset() { actions.reset(); }
 });
 const renderScope = troubleshooting ? null : scopeView($('#scope-panel'), $('.scope-tools'), language, (key, value, live) => {
   if (live) { state.circuit.scope[key] = value; renderInstruments(); }
