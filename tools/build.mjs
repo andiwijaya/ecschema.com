@@ -11,6 +11,10 @@ import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
 import { templates } from '../lab-assets/templates.mjs';
+import { solarSlug } from '../lab-assets/solar-template.mjs';
+import { solarStrings } from '../lab-assets/solar-strings.mjs';
+import { solarSpeeds, solarTypes } from '../lab-assets/solar-charge.mjs';
+import { solarArticle } from './solar-article.mjs';
 import { tutorial, tutorialImage } from './tutorial-content.mjs';
 import { radioCourse, radioModuleExamples, radioModuleIds } from './radio-course.mjs';
 import { radioAssemblySearch } from '../lab-assets/radio-templates.mjs';
@@ -109,6 +113,9 @@ const symbolPaths = {
   generator: 'M1 12h4m14 0h4M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0m3 0c2-6 5 6 8 0',
   opamp: 'M1 8h5m-5 9h5M6 4l14 8.5L6 21zm14 8.5h3M8 8h3m-1.5-1.5v3m-1.5 7.5h3',
   regulator: 'M1 10h4m14 0h4M5 5h14v10H5zm7 10v8m-4-13h8',
+  'solar-panel': 'M3 7h18v12H3zm6 0v12m6-12v12M3 13h18',
+  'solar-charger': 'M0 11h4m16 0h4M4 5h16v12H4zm8 12v6M11 7l-2 5h5l-2 3',
+  rechargeable: 'M1 12h8m6 0h8m-14-7v14m6-12v10m-7 4q4 3 8 0',
   timer555: 'M6 3h12v19H6zm-5 3h5m-5 4h5m-5 4h5m-5 4h5m12-12h5m-5 4h5m-5 4h5m-5 4h5M9 15v-5h5v5',
   uno: 'M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-4v-2h6v4',
   esp32: 'M6 3h12v19H6zm-4 4h4m-4 5h4m-4 5h4m12-10h4m-4 5h4m-4 5h4m-13-2h6m-6-4h6',
@@ -392,7 +399,7 @@ function lab(lang, troubleshooting = false) {
         </section>
         <section class="workspace-pane toolbox" id="workspace-parts" aria-labelledby="parts-heading">
           <h2 id="parts-heading">${eh(t.parts)}</h2><div class="workspace-scroll" tabindex="0" role="group" aria-labelledby="parts-heading"><label class="visually-hidden" for="parts-query">${eh(ux.findParts)}</label><input class="workspace-search" id="parts-query" type="search" autocomplete="off" placeholder="${eh(ux.findParts)}"><p id="parts-empty" role="status" hidden>${eh(ux.noParts)}</p><div class="tool-grid">
-          ${['wire', 'battery', 'resistor', 'ground', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'diode', 'zener', 'led', 'npn', 'pnp', 'mosfet', 'generator', ...integratedTypes, ...boardTypes, 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
+          ${['wire', 'battery', 'resistor', 'ground', 'capacitor', 'inductor', 'switch', 'changeover', 'relay', 'diode', 'zener', 'led', 'npn', 'pnp', 'mosfet', 'generator', ...integratedTypes, ...boardTypes, ...solarTypes, 'voltprobe'].map(key => toolButton(key === 'voltprobe' ? 'probe-p' : key, t[key], key)).join('')}
         </div></div></section>
       </div>`}${troubleshooting ? '' : `
       <div class="scope-view-switch" role="group" aria-label="${eh(scopeStrings[lang].workspace)}" hidden>
@@ -403,6 +410,7 @@ function lab(lang, troubleshooting = false) {
         <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', app.properties, false)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${canvasTools}</div></div>
         ${troubleshooting ? meterPanel(lang, true) : `<div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div id="meter-canvas-reading">${meterSummary(m)}</div>
           <div id="ohms-reading" class="workspace-reading" hidden><output aria-live="polite"></output><button class="lab-button" data-workspace-measure type="button">${eh(ux.measure)}</button></div>
+          <div id="solar-summary" class="workspace-reading solar-summary" hidden><span data-solar-status role="status"></span><strong data-solar-summary-soc></strong><button class="lab-button" data-app-panel="output" type="button">${eh(solarStrings[lang].results)}</button></div>
           <div class="workspace-cue"><span id="canvas-instruction" aria-live="polite"></span>${labButton('cancel-tool', ux.cancelTool).replace('type="button"', 'type="button" hidden')}${labButton('delete-selected', `${t.remove} ${t.wire.toLowerCase()}`).replace('type="button"', 'type="button" hidden')}</div></div>`}
         <div class="board-shell"><svg id="schematic" role="group"${troubleshooting ? '' : ' tabindex="-1"'} aria-labelledby="circuit-name" aria-describedby="canvas-instruction" xmlns="http://www.w3.org/2000/svg"></svg><p id="blank-board" hidden>${eh(troubleshooting ? t.empty : ux.firstPart)}</p>
           ${troubleshooting ? '' : `<div id="app-context" class="app-context" popover aria-label="${eh(app.edit)}"><button class="lab-button" type="button" data-context="inspect">${eh(app.properties)}</button><button class="lab-button" type="button" data-context="move">${lang === 'id' ? 'Pindahkan' : 'Move'}</button>${command('delete-selected', t.remove, 'Del')}</div>`}</div>
@@ -445,7 +453,7 @@ function lab(lang, troubleshooting = false) {
         <div class="app-deck-body" hidden>
           <div id="deck-scope" class="app-deck-view" hidden><div class="workspace-scope" id="workspace-scope">${scopePanel(lang)}</div><div id="mobile-scope-probes"><div id="app-scope-tools">${scopeTools(lang)}</div></div></div>
           <div id="deck-sketch" class="app-deck-view" hidden>${sketchPanel(micro)}<p class="app-empty">${eh(app.noOutput)}</p></div>
-          <div id="deck-output" class="app-deck-view" hidden>${relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + transientPanel(tr)}<p class="app-empty">${eh(app.noOutput)}</p></div>
+          <div id="deck-output" class="app-deck-view" hidden>${solarPanel(lang) + relayMonitor(mg) + icMonitor(ic) + regulatorMonitor(powerStrings[lang]) + transientPanel(tr)}<p class="app-empty">${eh(app.noOutput)}</p></div>
           <section id="deck-diagnostics" class="app-deck-view" aria-label="${eh(app.diagnostics)}" hidden><div id="simulation-messages" class="status-messages" aria-live="polite"></div></section>
         </div>
       </div>
@@ -616,6 +624,31 @@ function scopePanel(lang) {
   </section>`;
 }
 
+function solarPanel(lang) {
+  const t = solarStrings[lang];
+  const readings = ['soc', 'time', 'outputCurrent', 'batteryCurrent', 'voltage', 'panelVoltage', 'panelCurrent', 'loadCurrent', 'inputPower', 'outputPower'];
+  return `<section class="solar-panel" id="solar-results" aria-labelledby="solar-results-heading" hidden>
+    <div class="solar-panel-bar"><h3 id="solar-results-heading">${eh(t.results)}</h3><a href="${articlePath(lang, solarSlug)}">${eh(t.guide)}</a></div>
+    <div class="solar-panel-controls">
+    <dl class="solar-readings">${readings.map(key => `<div><dt>${eh(t[key])}</dt><dd data-solar-reading="${key}">—</dd></div>`).join('')}</dl>
+    <form class="solar-controls">
+      <label>${eh(t.irradiance)}<input id="solar-irradiance" type="number" min="0" max="1000" step="any" required></label>
+      <label>${eh(t.socInitial)}<input id="solar-initial" type="number" min="10" max="100" step="any" aria-describedby="solar-initial-hint" required></label>
+      <button class="lab-button" type="submit">${eh(t.apply)}</button>
+      <div class="solar-preset">${[0, 200, 1000].map((level, i) => `<button class="lab-button" type="button" data-solar-level="${level}">${eh(t.lightLevels[i])}</button>`).join('')}</div>
+      <label>${eh(t.speed)}<select id="solar-speed">${solarSpeeds.map(value => `<option value="${value}"${value === 60 ? ' selected' : ''}>×${value}</option>`).join('')}</select></label>
+      <label class="solar-load"><input id="solar-load" type="checkbox"><span id="solar-load-label">${eh(t.load)}</span></label>
+      <p id="solar-initial-hint">${eh(t.initialHint)}</p>
+    </form>
+    </div>
+    <figure class="solar-history"><figcaption>${eh(t.chargeHistory)}</figcaption>
+      <svg id="solar-history" viewBox="0 0 580 199" role="img" aria-label="${eh(t.chargeHistory)}"></svg>
+      <ul class="solar-legend"><li class="solar-soc-line">${eh(t.soc)}</li><li class="solar-battery-line">${eh(t.batteryCurrent)}</li><li class="solar-output-line">${eh(t.outputCurrent)}</li></ul>
+      <ol id="solar-events"></ol>
+    </figure>
+  </section>`;
+}
+
 function regulatorMonitor(t) {
   return `<section class="relay-monitor regulator-monitor" id="regulator-monitor" aria-labelledby="regulator-title" hidden>
     <h3 id="regulator-title"></h3><dl>${['status', 'vin', 'vout', 'current', 'loss'].map(key =>
@@ -719,7 +752,62 @@ function lessonIndex(lang) {
 ${shareDialog(lang)}` });
 }
 
+function solarLessonPage(lang, lesson) {
+  const t = solarArticle[lang];
+  const [title, description] = lesson[lang];
+  const path = locale => articlePath(locale, solarSlug);
+  const target = `${labPath(lang)}?circuit=${solarSlug}`;
+  const fullImage = { src: labAsset(`solar-${lang}-full.jpeg`), width: 1200, height: 630, alt: t.fullAlt };
+  const schematic = { ...fullImage, src: labAsset(`solar-${lang}-schematic.jpeg`), alt: t.schematicAlt };
+  const canonical = origin + path(lang);
+  const articleName = copy[lang].articleIndex;
+  const openText = lang === 'id' ? 'Buka di Virtual Lab' : 'Open in Virtual Lab';
+  const date = '2026-12-04';
+  const organization = { '@type': 'Organization', name: 'ECSchema', url: origin };
+  const structuredData = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Article', headline: title, description, inLanguage: lang, datePublished: date,
+      mainEntityOfPage: canonical, image: origin + fullImage.src, author: organization, publisher: organization },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: articleName, item: origin + lessonsPath(lang) },
+      { '@type': 'ListItem', position: 2, name: t.breadcrumb, item: canonical }
+    ] }
+  ] };
+  const paragraphs = values => values.map(value => `<p>${eh(value)}</p>`).join('');
+  const list = values => values.map(([heading, body]) => `<li><strong>${eh(heading)}</strong> ${eh(body)}</li>`).join('');
+  return shell({ lang, path, title, description, module: 'share.mjs', current: 'article',
+    shareImage: fullImage, structuredData, content: `
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero">
+    <a href="${lessonsPath(lang)}">${eh(articleName)}</a>
+    <h1>${eh(title)}</h1><p>${eh(description)}</p>
+    <time datetime="${date}">${eh(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date)))}</time>
+    <div class="detail-actions">
+      <a class="lab-link prominent" href="${target}" data-analytics-event="solar_charger_lab_open">${eh(openText)}</a>
+      <button class="lab-button" type="button" data-share-solar data-share="${canonical}" data-title="${eh(title)}">${eh(strings[lang].share)}</button>
+    </div>
+  </div>
+  <article class="lab-panel lesson-content solar-article">
+    <figure>${screenshot(schematic, t.schematicAlt)}</figure>
+    <h2>${eh(t.partsTitle)}</h2><ul>${list(t.parts)}</ul>
+    <h2>${eh(t.stepsTitle)}</h2><ol>${list(t.steps)}</ol>
+    <figure>${screenshot(fullImage, t.fullAlt)}<figcaption>${eh(t.fullAlt)}</figcaption></figure>
+    <h2>${eh(t.tableTitle)}</h2>
+    <div class="solar-table" tabindex="0" role="region" aria-label="${eh(t.tableTitle)}"><table>
+      <thead><tr>${t.tableHeads.map(label => `<th scope="col">${eh(label)}</th>`).join('')}</tr></thead>
+      <tbody>${t.tableRows.map(([label, ...cells]) => `<tr><th scope="row">${eh(label)}</th>${cells.map(cell => `<td>${eh(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <h2>${eh(t.theoryTitle)}</h2>${paragraphs(t.theory)}
+    <h2>${eh(t.checkTitle)}</h2>
+    ${t.checks.map(([question, answer]) => `<details><summary>${eh(question)}</summary><p>${eh(answer)}</p></details>`).join('')}
+    <h2>${eh(powerStrings[lang].related)}</h2>
+    <ul>${lesson.related.map(slug => `<li><a href="${articlePath(lang, slug)}">${eh(templates.find(item => item.slug === slug)[lang][0])}</a></li>`).join('')}</ul>
+  </article>
+</main>
+${shareDialog(lang)}` });
+}
+
 function lessonPage(lang, lesson) {
+  if (lesson.slug === solarSlug) return solarLessonPage(lang, lesson);
   const t = strings[lang];
   const c = copy[lang];
   const [title, description, explanation, experiment] = lesson[lang];

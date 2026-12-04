@@ -65,10 +65,25 @@
       'sound-system-input-open', 'sound-system-mixer-clips', 'sound-system-tone-fault', 'sound-system-load-open'])]
   ]);
   const locale = indonesian ? 'id' : 'en';
+  const solarId = 'solar-battery-charger';
+  const solarParams = { circuit_id: solarId, content_locale: locale };
+  function listenForSolar(name, callback) {
+    document.addEventListener(name, event => {
+      if (choice === 'yes' && installed) callback(event);
+    });
+  }
+  listenForSolar('ecschema-solar-complete', () => {
+    if (location.pathname === `/${locale}/lab/`) gtag('event', 'solar_charge_complete', solarParams);
+  });
+  listenForSolar('ecschema-solar-share', event => {
+    if (location.pathname === `/${locale}/circuits/${solarId}/` && ['copy_link', 'native_share'].includes(event.detail)) {
+      gtag('event', 'share', { item_id: solarId, content_type: 'article', method: event.detail, content_locale: locale });
+    }
+  });
   for (const link of document.querySelectorAll('a[data-analytics-event]')) {
     const name = link.dataset.analyticsEvent;
     const lesson = link.dataset.analyticsLesson;
-    const params = tutorials.has(name) ? { tutorial_locale: locale }
+    const params = name === 'solar_charger_lab_open' ? solarParams : tutorials.has(name) ? { tutorial_locale: locale }
       : courseLessons.get(name)?.has(lesson) ? { course_locale: locale, lesson_id: lesson } : null;
     if (!params) continue;
     link.addEventListener('click', event => {

@@ -21,7 +21,7 @@ function control(fields = {}) {
   };
 }
 
-function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null, extraLinks = [] } = {}) {
+function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null, extraLinks = [], pathname } = {}) {
   const window = {};
   const head = control();
   const body = control();
@@ -32,14 +32,16 @@ function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null, e
   for (const fields of extraLinks) links.push(control(fields));
   const destinations = [];
   const deadlines = new Set();
+  const listeners = new Map();
   runInNewContext(analytics, {
     window,
     document: {
       documentElement: { lang }, body, head, cookie: '',
+      addEventListener: (name, callback) => listeners.set(name, callback),
       createElement: () => control({ querySelector() { return this.children[1]; } }),
       querySelectorAll: selector => selector === '[data-analytics-preferences]' ? [preferences] : links
     },
-    location: { hostname: host, origin, pathname: paths[0], assign: href => destinations.push(href) },
+    location: { hostname: host, origin, pathname: pathname ?? paths[0], assign: href => destinations.push(href) },
     localStorage: { getItem: () => choice, setItem: (_, value) => { choice = value; } },
     setTimeout(callback, ms) { assert.equal(ms, 400); deadlines.add(callback); return callback; },
     clearTimeout(callback) { deadlines.delete(callback); }
@@ -48,10 +50,37 @@ function analyticsFixture({ lang = 'id', host = 'ecschema.com', choice = null, e
     head, links, choice: () => choice, destinations,
     choose(index) { preferences.click(); body.children[0].children[index].click(); },
     queue: () => (window.dataLayer ?? []).map(entry => Array.from(entry)),
+    emit: (name, detail) => listeners.get(name)?.({ detail }),
     disabled: () => window['ga-disable-G-KVN9J2VWMX'],
     expire() { for (const callback of deadlines) callback(); }
   };
 }
+
+test('solar article and lab events honor consent and share only localized allowed parameters', () => {
+  const article = analyticsFixture({ pathname: '/id/circuits/solar-battery-charger/',
+    extraLinks: [{ target: '_blank', dataset: { analyticsEvent: 'solar_charger_lab_open' } }] });
+  article.emit('ecschema-solar-share', 'copy_link');
+  click(article.links[2]);
+  assert.equal(article.queue().length, 0);
+  article.choose(1);
+  article.emit('ecschema-solar-share', 'manual_attempt');
+  article.emit('ecschema-solar-share', 'copy_link');
+  article.emit('ecschema-solar-complete');
+  click(article.links[2]);
+  article.choose(2);
+  article.emit('ecschema-solar-share', 'native_share');
+  const lab = analyticsFixture({ lang: 'en', choice: 'yes', pathname: '/en/lab/' });
+  lab.emit('ecschema-solar-complete');
+  lab.emit('ecschema-solar-share', 'copy_link');
+  lab.choose(2);
+  lab.emit('ecschema-solar-complete');
+  const events = [...article.queue(), ...lab.queue()].filter(([verb]) => verb === 'event');
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [
+    ['event', 'share', { item_id: 'solar-battery-charger', content_type: 'article', method: 'copy_link', content_locale: 'id' }],
+    ['event', 'solar_charger_lab_open', { circuit_id: 'solar-battery-charger', content_locale: 'id' }],
+    ['event', 'solar_charge_complete', { circuit_id: 'solar-battery-charger', content_locale: 'en' }]
+  ]);
+});
 
 function click(link, options) {
   const event = { button: 0, preventDefault() { this.defaultPrevented = true; }, ...options };

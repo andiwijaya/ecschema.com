@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Battery Charger Circuit with Automatic Charge Cutoff | ECSchema</title><meta name="description" content="Simulate a solar panel that charges a Li-ion battery and stops charging when the cell is full.">
+<link rel="canonical" href="https://ecschema.com/en/circuits/solar-battery-charger/">
+<link rel="alternate" hreflang="en" href="https://ecschema.com/en/circuits/solar-battery-charger/">
+<link rel="alternate" hreflang="id" href="https://ecschema.com/id/circuits/solar-battery-charger/">
+<link rel="alternate" hreflang="x-default" href="https://ecschema.com/en/circuits/solar-battery-charger/">
+
+<meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
+<meta property="og:title" content="Solar Battery Charger Circuit with Automatic Charge Cutoff"><meta property="og:description" content="Simulate a solar panel that charges a Li-ion battery and stops charging when the cell is full."><meta property="og:url" content="https://ecschema.com/en/circuits/solar-battery-charger/"><meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://ecschema.com/lab-assets/bbe1da8e9bde/solar-en-full.jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Virtual Lab showing a full battery, zero charger current, and voltage still present at the solar panel.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Solar Battery Charger Circuit with Automatic Charge Cutoff","description":"Simulate a solar panel that charges a Li-ion battery and stops charging when the cell is full.","inLanguage":"en","datePublished":"2026-12-04","mainEntityOfPage":"https://ecschema.com/en/circuits/solar-battery-charger/","image":"https://ecschema.com/lab-assets/bbe1da8e9bde/solar-en-full.jpeg","author":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"},"publisher":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DC circuit articles","item":"https://ecschema.com/en/circuits/"},{"@type":"ListItem","position":2,"name":"Solar battery charger","item":"https://ecschema.com/en/circuits/solar-battery-charger/"}]}]}</script>
+<meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/lab-assets/bbe1da8e9bde/base.css"><link rel="stylesheet" href="/lab-assets/bbe1da8e9bde/lab.css">
+<link rel="stylesheet" href="/lab-assets/bbe1da8e9bde/site-search.css">
+
+
+<script defer src="/lab-assets/bbe1da8e9bde/analytics.js"></script>
+</head>
+<body class="lesson-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="lab-nav">
+  <a class="brand" href="/en/"><span>EC</span>Schema</a>
+  <button type="button" class="lab-button site-menu-toggle" aria-controls="site-navigation" aria-expanded="false" aria-label="Main menu"><span class="site-menu-icon" aria-hidden="true"></span></button>
+  <nav class="lab-nav-links" id="site-navigation" aria-label="Main navigation">
+    <a href="/en/lab/">Virtual Lab</a>
+    <a href="/en/circuits/">Circuit examples</a>
+    <a href="/en/courses/">Courses</a>
+    <a href="/id/circuits/solar-battery-charger/" id="language-link" hreflang="id" lang="id">Indonesia</a>
+  </nav>
+  <div class="site-header-search">
+  <form class="site-search-form" role="search" aria-label="Search ECSchema">
+    <input class="site-search-query" type="search" id="site-header-query" aria-controls="site-search-results-header" aria-label="Search ECSchema" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search ECSchema">
+    <button class="lab-button site-search-submit" type="submit"><span class="site-search-icon" aria-hidden="true"></span><span>Search</span></button>
+  </form>
+  <div class="site-search-panel" hidden><p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results-header"></ul></div>
+</div>
+</header>
+
+<main class="lesson-main" id="main-content">
+  <div class="lesson-hero">
+    <a href="/en/circuits/">DC circuit articles</a>
+    <h1>Solar Battery Charger Circuit with Automatic Charge Cutoff</h1><p>Simulate a solar panel that charges a Li-ion battery and stops charging when the cell is full.</p>
+    <time datetime="2026-12-04">December 4, 2026</time>
+    <div class="detail-actions">
+      <a class="lab-link prominent" href="/en/lab/?circuit=solar-battery-charger" data-analytics-event="solar_charger_lab_open">Open in Virtual Lab</a>
+      <button class="lab-button" type="button" data-share-solar data-share="https://ecschema.com/en/circuits/solar-battery-charger/" data-title="Solar Battery Charger Circuit with Automatic Charge Cutoff">Share</button>
+    </div>
+  </div>
+  <article class="lab-panel lesson-content solar-article">
+    <figure><img src="/lab-assets/bbe1da8e9bde/solar-en-schematic.jpeg" width="1200" height="630" alt="Virtual Lab schematic with panel PV1, controller U1, battery BAT1, and 47 Ω load switched by S1." loading="lazy" decoding="async"></figure>
+    <h2>How the circuit works</h2><ul><li><strong>PV1 · Solar panel</strong> Converts light into electricity. Less irradiance reduces the current and power available for charging.</li><li><strong>U1 · Charge controller</strong> Limits charging current, holds the voltage near the end of charging, and then turns its output off. In darkness, it blocks reverse current to the panel.</li><li><strong>BAT1 · Single-cell Li-ion battery</strong> Stores charge. State of charge (SOC) increases when net current flows into the battery and decreases when it supplies the load.</li><li><strong>S1 and R1 · Test load</strong> Closing S1 connects a 47 Ω resistor across the battery. Use this branch to observe battery discharge while the charger output is off.</li></ul>
+    <h2>Try it in the Virtual Lab</h2><ol><li><strong>Set up the circuit</strong> Open the Virtual Lab, then select Charging results. Use 90% Initial charge, Bright irradiance (1,000 W/m²), and leave the 47 Ω load off. Select ×600 to speed up simulated time.</li><li><strong>Measure battery voltage</strong> Open Measure, select DC voltage, and attach the red probe to BAT1+ and COM to BAT1−. During CC, expect about 4.185 V and 0.500 A at the start. On a phone, return to the schematic if the meter covers the terminals.</li><li><strong>Watch CC, CV, and Full</strong> Select Start. In CC, current stays near 0.500 A. In CV, voltage stays near 4.20 V as current tapers. At about 56 minutes of simulated time, the status changes to Full and Charger current reads 0 A. The illuminated panel still reads about 7.20 V at open circuit.</li><li><strong>Test low light</strong> Select Reset to return to 90% charge. Set irradiance to 40 W/m², select Apply, and start. Current is about 0.026 A with the Solar power limited status. Select Dark to confirm both panel and charger current fall to 0 A.</li><li><strong>Let the battery supply a load</strong> Restore Bright irradiance and wait for Full. Turn on Load 47 Ω. Charger current remains at 0 A while Net battery current is about −0.089 A. At 95%, charging resumes if there is sufficient light. Repeat with the panel in darkness to see it wait for light.</li></ol>
+    <figure><img src="/lab-assets/bbe1da8e9bde/solar-en-full.jpeg" width="1200" height="630" alt="Virtual Lab showing a full battery, zero charger current, and voltage still present at the solar panel." loading="lazy" decoding="async"><figcaption>Virtual Lab showing a full battery, zero charger current, and voltage still present at the solar panel.</figcaption></figure>
+    <h2>Expected readings</h2>
+    <div class="solar-table" tabindex="0" role="region" aria-label="Expected readings"><table>
+      <thead><tr><th scope="col">Condition</th><th scope="col">Battery voltage</th><th scope="col">Charger current</th><th scope="col">Net battery current</th></tr></thead>
+      <tbody><tr><th scope="row">Bright · starts at 90% · load off</th><td>≈ 4.185 V</td><td>≈ 0.500 A</td><td>≈ +0.500 A</td></tr><tr><th scope="row">CV stage · load off</th><td>≈ 4.200 V</td><td>0.500 → 0.050 A</td><td>0.500 → 0.050 A</td></tr><tr><th scope="row">Full · load off</th><td>≈ 4.190 V</td><td>0 A</td><td>0 A</td></tr><tr><th scope="row">Full · load just turned on</th><td>≈ 4.172 V</td><td>0 A</td><td>≈ −0.089 A</td></tr><tr><th scope="row">Dark · load off</th><td>Depends on SOC</td><td>0 A</td><td>0 A</td></tr></tbody>
+    </table></div>
+    <h2>Equations used in the simulation</h2><p>The panel uses a two-segment I–V approximation at a fixed temperature. Its maximum power is 3 W × (irradiance ÷ 1,000 W/m²). The charger delivers 90% of the power it draws from the panel.</p><p>Battery terminal voltage is V₍OC₎ + I₍BAT₎ × 0.20 Ω. Open-circuit voltage V₍OC₎ varies with SOC. Net battery current I₍BAT₎ equals charger current minus load current. For the 2 Ah battery, the fractional change in SOC is average net current × elapsed seconds ÷ 7,200.</p><p>The controller regulates to 0.50 A in CC, 4.20 V in CV, and terminates near 0.05 A at the end of CV. The generic battery curve is set so termination coincides with 100% SOC. This is an educational simulation. Hardware design requires a charge profile and protective circuitry suited to the chosen battery.</p>
+    <h2>Check your understanding</h2>
+    <details><summary>Why does the panel still show 7.20 V at 0 A?</summary><p>The controller has stopped drawing power. The panel voltage is its open-circuit voltage.</p></details><details><summary>Does low current always mean a full battery?</summary><p>Check the status and battery voltage. Low light can limit charging current well before the battery reaches CV.</p></details><details><summary>Why is battery current negative after closing S1?</summary><p>Once charging has stopped, the battery supplies R1. The Results panel defines positive battery current as current flowing into the battery.</p></details>
+    <h2>Related examples</h2>
+    <ul><li><a href="/en/circuits/power-supply-12v/">12 V DC power supply</a></li><li><a href="/en/circuits/led-capacitor-fade/">LED fade with a capacitor</a></li></ul>
+  </article>
+</main>
+<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
+  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <p role="status"></p>
+</dialog>
+<footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
+<dialog class="lab-dialog site-search-dialog" id="site-search" aria-labelledby="site-search-title">
+  <div class="site-search-heading"><h2 id="site-search-title">Search ECSchema</h2><form method="dialog"><button class="lab-button dialog-close">Close</button></form></div>
+  <form class="site-search-form" id="site-search-form" role="search" aria-labelledby="site-search-title">
+    <label for="site-search-query">Search terms</label>
+    <input class="site-search-query" type="search" id="site-search-query" aria-controls="site-search-results" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="Search courses, circuits, guides…" autofocus>
+  </form>
+  <p class="site-search-status" role="status" aria-live="polite"></p>
+  <button class="lab-button site-search-retry" type="button" hidden></button>
+  <ul class="site-search-results" id="site-search-results"></ul>
+</dialog>
+<script type="module" src="/lab-assets/bbe1da8e9bde/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/bbe1da8e9bde/site-search.mjs"></script>
+<script type="module" src="/lab-assets/bbe1da8e9bde/share.mjs"></script>
+
+</body>
+</html>

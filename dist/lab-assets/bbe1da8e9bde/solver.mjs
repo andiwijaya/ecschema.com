@@ -4,6 +4,7 @@ import { signalVoltage } from './signals.mjs';
 import { channelOn, magneticTypes, mosfet } from './magnetic.mjs';
 import { icBranches, initialTimer, integratedReading, integratedTypes, opampGain, outputCurrentLimit } from './integrated.mjs';
 import { boardBiases, boardPinLabel, boards } from './boards.mjs';
+import { hasSolarCharge, initialSolarCharge, solveSolarOperatingPoint } from './solar-charge.mjs';
 
 class NodeSets {
   constructor(keys) { this.parents = new Map(keys.map(key => [key, key])); }
@@ -305,8 +306,82 @@ export function createCircuitSolver(input) {
   return timing => solveCircuit(circuit, null, timing);
 }
 
+function readSolarTopology(circuit, node, unjoined) {
+  const matching = type => circuit.components.filter(part => part.type === type);
+  const [panels, chargers, batteries, resistors, switches] = ['solar-panel', 'solar-charger', 'rechargeable', 'resistor', 'switch'].map(matching);
+  if (panels.length !== 1 || chargers.length !== 1 || batteries.length !== 1) return { issue: 'solar-incomplete' };
+  const [panel] = panels, [charger] = chargers, [battery] = batteries, [load] = resistors, [toggle] = switches;
+  if (resistors.length > 1 || switches.length > 1 || Boolean(load) !== Boolean(toggle) ||
+    circuit.components.some(({ type }) => !['solar-panel', 'solar-charger', 'rechargeable', 'resistor', 'switch', 'ground'].includes(type))) {
+    return { issue: 'solar-topology' };
+  }
+  const [vin, output, reference] = ['in', 'out', 'low'].map(pin => node(endpoint(charger.id, pin)));
+  const [pvPlus, pvMinus] = ['p', 'n'].map(pin => node(endpoint(panel.id, pin)));
+  const [batPlus, batMinus] = ['p', 'n'].map(pin => node(endpoint(battery.id, pin)));
+  if (new Set([vin, output, reference]).size !== 3 || pvPlus === pvMinus || batPlus === batMinus) return { issue: 'solar-short' };
+  if ((pvPlus === reference && pvMinus === vin) || (batPlus === reference && batMinus === output)) return { issue: 'solar-polarity' };
+  if (pvPlus !== vin || pvMinus !== reference || batPlus !== output || batMinus !== reference) return { issue: 'solar-open' };
+  let loadSign = 0, openLoadNode = null;
+  if (load) {
+    const loadPins = ['a', 'b'].map(pin => unjoined(endpoint(load.id, pin)));
+    const switchPins = ['a', 'b'].map(pin => unjoined(endpoint(toggle.id, pin)));
+    const ground = unjoined(endpoint(charger.id, 'low'));
+    const feed = unjoined(endpoint(charger.id, 'out'));
+    const loadGround = loadPins.indexOf(ground);
+    const switchFeed = switchPins.indexOf(feed);
+    if (loadGround < 0 || switchFeed < 0 || loadPins[1 - loadGround] !== switchPins[1 - switchFeed] ||
+      [ground, feed].includes(loadPins[1 - loadGround])) return { issue: 'solar-open' };
+    loadSign = loadGround === 1 ? 1 : -1;
+    if (!toggle.closed) openLoadNode = node(endpoint(load.id, loadGround === 1 ? 'a' : 'b'));
+  }
+  return { panel, charger, battery, load, toggle, vin, output, reference, openLoadNode, loadSign,
+    loadOhms: toggle?.closed ? load.ohms : Infinity };
+}
+
+function solveWithSolar(circuit, keys, net, topologyNet, graph, isAmmeter, solarState) {
+  const topology = readSolarTopology(circuit, key => net.find(key), key => topologyNet.find(key));
+  const { issue, panel, charger, battery, load, toggle, vin, output, reference, openLoadNode, loadSign, loadOhms } = topology;
+  const meter = circuit.meter;
+  const warnings = issue ? [{ code: issue }] : [];
+  const solar = issue ? null : solveSolarOperatingPoint(panel, solarState ?? initialSolarCharge(battery.initialSoc), loadOhms);
+  const parts = new Map(), injection = new Map(), volts = new Map();
+  if (solar) {
+    volts.set(reference, 0).set(vin, solar.panelVoltage).set(output, solar.voltage);
+    if (openLoadNode !== null) volts.set(openLoadNode, 0);
+    const branch = (part, from, to, current, voltage) => {
+      injectBranch(injection, endpoint(part.id, from), endpoint(part.id, to), current);
+      parts.set(part.id, { current, voltage, power: current * voltage });
+    };
+    branch(panel, 'p', 'n', -solar.panelCurrent, solar.panelVoltage);
+    branch(charger, 'out', 'low', -solar.outputCurrent, solar.voltage);
+    injectBranch(injection, endpoint(charger.id, 'in'), endpoint(charger.id, 'low'), solar.panelCurrent);
+    branch(battery, 'p', 'n', solar.batteryCurrent, solar.voltage);
+    if (load) branch(load, 'a', 'b', loadSign * solar.loadCurrent, loadSign * solar.loadCurrent * load.ohms);
+    if (toggle) parts.set(toggle.id, { current: solar.loadCurrent, voltage: toggle.closed ? 0 : solar.voltage, power: 0 });
+  }
+  const nodeVolts = new Map(keys.map(key => [key, volts.get(net.find(key)) ?? null]));
+  const voltageBetween = (a, b) => {
+    const first = nodeVolts.get(a), second = b === groundKey ? 0 : nodeVolts.get(b);
+    return Number.isFinite(first) && Number.isFinite(second) ? first - second : null;
+  };
+  const currents = solar ? bridgeCurrents(graph, injection, key => volts.has(net.find(key))) : new Map();
+  const wireCurrents = new Map(circuit.wires.map(wire => [wire.id, currents.get(`w:${wire.id}`) ?? null]));
+  const readMeter = () => {
+    if (!meter) return null;
+    if (meter.port !== meterPort(meter.mode)) return meterReading('wrong-port');
+    if (!meter.red || !meter.black) return meterReading('missing-probes');
+    if (issue === 'solar-short') return meterReading('short');
+    if (!solar) return meterReading('indeterminate');
+    const value = isAmmeter ? currents.get(meterEdge) : meter.mode === 'voltage' ? voltageBetween(meter.red, meter.black) : null;
+    return Number.isFinite(value) ? meterReading('ok', value) : meterReading('indeterminate');
+  };
+  return { parts, nodeVolts, wireCurrents, probe: voltageBetween(circuit.probe.p, circuit.probe.n ?? groundKey),
+    meter: readMeter(), warnings, voltageBetween, junctionStates: new Map(),
+    solar: solar && { ...solar, topology, soc: solarState?.soc ?? battery.initialSoc } };
+}
+
 function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(), boardStates, junctionSeed,
-  dt = 0, time = 0, beforeEdge = false } = {}) {
+  dt = 0, time = 0, beforeEdge = false, solarState } = {}) {
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
     const valid = broken?.type === 'resistor'
@@ -350,6 +425,11 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
   for (const edge of joins) {
     net.join(edge.a, edge.b);
     addEdge(ideal, edge);
+  }
+  if (hasSolarCharge(circuit)) {
+    const topologyNet = new NodeSets([...keys, groundKey]);
+    for (const edge of joins) if (!edge.id.startsWith('s:')) topologyNet.join(edge.a, edge.b);
+    return solveWithSolar(circuit, keys, net, topologyNet, ideal, isAmmeter, solarState);
   }
   const ref = net.find(groundKey);
   const pinNodes = new Map(keys.map(key => [key, net.find(key)]));

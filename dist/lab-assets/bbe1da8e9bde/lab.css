@@ -456,3 +456,11 @@
 @media (max-width: 370px) {
   .mission-catalog .example-grid { grid-template-columns: 1fr; }
 }
+.solar-article figure { margin: 16px 0 24px; }
+.solar-article figure img { display: block; width: 100%; height: auto; border: 1px solid #c8d6d8; border-radius: 6px; }
+.solar-article figcaption { margin-top: 7px; color: #37535b; font-size: .9rem; }
+.solar-article :is(ol, ul) li + li { margin-block-start: .6em; }
+.solar-article .solar-table { overflow-x: auto; }
+.solar-article .solar-table table { min-width: 510px; }
+.solar-article details { margin-bottom: 9px; }
+.solar-article summary { cursor: pointer; font-weight: 650; }

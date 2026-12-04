@@ -4,6 +4,7 @@ import { magneticTypes, relayTransitions } from './magnetic.mjs';
 import { initialTimer, timerTransitions } from './integrated.mjs';
 import { copyBoards, nextBoardEvents, reconcileBoards, runBoards } from './boards.mjs';
 import { bjtTypes } from './semiconductors.mjs';
+import { advanceSolarCharge, hasSolarCharge, initialSolarCharge } from './solar-charge.mjs';
 
 export const sampleMilliseconds = 50;
 export const stepMilliseconds = 100;
@@ -65,8 +66,10 @@ export class TransientRun {
   samples = [];
   scopeSamples = [];
   scopeKey = null;
+  solarRun = null;
 
   synchronize(circuit, marker = null, restored = null) {
+    if (hasSolarCharge(circuit)) return this.synchronizeSolar(circuit);
     const ids = circuit.components.filter(item => item.type === 'capacitor').map(item => item.id);
     const coils = circuit.components.filter(item => magneticTypes.includes(item.type)).map(item => item.id);
     const relays = circuit.components.filter(item => item.type === 'relay');
@@ -116,7 +119,8 @@ export class TransientRun {
     return result;
   }
 
-  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity } = {}) {
+  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1 } = {}) {
+    if (hasSolarCharge(circuit)) return this.advanceSolar(circuit, milliseconds, solarSpeed);
     const solveAt = createCircuitSolver(circuit);
     const generators = circuit.components.filter(part => part.type === 'generator');
     const sourceValid = result => generators.every(part => Number.isFinite(result.parts.get(part.id)?.voltage));
@@ -229,8 +233,60 @@ export class TransientRun {
   valid(result) {
     return [...this.voltages.keys()].every(id => Number.isFinite(result.parts.get(id)?.voltage))
       && [...this.currents.keys()].every(id => Number.isFinite(result.parts.get(id)?.current))
+      && !result.warnings.some(({ code }) => code.startsWith('solar-'))
       && !result.warnings.some(({ code }) => failedTimingStates.has(code))
       && (!this.currents.size || !result.warnings.some(({ code }) => failedMagneticStates.has(code)));
+  }
+
+  synchronizeSolar(circuit, solveAt = createCircuitSolver(circuit)) {
+    const battery = circuit.components.find(item => item.type === 'rechargeable');
+    if (battery && (!this.solarRun || battery.id !== this.solarRun.battery || battery.initialSoc !== this.solarRun.initialSoc)) {
+      this.solarRun = { battery: battery.id, initialSoc: battery.initialSoc, state: initialSolarCharge(battery.initialSoc),
+        samples: [], events: [], exhausted: false, completed: false };
+      this.elapsed = 0;
+    }
+    const result = solveAt({ solarState: this.solarRun?.state });
+    if (result.solar) this.recordSolar(result.solar);
+    return result;
+  }
+
+  advanceSolar(circuit, milliseconds, speed) {
+    const solveAt = createCircuitSolver(circuit);
+    const initial = this.synchronizeSolar(circuit, solveAt);
+    if (!initial.solar) return { result: initial, advanced: false };
+    const run = this.solarRun;
+    const { panel, loadOhms } = initial.solar.topology;
+    const previousFull = run.state.full;
+    const { state, events, exhausted } = advanceSolarCharge(panel, run.state, loadOhms, milliseconds * speed / 1000);
+    if (previousFull && initial.solar.light && !initial.solar.full) {
+      events.unshift({ kind: 'recharge', seconds: run.state.seconds, soc: run.state.soc });
+    }
+    run.state = state;
+    run.exhausted = exhausted;
+    this.elapsed = state.seconds * 1000;
+    run.events.push(...events);
+    if (run.events.length > 100) run.events.splice(0, run.events.length - 100);
+    const completed = !run.completed && events.some(({ kind }) => kind === 'full');
+    if (completed) run.completed = true;
+    const result = solveAt({ solarState: state });
+    this.recordSolar(result.solar, events.length > 0);
+    return { result, advanced: !exhausted, solarCompleted: completed };
+  }
+
+  recordSolar(result, force = false) {
+    const { samples, state } = this.solarRun;
+    const sample = { seconds: state.seconds, soc: state.soc, current: result.batteryCurrent, output: result.outputCurrent };
+    const last = samples.at(-1);
+    if (last?.seconds === sample.seconds) {
+      Object.assign(last, sample);
+      return;
+    }
+    if (last && !force && sample.seconds - last.seconds < 8) return;
+    samples.push(sample);
+    if (samples.length > sampleLimit) {
+      // Preserve the start and recent samples while reducing older samples.
+      samples.splice(1, 500, ...samples.slice(1, 501).filter((_, index) => index % 2 === 1));
+    }
   }
 
   recordRelayEvents(events) {

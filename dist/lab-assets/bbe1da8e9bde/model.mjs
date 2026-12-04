@@ -3,6 +3,7 @@ import { normalizeScope, scopeLeads } from './scope.mjs';
 import { coilValid, defaultCoil, inductanceValid } from './magnetic.mjs';
 import { boardLimit, boardPins, boardTypes, boards, starterSketch } from './boards.mjs';
 import { sketchLimit } from './sketch.mjs';
+import { solarDefaults, validInitialSoc, validIrradiance } from './solar-charge.mjs';
 
 export const version = 10;
 export const types = {
@@ -14,11 +15,12 @@ export const types = {
   timer555: ['low', 'trig', 'out', 'reset', 'ctrl', 'thr', 'dis', 'high'],
   not: ['a', 'out', 'high', 'low'], and: ['a', 'b', 'out', 'high', 'low'], or: ['a', 'b', 'out', 'high', 'low'],
   nand: ['a', 'b', 'out', 'high', 'low'], nor: ['a', 'b', 'out', 'high', 'low'], xor: ['a', 'b', 'out', 'high', 'low'],
-  regulator: ['high', 'low', 'out']
+  regulator: ['high', 'low', 'out'], 'solar-panel': ['p', 'n'], 'solar-charger': ['in', 'out', 'low'], rechargeable: ['p', 'n']
 };
 for (const type of boardTypes) types[type] = boardPins(type);
 export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G', diode: 'D', zener: 'ZD', led: 'LED', npn: 'Q', pnp: 'Q', capacitor: 'C', changeover: 'T', generator: 'FG', inductor: 'L', mosfet: 'M', relay: 'K', uno: 'MCU', esp32: 'MCU',
-  opamp: 'U', timer555: 'U', not: 'U', and: 'U', or: 'U', nand: 'U', nor: 'U', xor: 'U', regulator: 'VR' };
+  opamp: 'U', timer555: 'U', not: 'U', and: 'U', or: 'U', nand: 'U', nor: 'U', xor: 'U', regulator: 'VR',
+  'solar-panel': 'PV', 'solar-charger': 'U', rechargeable: 'BAT' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
 export const capacitanceValid = value => Number.isFinite(value) && value >= 1 && value <= 100000;
 export const dcVoltageValid = value => Number.isFinite(value) && value >= .1 && value <= 24;
@@ -42,6 +44,8 @@ export function part(circuit, type, x, y) {
   while (circuit.components.some(component => component.id === prefix + number)) number++;
   const component = { id: prefix + number, type, x, y, rotation: 0 };
   if (type === 'battery') component.volts = 12;
+  if (type === 'solar-panel') component.irradiance = solarDefaults.irradiance;
+  if (type === 'rechargeable') component.initialSoc = solarDefaults.initialSoc;
   if (type === 'zener') component.zenerVolts = 5.1;
   if (type === 'resistor') component.ohms = 1000;
   if (type === 'switch') component.closed = true;
@@ -95,6 +99,8 @@ export function validateCircuit(data) {
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
   if (!data.components.every(c => c.type !== 'resistor' || resistanceValid(c.ohms))) throw new Error('resistance');
   if (!data.components.every(c => c.type !== 'battery' || (data.version < 10 && c.volts === undefined) || dcVoltageValid(c.volts))) throw new Error('voltage');
+  if (!data.components.every(c => (c.type !== 'solar-panel' || validIrradiance(c.irradiance)) &&
+    (c.type !== 'rechargeable' || validInitialSoc(c.initialSoc)))) throw new Error('solar-settings');
   if (!data.components.every(c => c.type !== 'zener' || (data.version >= 10 && zenerVoltageValid(c.zenerVolts)))) throw new Error('zener');
   if (!data.components.every(c => c.type !== 'switch' || typeof c.closed === 'boolean')) throw new Error('component');
   if (!data.components.every(c => c.type !== 'capacitor' || capacitanceValid(c.microfarads))) throw new Error('capacitance');
@@ -120,9 +126,11 @@ export function validateCircuit(data) {
   }
   return {
     version, id: data.id, name: data.name.trim(),
-    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch }) => ({
+    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch, irradiance, initialSoc }) => ({
       id, type, x, y, rotation,
       ...(type === 'battery' ? { volts: volts ?? 12 } : {}),
+      ...(type === 'solar-panel' ? { irradiance } : {}),
+      ...(type === 'rechargeable' ? { initialSoc } : {}),
       ...(type === 'zener' ? { zenerVolts } : {}),
       ...(type === 'resistor' ? { ohms } : {}),
       ...(type === 'switch' ? { closed } : {}),
