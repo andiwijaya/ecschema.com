@@ -280,9 +280,12 @@ export function updateIC(group, measurement) {
   group.dataset.icState = measurement?.region ?? 'unpowered';
 }
 
-export function viewOf(svgBoard, circuit, state, result, t, lang) {
-  const camera = state.camera;
+export function setCameraView(svgBoard, camera) {
   svgBoard.setAttribute('viewBox', [camera.x, camera.y, camera.width, camera.height].join(' '));
+}
+
+export function viewOf(svgBoard, circuit, state, result, t, lang) {
+  setCameraView(svgBoard, state.camera);
   const points = layout(circuit);
   const wires = svg('g', { class: 'wires' });
   const parts = svg('g', { class: 'parts' });

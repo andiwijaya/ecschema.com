@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Rangkaian Pengisi Baterai Panel Surya dengan Cut-off Otomatis"><meta property="og:description" content="Simulasikan panel surya yang mengisi baterai Li-ion dan menghentikan arus pengisian saat penuh."><meta property="og:url" content="https://ecschema.com/id/circuits/solar-battery-charger/"><meta property="og:locale" content="id_ID">
-<meta property="og:image" content="https://ecschema.com/lab-assets/8c023dac79af/solar-id-full.jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan.">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Rangkaian Pengisi Baterai Panel Surya dengan Cut-off Otomatis","description":"Simulasikan panel surya yang mengisi baterai Li-ion dan menghentikan arus pengisian saat penuh.","inLanguage":"id","datePublished":"2026-12-04","mainEntityOfPage":"https://ecschema.com/id/circuits/solar-battery-charger/","image":"https://ecschema.com/lab-assets/8c023dac79af/solar-id-full.jpeg","author":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"},"publisher":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Artikel rangkaian DC","item":"https://ecschema.com/id/circuits/"},{"@type":"ListItem","position":2,"name":"Pengisi baterai panel surya","item":"https://ecschema.com/id/circuits/solar-battery-charger/"}]}]}</script>
+<meta property="og:image" content="https://ecschema.com/lab-assets/8f4899764a0e/solar-id-full.jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Rangkaian Pengisi Baterai Panel Surya dengan Cut-off Otomatis","description":"Simulasikan panel surya yang mengisi baterai Li-ion dan menghentikan arus pengisian saat penuh.","inLanguage":"id","datePublished":"2026-12-04","mainEntityOfPage":"https://ecschema.com/id/circuits/solar-battery-charger/","image":"https://ecschema.com/lab-assets/8f4899764a0e/solar-id-full.jpeg","author":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"},"publisher":{"@type":"Organization","name":"ECSchema","url":"https://ecschema.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Artikel rangkaian DC","item":"https://ecschema.com/id/circuits/"},{"@type":"ListItem","position":2,"name":"Pengisi baterai panel surya","item":"https://ecschema.com/id/circuits/solar-battery-charger/"}]}]}</script>
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/8c023dac79af/base.css"><link rel="stylesheet" href="/lab-assets/8c023dac79af/lab.css">
-<link rel="stylesheet" href="/lab-assets/8c023dac79af/site-search.css">
+<link rel="stylesheet" href="/lab-assets/8f4899764a0e/base.css"><link rel="stylesheet" href="/lab-assets/8f4899764a0e/lab.css">
+<link rel="stylesheet" href="/lab-assets/8f4899764a0e/site-search.css">
 
 
-<script defer src="/lab-assets/8c023dac79af/analytics.js"></script>
+<script defer src="/lab-assets/8f4899764a0e/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -52,10 +52,10 @@
     </div>
   </div>
   <article class="lab-panel lesson-content solar-article">
-    <figure><img src="/lab-assets/8c023dac79af/solar-id-schematic.jpeg" width="1200" height="630" alt="Skema Virtual Lab dengan panel PV1, pengendali U1, baterai BAT1, dan sakelar beban S1 seri dengan resistor 47 Ω." loading="lazy" decoding="async"></figure>
+    <figure><img src="/lab-assets/8f4899764a0e/solar-id-schematic.jpeg" width="1200" height="630" alt="Skema Virtual Lab dengan panel PV1, pengendali U1, baterai BAT1, dan sakelar beban S1 seri dengan resistor 47 Ω." loading="lazy" decoding="async"></figure>
     <h2>Cara kerja rangkaian</h2><ul><li><strong>PV1 · Panel surya</strong> Mengubah cahaya menjadi listrik. Makin rendah irradiansi, makin kecil arus dan daya yang tersedia untuk mengisi.</li><li><strong>U1 · Pengendali pengisian</strong> Membatasi arus, menahan tegangan ketika baterai hampir penuh, lalu memutus keluaran setelah pengisian selesai. Saat gelap, pengendali mencegah arus balik ke panel.</li><li><strong>BAT1 · Baterai Li-ion satu sel</strong> Menyimpan muatan. Isi baterai atau SOC bertambah saat arus bersih positif dan berkurang saat baterai memasok beban.</li><li><strong>S1 dan R1 · Beban uji</strong> Menutup S1 menghubungkan resistor 47 Ω ke baterai. Gunakan cabang ini untuk melihat arus keluar dari baterai ketika charger sudah berhenti.</li></ul>
     <h2>Praktikum di Virtual Lab</h2><ol><li><strong>Siapkan rangkaian</strong> Buka di Virtual Lab, lalu pilih Hasil pengisian. Gunakan Isi awal 90% dan cahaya Terang (1.000 W/m²). Biarkan Beban 47 Ω mati. Mulai dengan kecepatan ×60. Di HP, gulir panel Hasil pengisian untuk menemukan kontrol.</li><li><strong>Ukur tegangan baterai</strong> Pilih Ukur, gunakan Tegangan DC, lalu pasang probe merah di BAT1+ dan COM di BAT1−. Saat charger dalam tahap CC, skema akan menunjukkan sekitar 4,185 V dan arus awal 0,500 A. Di HP, panel Ukur dapat diciutkan dengan kembali ke skema.</li><li><strong>Amati CC, CV, dan Penuh</strong> Pilih Jalankan. Pada tahap CC arus bertahan di sekitar 0,500 A. Saat masuk CV, tegangan bertahan di 4,20 V dan arus turun. Pilih ×600 untuk mempercepat tahap ini. Setelah kira-kira 56 menit waktu simulasi, status berubah menjadi Penuh dan Arus charger menunjukkan 0 A. Tegangan panel masih sekitar 7,20 V karena panel terang dalam kondisi rangkaian terbuka.</li><li><strong>Uji cahaya lemah</strong> Pilih Atur ulang agar isi kembali ke 90%. Masukkan cahaya 40 W/m², pilih Terapkan, lalu jalankan. Arus sekitar 0,026 A dengan status Daya panel terbatas. Pilih Gelap untuk melihat arus panel dan charger menjadi 0 A.</li><li><strong>Biarkan baterai memasok beban</strong> Kembalikan cahaya ke Terang dan tunggu Penuh. Aktifkan Beban 47 Ω. Arus charger tetap 0 A, sementara Arus bersih baterai sekitar −0,089 A. Begitu isi turun ke 95% dan cahaya cukup, pengisian berjalan lagi. Ulangi dengan panel Gelap untuk melihat charger menunggu cahaya.</li></ol>
-    <figure><img src="/lab-assets/8c023dac79af/solar-id-full.jpeg" width="1200" height="630" alt="Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan." loading="lazy" decoding="async"><figcaption>Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan.</figcaption></figure>
+    <figure><img src="/lab-assets/8f4899764a0e/solar-id-full.jpeg" width="1200" height="630" alt="Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan." loading="lazy" decoding="async"><figcaption>Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan.</figcaption></figure>
     <h2>Bacaan yang diharapkan</h2>
     <div class="solar-table" tabindex="0" role="region" aria-label="Bacaan yang diharapkan"><table>
       <thead><tr><th scope="col">Kondisi</th><th scope="col">Tegangan baterai</th><th scope="col">Arus charger</th><th scope="col">Arus bersih baterai</th></tr></thead>
@@ -85,9 +85,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/8c023dac79af/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/8c023dac79af/site-search.mjs"></script>
-<script type="module" src="/lab-assets/8c023dac79af/share.mjs"></script>
+<script type="module" src="/lab-assets/8f4899764a0e/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/8f4899764a0e/site-search.mjs"></script>
+<script type="module" src="/lab-assets/8f4899764a0e/share.mjs"></script>
 
 </body>
 </html>

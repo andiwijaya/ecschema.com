@@ -1,5 +1,5 @@
 import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire, zenerVoltageValid } from './model.mjs';
-import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
+import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, setCameraView, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
 import { classABSlug, classBSlug } from './class-ab-templates.mjs';
@@ -1356,16 +1356,20 @@ board.addEventListener('keydown', event => {
 
 function zoom(factor, anchor) {
   const c = state.camera;
-  const size = c.width * factor;
-  if (size < 110 || size > 380000) return;
+  const size = Math.max(110, Math.min(380000, c.width * factor));
+  if (size === c.width) return;
+  const ratio = size / c.width;
   const center = anchor ?? { x: c.x + c.width / 2, y: c.y + c.height / 2 };
-  state.camera = { x: center.x + (c.x - center.x) * factor, y: center.y + (c.y - center.y) * factor, width: size, height: c.height * factor };
-  draw();
+  state.camera = { x: center.x + (c.x - center.x) * ratio, y: center.y + (c.y - center.y) * ratio, width: size, height: c.height * ratio };
+  setCameraView(board, state.camera);
 }
 board.addEventListener('wheel', event => {
-  if (!event.ctrlKey) return;
+  const mode = event.deltaMode;
+  if (event.deltaY === 0) return;
   event.preventDefault();
-  zoom(event.deltaY < 0 ? 0.85 : 1.18, world(event.clientX, event.clientY));
+  const unit = mode === WheelEvent.DOM_DELTA_LINE ? 16 : mode === WheelEvent.DOM_DELTA_PAGE ? board.clientHeight : 1;
+  const steps = Math.max(-1, Math.min(1, event.deltaY * unit / 100));
+  zoom(1.18 ** steps, world(event.clientX, event.clientY));
 }, { passive: false });
 
 const saveDialog = $('#save-dialog');
