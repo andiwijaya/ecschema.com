@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/8f4899764a0e/base.css"><link rel="stylesheet" href="/lab-assets/8f4899764a0e/lab.css">
-<link rel="stylesheet" href="/lab-assets/8f4899764a0e/site-search.css">
+<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
+<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
 
 
-<script defer src="/lab-assets/8f4899764a0e/analytics.js"></script>
+<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,9 +42,9 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Inverting op-amp amplifier</h1><p>Measure gain and phase reversal with negative feedback.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=opamp-inverting">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/opamp-inverting/" data-title="Inverting op-amp amplifier">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Inverting op-amp amplifier</h1><p>Measure gain and phase reversal with negative feedback.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=opamp-inverting">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/opamp-inverting/" data-title="Inverting op-amp amplifier">Share</button></div></div>
   <article class="lab-panel lesson-content">
-    <h2>How the circuit works</h2><p>U1 buffers the 6 V reference from a divider. U2 uses a 10 kΩ input resistor and a 20 kΩ feedback resistor. Around the 6 V reference, its ideal gain is −2.</p>
+    <h2>How the circuit works</h2><p>U1 buffers the 6 V reference from a divider. U2 uses a 10 kΩ input resistor and a 20 kΩ feedback resistor. Around the 6 V reference, its ideal gain is −2.</p><p class="model-note">Power in a resistive load is the average of v(t) × i(t). For a sine with zero offset use Vpp²/(8R). Ideal active stages omit supply current. These readings describe the signal. Efficiency, temperature and physical speaker drive require a suitable power model.</p><p class="model-note">Select each op-amp in Properties and choose Supply and current limits. The generic model has 1 mA idle current, a ±40 mA limit, 0.2 V rail headroom, 2 Ω output resistance, a 1 Hz pole and 100,000 DC gain. Check the supply and clipping before reading gain.</p><p class="model-note">Try R5 = 100 Ω at the initial 6 V bias. In ideal mode the battery accounts for just the divider at 7.2 mW while R5 receives about 360 mW from the ideal output. With supply limits on U1 and U2, current limiting brings R5 down to about 4.007 V and 160.53 mW.</p>
     <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">CH1</th><td>1 Vpp</td><td>—</td><td>—</td></tr><tr><th scope="row">CH2</th><td>≈ 2 Vpp</td><td>—</td><td>—</td></tr></tbody></table>
     
     <h2>Try it in the lab</h2><p>Run and measure Vpp on CH1 and CH2. Use the cursors to compare two rising crossings of 6 V. At 10 Hz they are about 50 ms apart. Change R4 to vary the gain.</p>
@@ -70,9 +70,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/8f4899764a0e/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/8f4899764a0e/site-search.mjs"></script>
-<script type="module" src="/lab-assets/8f4899764a0e/share.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
 
 </body>
 </html>

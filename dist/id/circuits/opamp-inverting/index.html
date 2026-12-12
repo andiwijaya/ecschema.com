@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/8f4899764a0e/base.css"><link rel="stylesheet" href="/lab-assets/8f4899764a0e/lab.css">
-<link rel="stylesheet" href="/lab-assets/8f4899764a0e/site-search.css">
+<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
+<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
 
 
-<script defer src="/lab-assets/8f4899764a0e/analytics.js"></script>
+<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,9 +42,9 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian DC</a><h1>Penguat op-amp inverting</h1><p>Ukur penguatan dan pembalikan fase dengan umpan balik negatif.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=opamp-inverting">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/opamp-inverting/" data-title="Penguat op-amp inverting">Bagikan</button></div></div>
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Penguat op-amp inverting</h1><p>Ukur penguatan dan pembalikan fase dengan umpan balik negatif.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=opamp-inverting">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/opamp-inverting/" data-title="Penguat op-amp inverting">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
-    <h2>Cara kerja rangkaian</h2><p>U1 membuffer referensi 6 V dari pembagi tegangan. U2 memakai resistor masukan 10 kΩ dan resistor umpan balik 20 kΩ. Untuk sinyal di sekitar 6 V, penguatan idealnya −2.</p>
+    <h2>Cara kerja rangkaian</h2><p>U1 membuffer referensi 6 V dari pembagi tegangan. U2 memakai resistor masukan 10 kΩ dan resistor umpan balik 20 kΩ. Untuk sinyal di sekitar 6 V, penguatan idealnya −2.</p><p class="model-note">Daya pada beban resistif adalah rerata v(t) × i(t). Untuk sinus tanpa offset gunakan Vpp²/(8R). Model ideal tidak menghitung seluruh arus catu rangkaian aktif. Gunakan hasil ini untuk menilai sinyal. Efisiensi, suhu dan kemampuan menggerakkan speaker fisik memerlukan model daya yang sesuai.</p><p class="model-note">Pilih setiap op-amp di Properti, lalu pilih Dengan catu dan batas arus. Model generik memakai arus diam 1 mA, batas ±40 mA, jarak 0,2 V dari rel, keluaran 2 Ω, pole 1 Hz dan gain DC 100.000. Periksa catu dan kliping sebelum membaca gain.</p><p class="model-note">Uji R5 = 100 Ω pada titik awal 6 V. Dalam model ideal, 7,2 mW pada baterai hanya mencakup pembagi, sedangkan R5 menerima sekitar 360 mW dari keluaran ideal. Dengan model catu pada U1 dan U2, batas arus menurunkan tegangan R5 ke sekitar 4,007 V dan dayanya ke 160,53 mW.</p>
     <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">CH1</th><td>1 Vpp</td><td>—</td><td>—</td></tr><tr><th scope="row">CH2</th><td>≈ 2 Vpp</td><td>—</td><td>—</td></tr></tbody></table>
     
     <h2>Coba di lab</h2><p>Jalankan. Ukur Vpp di CH1 dan CH2. Gunakan kursor untuk membandingkan dua persilangan naik dengan level 6 V. Pada 10 Hz jaraknya sekitar 50 ms. Ganti R4 untuk mengubah penguatan.</p>
@@ -70,9 +70,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/8f4899764a0e/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/8f4899764a0e/site-search.mjs"></script>
-<script type="module" src="/lab-assets/8f4899764a0e/share.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
+<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
 
 </body>
 </html>

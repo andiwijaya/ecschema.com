@@ -5,10 +5,32 @@ export const integratedTypes = ['opamp', 'timer555', ...logicTypes, 'regulator']
 export const outputOhms = .05;
 export const outputCurrentLimit = .1;
 export const opampGain = 100000;
+// Generic teaching model, independent of any manufacturer or part number.
+export const railSpec = Object.freeze({ idle: .001, limit: .04, headroom: .2, ohms: 2, poleHz: 1 });
+export function railDriver(previous, dt) {
+  const alpha = Number.isFinite(previous) ? dt / (dt + 1 / (2*Math.PI*railSpec.poleHz)) : 1;
+  return { controlGain: alpha * opampGain, history: (1-alpha)*(previous ?? 0) };
+}
+
+function railBranches(mode, driver) {
+  const [state, sign] = mode.split(':');
+  const supply = { from:'high', to:'low', gain:0, bias:railSpec.idle, connected:true };
+  const output = { from:'out', to:sign==='sink' ? 'low' : 'high', connected:true };
+  if (state === 'limit') {
+    return [supply, {...output,gain:0,bias:sign==='sink'?railSpec.limit:-railSpec.limit}];
+  }
+  // Draw positive load current from V+, and return sinking current to V-.
+  // The control voltage reference is independent of the power pin.
+  const linear = state==='linear', high = state==='output-high';
+  const offset = linear ? driver.history : high ? -railSpec.headroom : railSpec.headroom;
+  return [supply,{...output, reference:high?'high':'low', gain:1/railSpec.ohms,
+    bias:-offset/railSpec.ohms, dependent:linear, controlGain:driver.controlGain}];
+}
 export const supplyRanges = { opamp: [3, 18], timer555: [4.5, 16], logic: [3, 18] };
 export const initialTimer = () => ({ high: false, armed: true });
 
-export function icBranches(type, region, dischargeLimited = false) {
+export function icBranches(type, region, dischargeLimited = false, driver = null) {
+  if (driver && !['unpowered','undefined-input'].includes(region)) return railBranches(region,driver);
   if (type === 'regulator') return [regulatorBranch(region)];
   const drives = ['output-low', 'output-high', 'linear', 'reset-low'].includes(region);
   const branches = [{ from: 'out', to: region === 'output-high' ? 'high' : 'low',
@@ -51,6 +73,17 @@ export function integratedReading(device, difference, previous) {
   if (type === 'opamp') {
     const positive = voltage(p.plus), negative = voltage(p.minus);
     if (positive === null || negative === null) return { region: 'undefined-input', supply, positive, negative };
+    if (device.driver) {
+      const { controlGain, history } = device.driver;
+      const raw = (positive-negative)*controlGain + history;
+      const upper = supply-railSpec.headroom;
+      const driveVoltage = Math.max(railSpec.headroom,Math.min(upper,raw));
+      const requested = (driveVoltage-voltage(p.out))/railSpec.ohms;
+      const region = raw < railSpec.headroom ? 'output-low' : raw > upper ? 'output-high' : 'linear';
+      const currentLimited = Math.abs(requested) > railSpec.limit + 1e-9;
+      const sign = requested < -1e-9 ? 'sink' : 'source';
+      return {region, driverMode:(currentLimited?'limit':region)+':'+sign, supply, positive, negative, driveVoltage, currentLimited};
+    }
     const command = (positive - negative) * opampGain;
     return { region: command < -1e-7 ? 'output-low' : command > supply + 1e-7 ? 'output-high' : 'linear', supply, positive, negative };
   }

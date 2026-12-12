@@ -122,7 +122,7 @@ export function buildBoardExample(circuit, lesson, { add, join, line }) {
   const id = add(esp ? 'esp32' : 'uno', 260, 145);
   const target = circuit.components.find(item => item.id === id);
   target.sketch = blink ? blinkSketch : esp ? espAnalog : unoAnalog;
-  const ground = add('ground', 260, 360);
+  const ground = add('ground', 260, 382);
   const rail = join('return', 260, 330);
   const input = `${id}:${esp ? 'io23' : 'd2'}`, output = `${id}:${esp ? 'io18' : 'd9'}`;
   const analog = `${id}:${esp ? 'io34' : 'a0'}`;

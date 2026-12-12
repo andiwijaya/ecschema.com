@@ -1,5 +1,5 @@
 export const magneticTypes = ['inductor', 'relay'];
-export const inductanceLimits = [.001, 10];
+export const inductanceLimits = [1e-6, 10];
 export const coilResistanceLimits = [1, 10000];
 export const coilCurrentLimits = [.001, .5];
 export const mosfet = { threshold: 3, onResistance: .1, currentLimit: 1 };

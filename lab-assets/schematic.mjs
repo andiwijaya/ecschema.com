@@ -1,4 +1,5 @@
 import { endpoint, junctionKey, meterUnit } from './model.mjs';
+import { planPaths } from './net-routing.mjs';
 import { magneticStrings, meterStrings } from './strings.mjs';
 import { scopeLeads } from './scope.mjs';
 import { integratedTypes, logicTypes } from './integrated.mjs';
@@ -149,6 +150,8 @@ export function route(a, b) {
   return shortest ?? [a, ...orthogonal(start, end), b];
 }
 
+export const wirePaths = (circuit, points = layout(circuit)) => planPaths(circuit, points, route);
+
 export function closestPoint(line, point) {
   let closest;
   let distance = Infinity;
@@ -290,16 +293,22 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
   const wires = svg('g', { class: 'wires' });
   const parts = svg('g', { class: 'parts' });
   const pins = svg('g', { class: 'pins' });
+  const plan = wirePaths(circuit, points);
+  const selectedWire = state.selection?.kind === 'wire' && circuit.wires.find(w => w.id === state.selection.id);
+  const selectedNet = selectedWire ? plan.byPin.get(selectedWire.a) : null;
   const degrees = new Map();
   for (const w of circuit.wires) {
     degrees.set(w.a, (degrees.get(w.a) ?? 0) + 1);
     degrees.set(w.b, (degrees.get(w.b) ?? 0) + 1);
-    const line = route(points.get(w.a), points.get(w.b));
+    const line = plan.paths.get(w.id);
     const d = dPath(line);
     const selected = state.selection?.kind === 'wire' && state.selection.id === w.id;
     const title = `${t.wire}: ${w.a} ↔ ${w.b}`;
     const group = button('g', { 'data-wire': w.id, class: `wire${selected ? ' selected' : ''}` }, title);
-    group.append(path(d, 'wire-line'), path(d, 'wire-target'));
+    const net = plan.byPin.get(w.a);
+    if (net === selectedNet) group.classList.add('net-highlight');
+    if (plan.conflicts.includes(w.id)) group.classList.add('route-conflict');
+    group.append(path(d, 'wire-gap'), path(d, 'wire-line'), path(d, 'wire-target'));
     const current = result?.wireCurrents.get(w.id);
     if (state.showCurrent && typeof current === 'number' && Math.abs(current) > 1e-14) {
       const arrow = currentArrow(line, current);
@@ -335,7 +344,7 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
     const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? formatQuantity(c.volts ?? 12, 'V', lang)
       : c.type === 'zener' ? formatQuantity(c.zenerVolts, 'V', lang) : c.type === 'ground' ? '0 V'
-      : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang)
+      : c.type === 'capacitor' ? (c.microfarads<1?formatQuantity(c.microfarads*1e-6,'F',lang):`${new Intl.NumberFormat(lang).format(c.microfarads)} µF`) : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang)
         : c.type === 'inductor' ? formatQuantity(c.henries, 'H', lang) : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
     const current = measurement?.current;
@@ -364,8 +373,14 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     const label = `${junction ? t.junction : `${owner.id} · ${t.pin}`} ${junction ? junction.id : boardPin ?? pinNames?.[pin] ?? t[`pin${pin}`]}`;
     const group = button('g', { transform: `translate(${x} ${y})`, 'data-pin': key, class: `pin${active || selected ? ' selected' : ''}${positive ? ' positive-probe' : ''}${negative ? ' negative-probe' : ''}` }, label);
     group.append(svg('circle', { r: 5, class: 'pin-target' }));
+    if (plan.byPin.get(key) === selectedNet) group.append(svg('circle', { r: 8, class: 'net-ring' }));
     if (active) group.append(svg('circle', { class: 'pin-pending', r: 13 }));
     const degree = degrees.get(key) ?? 0;
+    const marking = circuit.testPoints?.[key] || circuit.netLabels?.[key];
+    if (marking) {
+      group.append(svg('circle', { r: 8, class: 'net-ring' }),
+        svg('text', { x: 10, y: 33, class: 'probe-mark' }, marking));
+    }
     if (!junction || degree !== 2 || active || selected) group.append(svg('circle', { r: junction ? (degree > 2 ? 5 : 3) : 4.5, class: junction ? 'junction-dot' : 'terminal', 'data-degree': degree }));
     if (polarized || transistor || changeover || magneticPins || owner?.type === 'capacitor') group.append(svg('text', { x: -11, y: -8, class: 'pin-letter', 'aria-hidden': 'true' }, pin.toUpperCase()));
     if (integratedPins) {

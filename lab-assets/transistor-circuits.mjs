@@ -142,7 +142,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
   if (slug === 'bjt-constant-current' || slug === 'bjt-zener-regulator') {
     const zener = slug === 'bjt-zener-regulator';
     const { high, low, earth } = rails(9, 85, 565);
-    const q = part('npn', 408, 229);
+    const q = part('npn', 408, zener ? 229 : 258);
     const rb = resistor(zener ? 680 : 2200, 229, 128);
     const base = join('base', 229, 229);
     line(tapped('reference-feed', 229, 64, high), `${rb}:a`);
@@ -159,13 +159,13 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     } else {
       const first = part('diode', 229, 286, { rotation: 90 });
       const second = part('diode', 229, 387, { rotation: 90 });
-      const re = resistor(150, 436, 356);
+      const re = resistor(150, 436, 371);
       const led = part('led', 436, 132, { rotation: 90 });
-      const load = resistor(220, 526, 131);
+      const load = resistor(220, 337, 64, 0);
       line(base, `${first}:a`);
       line(`${first}:k`, `${second}:a`);
       line(`${second}:k`, low);
-      line(tapped('led-feed', 526, 64, high), `${load}:a`);
+      line(tapped('led-feed', 262, 64, high), `${load}:a`);
       line(`${load}:b`, `${led}:a`);
       line(`${led}:k`, `${q}:c`);
       line(`${q}:e`, `${re}:a`);
@@ -177,7 +177,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
 
   if (slug === 'bjt-level-shifter' || slug === 'bjt-schmitt-trigger') {
     const shift = slug === 'bjt-level-shifter';
-    const { high, low, earth } = rails(shift ? 3.3 : 5, 645, 580);
+    const { high, low, earth } = rails(shift ? 3.3 : 5, shift ? 645 : 750, shift ? 580 : 660);
     const input = signal(shift ? 'square' : 'triangle', shift ? 5 : 2, 5, 2.5, 104, 295, low);
     const ri = resistor(shift ? 10000 : 2200, 202, 235, 0);
     const q1 = part('npn', 326, 235);
@@ -192,14 +192,14 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
       monitor(c1, input, earth, { timeDiv: .05, level: 1.65 });
       return;
     }
-    const q2 = part('npn', 522, 233);
-    const re = resistor(1000, 450, 365);
-    const rc2 = resistor(6800, 550, 121);
+    const q2 = part('npn', 584, 233);
+    const re = resistor(1000, 380, 365);
+    const rc2 = resistor(6800, 612, 121);
     const rf = resistor(22000, 432, 167, 0);
-    const rg = resistor(10000, 470, 352);
-    const cap = part('capacitor', 324, 353, { rotation: 90, microfarads: 1 });
-    const b2 = join('base-q2', 474, 233);
-    const e = join('emitters', 450, 303);
+    const rg = resistor(10000, 486, 369);
+    const cap = part('capacitor', 262, 353, { rotation: 90, microfarads: 1 });
+    const b2 = join('base-q2', 486, 233);
+    const e = join('emitters', 380, 303);
     line(c1, `${rf}:a`);
     line(`${rf}:b`, b2, `${q2}:b`);
     line(b2, `${rg}:a`);
@@ -215,7 +215,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     return;
   }
 
-  const { high, low, earth } = rails(5, 70, 784, 540);
+  const { high, low, earth } = rails(5, 70, 1155, 540);
   const inputs = ['A', 'B'].map((name, i) => {
     const x = 140 + i * 113;
     const s = part('switch', x, 133, { rotation: 90, closed: false });
@@ -234,8 +234,8 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     return q;
   };
   const not = makeTransistor(423, 215, inputs[0]);
-  const nandA = makeTransistor(590, 225, inputs[0]), nandB = makeTransistor(590, 411, inputs[1]);
-  const norA = makeTransistor(745, 230, inputs[0]), norB = makeTransistor(745, 433, inputs[1]);
+  const nandA = makeTransistor(665, 225, inputs[0]), nandB = makeTransistor(665, 411, inputs[1]);
+  const norA = makeTransistor(897, 261, inputs[0]), norB = makeTransistor(1127, 384, inputs[1]);
   const output = (name, q, x) => {
     const load = resistor(2200, x, 118);
     const pin = join(name, x, 167);
@@ -243,7 +243,7 @@ export function buildTransistorExample(circuit, slug, { add, join, line }) {
     line(`${load}:b`, pin, `${q}:c`);
     return pin;
   };
-  const notOut = output('NOT', not, 451), nandOut = output('NAND', nandA, 618), norOut = output('NOR', norA, 773);
+  const notOut = output('NOT', not, 451), nandOut = output('NAND', nandA, 693), norOut = output('NOR', norA, 925);
   line(`${not}:e`, earth);
   line(`${nandA}:e`, `${nandB}:c`);
   line(`${nandB}:e`, earth);

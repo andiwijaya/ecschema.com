@@ -33,6 +33,10 @@
 #blank-board{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(280px,90%);text-align:center;margin:0;color:#b7d2ce;pointer-events:none}
 .wire,.part,.pin{outline:none;cursor:pointer}.part{cursor:grab}.part:active{cursor:grabbing}.wire-line,.wire-target,.symbol-path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .wire-line{stroke:#6cc6ae;stroke-width:2.5;pointer-events:none}.wire-target{stroke:transparent;stroke-width:17px;vector-effect:non-scaling-stroke;pointer-events:stroke}
+.wire-gap{stroke:var(--lab-board);stroke-width:8;fill:none;pointer-events:none;stroke-linejoin:round}
+.net-highlight .wire-line,.net-ring{stroke:#ffe195;stroke-width:3.5;fill:none;pointer-events:none}
+.route-conflict .wire-line{stroke:#ffab82;stroke-dasharray:7 3}
+.net-inspector{margin-block:.6rem}.net-inspector label{display:grid;gap:4px;margin:.45rem 0}.net-inspector :is(input,select){width:100%;min-width:0;padding:.4rem}
 .wire:is(:hover,:focus-visible,.selected) .wire-line{stroke:#ffe195;stroke-width:4}.part-target{fill:transparent;stroke:transparent}.part:is(:hover,:focus-visible,.selected) .part-target{fill:#439b882e;stroke:#62d6bd99;stroke-width:1.4}
 .symbol-path{stroke:#ecf8f1;stroke-width:3;pointer-events:none}.polarity-label{fill:#b9e6dc;font:600 15px var(--lab-mono);pointer-events:none}.contact{fill:#eaf8ef;pointer-events:none}
 .part-label,.part-value,.part-current,.probe-mark{fill:#e9fbf0;font:600 14px var(--lab-mono);paint-order:stroke;stroke:var(--lab-board);stroke-width:3px;stroke-linejoin:round;pointer-events:none}

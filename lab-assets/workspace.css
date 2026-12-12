@@ -813,3 +813,58 @@
   #workbench[data-scope-layout]:not([data-scope-layout=""]) #meter-panel .meter-panel-footer { min-height: 18px; margin: 1px 0; font-size: .75rem; }
   [data-scope-adjust-meter] { margin: 3px 8px; }
 }
+
+/* Keep the result outside the scrolling probe controls. In a short pane
+   reserve the same space when tabbing to a probe or jumping to a field. */
+#workbench #meter-panel-reading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--app-panel);
+  box-shadow: 0 1px var(--app-line);
+}
+#workbench #workspace-instruments { scroll-padding-top: 8rem; }
+#workbench #meter-panel-reading .meter-summary { padding-bottom: 5px; gap: 2px; }
+#workbench #meter-panel-reading #meter-value { padding-block: 5px; font-size: 1.75rem; }
+#workbench #meter-panel-reading #meter-context { font-size: .77rem; color: #193c42; overflow-wrap: anywhere; }
+#meter-context:empty, #meter-canvas-reading #meter-context { display:none; }
+#workbench :is(#opamp-model,.net-inspector select,.net-inspector input) {
+  width:100%; max-width:100%; min-height:36px; color:var(--app-ink); background:white;
+  border:1px solid var(--app-line); border-radius:5px;
+}
+#workbench #net-list { padding: 4px 12px; color:var(--app-ink); }
+#net-list .detail-actions { border-top:1px solid var(--app-line); padding-block:6px; }
+#net-list .lab-button { min-height:32px; overflow-wrap:anywhere; }
+#workbench .workspace-right-close { min-width:32px; min-height:32px; }
+#workbench #current-toggle { width:24px; height:24px; margin:0 4px; flex-shrink:0; }
+#workbench :is(button,summary,select,input):focus-visible { outline:2px solid #146b65; outline-offset:-2px; }
+#workbench .canvas-header button:focus-visible { outline-color:#ffdf8d; }
+@media (max-width:900px) {
+  /* The old fixed-position inspector obscured the navigation and the
+     close action. Stay within the existing dock even with a soft keyboard. */
+  #workbench .workspace-right #workspace-inspector:not([hidden]) {
+    position:static; inset:auto; flex:1 1 auto; min-height:0; width:100%;
+    max-height:none; overflow-y:auto; overscroll-behavior:contain; box-shadow:none;
+    padding-bottom:max(12px,env(safe-area-inset-bottom)); scroll-padding-block:44px;
+  }
+  #workbench .workspace-right :is(.app-right-tabs .workspace-right-close,.detail-actions .lab-button) { min-width:44px; min-height:44px; }
+  #workbench .workspace-right .app-right-tabs { flex-shrink:0; }
+  #workbench .app-bottom { position:relative; z-index:6; }
+  #workbench .app-bottom > :is(.lab-button,.app-menu > summary) {
+    height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;
+  }
+  #workbench .app-bottom .app-flyout {max-height:calc(100dvh - 115px - env(safe-area-inset-bottom));overflow-y:auto}
+  #workbench .app-bottom .app-flyout :is(button,a) {min-height:44px;}
+  #workbench .app-bottom .app-menu {min-width:0;}
+  #workbench .workspace-right :is(select,input,button) {scroll-margin-block:10px}
+  #workbench .workspace-right :is(input,select) { font-size:16px; max-width:100%; }
+  #workbench #meter-panel-reading #meter-value { font-size:1.25rem; padding-block:3px; }
+  #workbench #meter-panel-reading .meter-summary { padding:4px 8px; }
+  #workbench #workspace-instruments { scroll-padding-top:6rem; }
+  #workbench #net-list .lab-button { min-height:44px; }
+}
+@media (max-height:500px) {
+  #workbench #meter-panel-reading .meter-summary { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; }
+  #workbench #meter-panel-reading #meter-value { font-size:1rem; }
+  #workbench #meter-panel-reading #meter-status:empty { display:none; }
+}

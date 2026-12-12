@@ -2,7 +2,7 @@ import { endpoint, endpoints, meterPort, resistanceValid, types, validateCircuit
 import { diodeTest, junctionCurrent, junctionLine, junctionModel, limits, semiconductorTypes, zenerPowerLimit } from './semiconductors.mjs';
 import { signalVoltage } from './signals.mjs';
 import { channelOn, magneticTypes, mosfet } from './magnetic.mjs';
-import { icBranches, initialTimer, integratedReading, integratedTypes, opampGain, outputCurrentLimit } from './integrated.mjs';
+import { icBranches, initialTimer, integratedReading, integratedTypes, opampGain, outputCurrentLimit, railDriver, railSpec } from './integrated.mjs';
 import { boardBiases, boardPinLabel, boards } from './boards.mjs';
 import { hasSolarCharge, initialSolarCharge, solveSolarOperatingPoint } from './solar-charge.mjs';
 
@@ -183,14 +183,14 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
     }
     const linked = controllers.length ? new NodeSets(nodes) : null;
     if (linked) for (const { a, b } of links) linked.join(a, b);
-    for (const [i, { type, pins }] of controllers.entries()) {
-      for (const { from, to, reference = to, gain, dependent, connected, bias } of icBranches(type, modes[i], dischargeLimits[i])) {
+    for (const [i, { type, pins, driver }] of controllers.entries()) {
+      for (const { from, to, reference = to, gain, dependent, connected, bias, controlGain = opampGain } of icBranches(type, modes[i], dischargeLimits[i], driver)) {
         const a = index.get(pins[from]), b = index.get(pins[to]), r = index.get(pins[reference]);
         add(a, a, gain); add(a, r, -gain); add(b, a, -gain); add(b, r, gain);
         if (connected) linked.join(pins[from], pins[to]);
         if (bias) { add(a, rhs, -bias); add(b, rhs, bias); }
         if (dependent) {
-          const p = index.get(pins.plus), n = index.get(pins.minus), g = gain * opampGain;
+          const p = index.get(pins.plus), n = index.get(pins.minus), g = gain * controlGain;
           add(a, p, -g); add(a, n, g); add(b, p, g); add(b, n, -g);
         }
       }
@@ -206,7 +206,7 @@ function solveJunctions(matrix, index, nodes, junctions, channels, controllers, 
       && channelOn(volts(channel.g) - volts(channel.s)));
     const difference = (a, b) => local.has(a) && local.has(b) && linked.find(a) === linked.find(b) ? volts(a) - volts(b) : null;
     const ic = controllers.map((device, i) => integratedReading(device, difference, modes[i]));
-    const states = ic.map(reading => reading.region);
+    const states = ic.map(reading => reading.driverMode ?? reading.region);
     const nextLimits = ic.map(reading => Boolean(reading.dischargeLimited));
     if (next.every((on, i) => on === active[i]) && states.every((mode, i) => mode === modes[i])
       && nextLimits.every((limited, i) => limited === dischargeLimits[i])) {
@@ -301,8 +301,13 @@ export function solve(input, defect = null, timing) {
   return solveCircuit(validateCircuit(input), defect, timing);
 }
 
-export function createCircuitSolver(input) {
+export function createCircuitSolver(input, stimulus=null) {
   const circuit = validateCircuit(input);
+  if(stimulus){
+    const item=circuit.components.find(p=>p.type==='generator'&&p.id===stimulus.target);
+    if(!item)throw Error('source');
+    item.signal={frequency:stimulus.bandwidth,overrideWave:stimulus.signal};
+  }
   return timing => solveCircuit(circuit, null, timing);
 }
 
@@ -381,7 +386,7 @@ function solveWithSolar(circuit, keys, net, topologyNet, graph, isAmmeter, solar
 }
 
 function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Map(), relayPositions = new Map(), timerStates = new Map(), boardStates, junctionSeed,
-  dt = 0, time = 0, beforeEdge = false, solarState } = {}) {
+  dt = 0, time = 0, beforeEdge = false, solarState, driveStates } = {}) {
   const broken = defect && circuit.components.find(c => c.id === defect.component);
   if (defect) {
     const valid = broken?.type === 'resistor'
@@ -468,12 +473,13 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     for (const j of junctions) islands.join(j.a, j.b);
     return { component, junctions };
   });
-  const controllers = circuit.components.filter(c => integratedTypes.includes(c.type)).map(({ id, type }) => {
+  const controllers = circuit.components.filter(c => integratedTypes.includes(c.type)).map(({ id, type, opampModel }) => {
     const terminals = Object.fromEntries(types[type].map(pin => [pin, endpoint(id, pin)]));
     const pins = Object.fromEntries(Object.entries(terminals).map(([pin, key]) => [pin, pinNodes.get(key)]));
     const available = ideal.get(terminals.high).length && ideal.get(terminals.low).length
       && islands.find(pins.high) === islands.find(pins.low);
-    return { id, type, pins, terminals, available, timer: timerStates.get(id) ?? initialTimer() };
+    const driver = type === 'opamp' && opampModel === 'rail' ? railDriver(driveStates?.get(id), dt) : null;
+    return { id, type, pins, terminals, available, driver, timer: timerStates.get(id) ?? initialTimer() };
   });
   // Potential output connections give the nonlinear solve a single matrix.
   // The active connections determine voltage references after it converges.
@@ -573,8 +579,8 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     const controls = localControllers.map((device, i) => {
       const state = computed.ic[i];
       const volts = pin => computed.volts.get(device.pins[pin]);
-      const branches = icBranches(device.type, state.region, state.dischargeLimited).filter(branch => branch.connected).map(branch => {
-        const command = branch.dependent ? opampGain * (volts('plus') - volts('minus')) : 0;
+      const branches = icBranches(device.type, state.driverMode ?? state.region, state.dischargeLimited, device.driver).filter(branch => branch.connected).map(branch => {
+        const command = branch.dependent ? (branch.controlGain ?? opampGain) * (volts('plus') - volts('minus')) : 0;
         return { ...branch, current: (volts(branch.from) - volts(branch.reference ?? branch.to) - command) * branch.gain + (branch.bias ?? 0) };
       });
       return { device, state, branches };
@@ -732,7 +738,13 @@ function solveCircuit(circuit, defect, { voltages = new Map(), currents = new Ma
     const measured = output ? -output.current : type === 'regulator' ? 0 : null;
     const current = type === 'regulator' && Math.abs(measured) < currentTolerance ? 0 : measured;
     const power = voltage === null || current === null ? null : (type === 'regulator' ? state.supply - voltage : voltage) * current;
-    parts.set(id, { ...state, voltage, current, power });
+    if (device.driver && state.driverMode && power !== null) {
+      const supplyCurrent = railSpec.idle + Math.max(current,0);
+      const supplyPower = supplyCurrent * state.supply;
+      const dissipation = supplyPower - power;
+      if (state.currentLimited) warnings.push({code:'opamp-limit',id});
+      parts.set(id, { ...state, voltage, current, power, supplyCurrent, supplyPower, dissipation });
+    } else parts.set(id, { ...state, voltage, current, power });
     for (const branch of branches) {
       injectBranch(injection, terminals[branch.from], terminals[branch.to], branch.current);
       if (passiveInjection) injectBranch(passiveInjection, terminals[branch.from], terminals[branch.to], branch.current);
