@@ -19,7 +19,10 @@
 .analysis-bench button:is(.primary,[aria-pressed=true]) {background:#006c68;color:white;border-color:#006c68;}
 .analysis-bench :focus-visible {outline:3px solid #b44905;outline-offset:2px}
 .analysis-bench :is(.bench-head,.bench-nav,.bench-status,.bench-group) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.analysis-bench .bench-head {background:#10344a;color:white;padding:9px 16px;flex-wrap:nowrap}
+.analysis-bench .bench-head {background:#10344a;color:white;padding:9px 16px;flex-wrap:nowrap;overflow-wrap:anywhere}
+.analysis-bench .bench-head button {flex-shrink:0}
+.analysis-bench .bench-nav {flex-wrap:nowrap;overflow-x:auto}
+.analysis-bench .bench-nav button {flex-shrink:0}
 .bench-nav,.bench-status {background:white;padding:8px 16px;border-block:1px solid #d0dee4;}
 .bench-status:has(span:empty):has(button[hidden]) {display:none}
 .bench-status span {flex:1;}

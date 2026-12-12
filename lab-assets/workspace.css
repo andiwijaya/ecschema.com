@@ -836,6 +836,7 @@
 #net-list .detail-actions { border-top:1px solid var(--app-line); padding-block:6px; }
 #net-list .lab-button { min-height:32px; overflow-wrap:anywhere; }
 #workbench .workspace-right-close { min-width:32px; min-height:32px; }
+#workbench #current-toggle { width:24px; height:24px; margin:0 4px; flex-shrink:0; }
 #workbench :is(button,summary,select,input):focus-visible { outline:2px solid #146b65; outline-offset:-2px; }
 #workbench .canvas-header button:focus-visible { outline-color:#ffdf8d; }
 @media (max-width:900px) {
@@ -849,6 +850,13 @@
   #workbench .workspace-right :is(.app-right-tabs .workspace-right-close,.detail-actions .lab-button) { min-width:44px; min-height:44px; }
   #workbench .workspace-right .app-right-tabs { flex-shrink:0; }
   #workbench .app-bottom { position:relative; z-index:6; }
+  #workbench .app-bottom > :is(.lab-button,.app-menu > summary) {
+    height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;
+  }
+  #workbench .app-bottom .app-flyout {max-height:calc(100dvh - 115px - env(safe-area-inset-bottom));overflow-y:auto}
+  #workbench .app-bottom .app-flyout :is(button,a) {min-height:44px;}
+  #workbench .app-bottom .app-menu {min-width:0;}
+  #workbench .workspace-right :is(select,input,button) {scroll-margin-block:10px}
   #workbench .workspace-right :is(input,select) { font-size:16px; max-width:100%; }
   #workbench #meter-panel-reading #meter-value { font-size:1.25rem; padding-block:3px; }
   #workbench #meter-panel-reading .meter-summary { padding:4px 8px; }

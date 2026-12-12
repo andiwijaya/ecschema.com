@@ -17,6 +17,7 @@ import { solarStrings } from '../lab-assets/solar-strings.mjs';
 import { solarSpeeds, solarTypes } from '../lab-assets/solar-charge.mjs';
 import { solarArticle } from './solar-article.mjs';
 import { tutorial, tutorialImage } from './tutorial-content.mjs';
+import { advancedTutorial } from './advanced-tutorial.mjs';
 import { radioCourse, radioModuleExamples, radioModuleIds } from './radio-course.mjs';
 import { radioAssemblySearch } from '../lab-assets/radio-templates.mjs';
 import { speakerCourse, speakerModuleExamples, speakerModuleIds } from './speaker-course.mjs';
@@ -86,11 +87,11 @@ const copy = {
     homeText: 'An interactive electronics lab in your browser. Wire a 12 V circuit, change a resistor, or use a probe to see how the voltage, current, and power respond.',
     launch: 'Launch the lab', explore: 'Browse circuit articles', preview: 'Two multimeter probes across the Ohm’s law resistor in ECSchema read 12 V',
     practice: 'Start with a circuit', practiceText: 'Every example has a circuit you can run and an article with the calculations behind it.',
-    articleIndex: 'DC circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
+    articleIndex: 'Circuit articles', theory: 'How the circuit works', expected: 'Expected readings', try: 'Try it in the lab', component: 'Component',
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
     privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
     analyticsText: 'If you allow Analytics, Google Analytics measures page visits and clicks on selected links to guides and lab exercises. You can change your choice using the Analytics preferences button.',
-    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC circuits, diodes, LEDs, and transistors through interactive examples and measurements.'
+    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC, analog, digital, radio and audio circuits through interactive examples and measurements.'
   },
   id: {
     description: 'Simulasikan elektronika di browser. Rakit osilator dua transistor, ukur penguat dan catu daya, atau jalankan sketch Arduino dan ESP32.',
@@ -98,11 +99,11 @@ const copy = {
     homeText: 'Lab elektronika interaktif di browser. Sambungkan baterai 12 V, ubah nilai resistor, atau gunakan probe untuk melihat perubahan tegangan, arus, dan daya.',
     launch: 'Buka lab', explore: 'Jelajahi artikel rangkaian', preview: 'Dua probe multimeter pada resistor Hukum Ohm di ECSchema membaca 12 V',
     practice: 'Mulai dari satu rangkaian', practiceText: 'Setiap contoh bisa dijalankan di lab dan dilengkapi artikel yang menjelaskan perhitungannya.',
-    articleIndex: 'Artikel rangkaian DC', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
+    articleIndex: 'Artikel rangkaian', theory: 'Cara kerja rangkaian', expected: 'Hasil pengukuran yang diharapkan', try: 'Coba di lab', component: 'Komponen',
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
     privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
     analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik pada tautan tertentu ke panduan dan latihan lab. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.',
-    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, dioda, LED, dan transistor melalui contoh interaktif dan pengukuran.'
+    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, analog, digital, radio, dan audio melalui contoh interaktif dan pengukuran.'
   }
 };
 
@@ -817,22 +818,51 @@ function solarLessonPage(lang, lesson) {
 ${shareDialog(lang)}` });
 }
 
+function tableTitle(lang, lesson) {
+  const labels = lesson.slug === 'bjt-discrete-logic' ? ['Tabel kebenaran', 'Truth table']
+    : lesson.slug === 'bjt-schmitt-trigger' ? ['Ambang histeresis', 'Hysteresis thresholds']
+    : lesson.slug.startsWith('radio-') ? ['Pembawa uji dan sinyal hasil demodulasi', 'Test carrier and recovered signal'] : null;
+  return labels ? labels[lang === 'id' ? 0 : 1] : (lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing);
+}
+
+function modelNotes(lang, slug) {
+  const notes = [];
+  const add = (id, en) => notes.push(lang === 'id' ? id : en);
+  if (slug === 'rc-charge-discharge') add(
+    'Untuk respons cepat, atur C1 ke 3 µF dan R1 ke 1 kΩ. Konstanta waktunya 3 ms. Dari 0 V, setelah 50 ms tegangan sudah sekitar 11,999999 V. Satu Langkah maju 100 ms. Periksa sumbu waktu grafik saat membandingkan hasil.',
+    'For a fast response set C1 to 3 µF and R1 to 1 kΩ. The time constant is 3 ms. Starting at 0 V, the voltage reaches about 11.999999 V after 50 ms. Each Step advances 100 ms. Check the time axis when comparing traces.');
+  if (/^(radio-|speaker-(volume|crossover|mono)|amplifier-mono|push-pull-class-|sound-system-)/.test(slug)) add(
+    'Frekuensi latihan diperlambat agar siklus terlihat. Baca periode T dalam detik pada osiloskop dan hitung f = 1/T. Bandingkan rasio frekuensi dalam contoh ini. Untuk perangkat fisik, hitung kembali filter, impedansi dan lebar pita pada frekuensi sebenarnya.',
+    'The exercise uses scaled frequencies so you can follow each cycle. Read period T in seconds on the scope and use f = 1/T. Compare frequency ratios within this example. Recalculate filters, impedance and bandwidth at the actual operating frequency for hardware.');
+  if (/^(opamp-|amplifier-|speaker-(mono|volume|crossover)|sound-system-|push-pull-class-)/.test(slug)) add(
+    'Daya pada beban resistif adalah rerata v(t) × i(t). Untuk sinus tanpa offset gunakan Vpp²/(8R). Model ideal tidak menghitung seluruh arus catu rangkaian aktif. Gunakan hasil ini untuk menilai sinyal. Efisiensi, suhu dan kemampuan menggerakkan speaker fisik memerlukan model daya yang sesuai.',
+    'Power in a resistive load is the average of v(t) × i(t). For a sine with zero offset use Vpp²/(8R). Ideal active stages omit supply current. These readings describe the signal. Efficiency, temperature and physical speaker drive require a suitable power model.');
+  if (slug.startsWith('opamp-')) add(
+    'Pilih setiap op-amp di Properti, lalu pilih Dengan catu dan batas arus. Model generik memakai arus diam 1 mA, batas ±40 mA, jarak 0,2 V dari rel, keluaran 2 Ω, pole 1 Hz dan gain DC 100.000. Periksa catu dan kliping sebelum membaca gain.',
+    'Select each op-amp in Properties and choose Supply and current limits. The generic model has 1 mA idle current, a ±40 mA limit, 0.2 V rail headroom, 2 Ω output resistance, a 1 Hz pole and 100,000 DC gain. Check the supply and clipping before reading gain.');
+  if (slug === 'opamp-inverting') add(
+    'Uji R5 = 100 Ω pada titik awal 6 V. Dalam model ideal, 7,2 mW pada baterai hanya mencakup pembagi, sedangkan R5 menerima sekitar 360 mW dari keluaran ideal. Dengan model catu pada U1 dan U2, batas arus menurunkan tegangan R5 ke sekitar 4,007 V dan dayanya ke 160,53 mW.',
+    'Try R5 = 100 Ω at the initial 6 V bias. In ideal mode the battery accounts for just the divider at 7.2 mW while R5 receives about 360 mW from the ideal output. With supply limits on U1 and U2, current limiting brings R5 down to about 4.007 V and 160.53 mW.');
+  return notes.map(note => '<p class="model-note">' + eh(note) + '</p>').join('');
+}
+
 function lessonPage(lang, lesson) {
   if (lesson.slug === solarSlug) return solarLessonPage(lang, lesson);
   const t = strings[lang];
   const c = copy[lang];
   const [title, description, explanation, experiment] = lesson[lang];
   const path = locale => articlePath(locale, lesson.slug);
+  const reading = value => lang === 'id' ? String(value).replace(/(\d)\.(?=\d)/g, '$1,') : value;
   return shell({ lang, path, title, description, module: 'share.mjs', current: 'article', content: `
 <main class="lesson-main" id="main-content">
   <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(`${labPath(lang)}?circuit=${lesson.slug}`, c.try, 'prominent')} ${shareButton(path(lang), t.share, title)}</div></div>
   <article class="lab-panel lesson-content">
-    <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>
+    <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>${modelNotes(lang, lesson.slug)}
     ${lesson.readings ? `<h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => {
       const label = Array.isArray(id) ? id[lang === 'id' ? 0 : 1] : id.replace('closed / tertutup', lang === 'id' ? 'tertutup' : 'closed').replace('open / terbuka', lang === 'id' ? 'terbuka' : 'open');
-      return `<tr><th scope="row">${eh(label)}</th>${numbers.map(item => `<td>${eh(lesson.transient && lang === 'id' ? item.replace('.', ',') : item)}</td>`).join('')}</tr>`;
+      return `<tr><th scope="row">${eh(reading(label))}</th>${numbers.map(item => `<td>${eh(reading(item))}</td>`).join('')}</tr>`;
     }).join('')}</tbody></table>` : ''}
-    ${lesson.timing ? `<h2>${eh(lesson.type === 'power' ? powerStrings[lang].timing : icStrings[lang].timing)}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
+    ${lesson.timing ? `<h2>${eh(tableTitle(lang, lesson))}</h2><table><tbody>${lesson.timing[lang].map(([label, value]) =>
       `<tr><th scope="row">${eh(label)}</th><td>${eh(value)}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>${eh(c.try)}</h2><p>${eh(experiment)}</p>
     ${courseCatalog.filter(course => course.key === lesson.type).map(course => '<p>' + callToAction(course.path(lang), course.copy[lang].title) + '</p>').join('')}
@@ -847,7 +877,8 @@ ${shareDialog(lang)}` });
 function tutorialPage(lang) {
   const t = strings[lang];
   const guide = tutorial[lang];
-  const isPhoneShot = shot => shot === 'parts' || shot === 'meter-phone' || shot.startsWith('wire-');
+  const advanced = advancedTutorial[lang];
+  const isPhoneShot = shot => tutorialImage(lang, shot).width === 390;
   const start = `<a class="lab-link prominent" href="${ohmsLab(lang)}" data-analytics-event="tutorial_lab_open">${eh(guide.cta)}</a>`;
   return shell({ lang, path: tutorialPath, title: guide.title, description: guide.intro, module: 'share.mjs', current: 'article',
     shareImage: { ...tutorialShot(lang, 'meter'), alt: lang === 'id' ? 'Multimeter lab mengukur tegangan resistor sebesar 12 V.' : 'The lab multimeter measures 12 V across a resistor.' }, content: `
@@ -865,6 +896,16 @@ function tutorialPage(lang) {
     <div class="tutorial-figures${figures.every(([shot]) => isPhoneShot(shot)) ? ' tutorial-figures-phones' : ''}">
       ${figures.map(([shot, caption]) => `<figure${isPhoneShot(shot) ? ' class="tutorial-phone"' : ''}>${screenshot(tutorialShot(lang, shot), caption)}<figcaption>${eh(caption)}</figcaption></figure>`).join('')}
     </div>
+  </section>`).join('')}
+  <h2 id="analysis-guides">${eh(advanced.title)}</h2>
+  <p>${eh(advanced.lead)}</p>
+  <nav class="tutorial-contents" aria-labelledby="analysis-guides"><ol>${advanced.topics.map(([id, title]) =>
+    `<li><a href="#guide-${id}">${eh(title)}</a></li>`).join('')}</ol></nav>
+  ${advanced.topics.map(([id, title, target, steps, shot, caption]) => `
+  <section class="tutorial-step tutorial-analysis" id="guide-${id}" aria-labelledby="guide-${id}-heading">
+    <h3 id="guide-${id}-heading"><a href="${labPath(lang)}?analysis=${eh(target)}">${eh(title)}</a></h3>
+    <ol class="tutorial-instructions">${steps.map(step => `<li>${eh(step)}</li>`).join('')}</ol>
+    ${shot ? `<div class="tutorial-figures"><figure${isPhoneShot(shot) ? ' class="tutorial-phone"' : ''}>${screenshot(tutorialShot(lang, shot), caption)}<figcaption>${eh(caption)}</figcaption></figure></div>` : ''}
   </section>`).join('')}
   <div class="tutorial-next detail-actions">${start} ${callToAction(`${labPath(lang)}#meter-practice`, guide.meter)} ${callToAction(articlePath(lang, 'ohms-law'), guide.article)}</div>
 </main>
@@ -909,7 +950,7 @@ function courseTable(columns, rows) {
 
 function courseAssemblySection(lang, course, { query, diagram: diagramFile, width, height }, analyticsEvent) {
   const exercise = course.assembly;
-  const diagram = labAsset(diagramFile);
+  const diagram = labAsset(lang === 'en' ? 'en-' + diagramFile : diagramFile);
   const wiring = exercise.wiringStages
     ? exercise.wiringStages.map(({ title, check, rows }) => `<h5>${eh(title)}</h5><p>${eh(check)}</p>${courseTable(exercise.wireColumns, rows)}`).join('\n    ')
     : courseTable(exercise.wireColumns, exercise.wiring);
@@ -941,7 +982,7 @@ function coursePage(lang, { key, parent, path, copy, ids, examples, assembly, an
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: origin + href }))
   } : undefined;
-  const shareImage = hasCourseMetadata ? { src: labAsset(assembly.diagram), width: assembly.width, height: assembly.height, alt: course.assembly.diagram } : undefined;
+  const shareImage = hasCourseMetadata ? { src: labAsset(lang === 'en' ? 'en-' + assembly.diagram : assembly.diagram), width: assembly.width, height: assembly.height, alt: course.assembly.diagram } : undefined;
   return shell({ lang, path, title: course.title, description: course.intro,
     shareImage, structuredData: breadcrumbs, module: 'share.mjs', current: 'course', content: `
 <main class="lesson-main course-main" id="main-content">
@@ -1032,6 +1073,11 @@ function searchEntries(lang) {
   for (const [number, [id, title, instructions, figures]] of guide.steps.entries()) {
     add(`guide:${number}`, 'guide', `${tutorialPath(lang)}#${id}`, title, instructions[0], [
       guide.title, instructions.slice(1), figures.map(([, caption]) => caption)
+    ]);
+  }
+  for (const [id, title, , steps, , caption] of advancedTutorial[lang].topics) {
+    add(`guide:${id}`, 'guide', `${tutorialPath(lang)}#guide-${id}`, title, steps[0], [
+      advancedTutorial[lang].title, steps.slice(1), caption || ''
     ]);
   }
   for (const lesson of templates) {

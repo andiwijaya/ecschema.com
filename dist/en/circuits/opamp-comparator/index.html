@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/e631682aad08/base.css"><link rel="stylesheet" href="/lab-assets/e631682aad08/lab.css">
-<link rel="stylesheet" href="/lab-assets/e631682aad08/site-search.css">
+<link rel="stylesheet" href="/lab-assets/0d73ebccaea5/base.css"><link rel="stylesheet" href="/lab-assets/0d73ebccaea5/lab.css">
+<link rel="stylesheet" href="/lab-assets/0d73ebccaea5/site-search.css">
 
 
-<script defer src="/lab-assets/e631682aad08/analytics.js"></script>
+<script defer src="/lab-assets/0d73ebccaea5/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,9 +42,9 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>Op-amp comparator</h1><p>Compare a changing input against a 6 V reference.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=opamp-comparator">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/opamp-comparator/" data-title="Op-amp comparator">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Op-amp comparator</h1><p>Compare a changing input against a 6 V reference.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=opamp-comparator">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/opamp-comparator/" data-title="Op-amp comparator">Share</button></div></div>
   <article class="lab-panel lesson-content">
-    <h2>How the circuit works</h2><p>A 1 Hz sine ranges from 4 V to 8 V. Equal resistors set the inverting input at 6 V, half the supply. The output is close to 12 V above the reference and close to 0 V below it.</p>
+    <h2>How the circuit works</h2><p>A 1 Hz sine ranges from 4 V to 8 V. Equal resistors set the inverting input at 6 V, half the supply. The output is close to 12 V above the reference and close to 0 V below it.</p><p class="model-note">Power in a resistive load is the average of v(t) × i(t). For a sine with zero offset use Vpp²/(8R). Ideal active stages omit supply current. These readings describe the signal. Efficiency, temperature and physical speaker drive require a suitable power model.</p><p class="model-note">Select each op-amp in Properties and choose Supply and current limits. The generic model has 1 mA idle current, a ±40 mA limit, 0.2 V rail headroom, 2 Ω output resistance, a 1 Hz pole and 100,000 DC gain. Check the supply and clipping before reading gain.</p>
     <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">VIN = 4 V</th><td>≈ 0 V</td><td>—</td><td>—</td></tr><tr><th scope="row">VIN = 8 V</th><td>≈ 12 V</td><td>—</td><td>—</td></tr></tbody></table>
     
     <h2>Try it in the lab</h2><p>Run the example and compare both scope channels. Change either resistor in the reference divider and see where the output now changes state.</p>
@@ -70,9 +70,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/e631682aad08/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/e631682aad08/site-search.mjs"></script>
-<script type="module" src="/lab-assets/e631682aad08/share.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/site-search.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/share.mjs"></script>
 
 </body>
 </html>

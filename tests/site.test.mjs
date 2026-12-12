@@ -35,7 +35,7 @@ test('the bilingual course menu leads to a shareable, six-module syllabus and it
     }
     assert.ok(syllabus.includes('href="#modules"'));
     assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=radio-mw-am&amp;setup=assembly" target="_blank"`));
-    assert.match(syllabus, /<img src="[^"]+\/radio-mw-schematic\.png"/);
+    assert.match(syllabus, lang === 'id' ? /<img src="[^"]+\/radio-mw-schematic\.png"/ : /<img src="[^"]+\/en-radio-mw-schematic\.png"/);
     for (const slug of ['radio-mw-am', 'radio-sw-tuning', 'radio-fm-slope']) {
       assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=${slug}"`));
       const article = read(`${lang}/circuits/${slug}/index.html`);
@@ -76,7 +76,7 @@ test('Montir Speaker follows Montir Radio and links each module, the share contr
       assert.ok(section.includes(`href="/${lang}/lab/?circuit=${speakerModuleExamples[index]}" target="_blank"`), id);
     }
     assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=speaker-mono&amp;setup=assembly" target="_blank"`));
-    assert.match(syllabus, /<img src="[^"]+\/speaker-mono-schematic\.png"/);
+    assert.match(syllabus, lang === 'id' ? /<img src="[^"]+\/speaker-mono-schematic\.png"/ : /<img src="[^"]+\/en-speaker-mono-schematic\.png"/);
     assert.ok(read('sitemap.xml').includes(`<loc>${site}${path}</loc>`));
   }
 });
@@ -98,7 +98,7 @@ test('the third bilingual course links its six lessons, share button and two-sta
       assert.ok(section.includes(`href="/${lang}/lab/?circuit=${amplifierModuleExamples[index]}" target="_blank"`), id);
     }
     assert.ok(syllabus.includes(`href="/${lang}/lab/?circuit=amplifier-mono&amp;setup=assembly" target="_blank"`));
-    assert.match(syllabus, /<img src="[^"]+\/amplifier-mono-schematic\.png"/);
+    assert.match(syllabus, lang === 'id' ? /<img src="[^"]+\/amplifier-mono-schematic\.png"/ : /<img src="[^"]+\/en-amplifier-mono-schematic\.png"/);
     assert.equal([...syllabus.matchAll(/<h5>(?:Tahap|Stage) [12] ·/g)].length, 2);
     assert.ok(read('sitemap.xml').includes(`<loc>${site}/${path}</loc>`));
     assert.ok(read(`${lang}/circuits/amplifier-mono/index.html`).includes(`href="/${path}"`));
@@ -115,7 +115,7 @@ test('class AB is a discoverable bilingual follow-up with explicit crawl and cli
     assert.ok(read(parent.slice(1) + 'index.html').includes(`href="${path}"`));
     assert.ok(html.includes(`rel="canonical" href="${site + path}"`));
     assert.doesNotMatch(html, /name="robots"[^>]*noindex/);
-    assert.match(html, /property="og:image" content="https:\/\/ecschema\.com\/[^"]+\/class-ab-schematic\.png"/);
+    assert.match(html, lang === 'id' ? /property="og:image" content="https:\/\/ecschema\.com\/[^"]+\/class-ab-schematic\.png"/ : /property="og:image" content="https:\/\/ecschema\.com\/[^"]+\/en-class-ab-schematic\.png"/);
     const breadcrumbs = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
     assert.equal(breadcrumbs['@type'], 'BreadcrumbList');
     assert.deepEqual(breadcrumbs.itemListElement.slice(1).map(item => item.item), [site + parent, site + path]);
@@ -145,7 +145,7 @@ test('Sound System Repair is fourth and links all modules, fault presets and the
     for (const slug of Object.values(soundSystemFaults)) assert.ok(html.includes(`href="/${lang}/lab/?circuit=${slug}"`));
     assert.ok(html.includes(`href="/${lang}/lab/?circuit=${soundSystemSlug}&amp;setup=assembly"`));
     assert.ok(html.includes(`rel="canonical" href="${site + path}"`));
-    assert.match(html, /property="og:image" content="https:\/\/ecschema\.com\/[^\"]+\/sound-system-schematic\.png"/);
+    assert.match(html, lang === 'id' ? /property="og:image" content="https:\/\/ecschema\.com\/[^\"]+\/sound-system-schematic\.png"/ : /property="og:image" content="https:\/\/ecschema\.com\/[^\"]+\/en-sound-system-schematic\.png"/);
     assert.doesNotMatch(html, /name="robots"[^>]*noindex/);
     for (const [locale, translated] of Object.entries(routes)) assert.ok(html.includes(`hreflang="${locale}" href="${site + translated}"`));
     assert.ok(read('sitemap.xml').includes(`<loc>${site + path}</loc>`));
@@ -236,6 +236,56 @@ test('the bilingual beginner’s guide links the homepage, Ohm’s law and the l
       assert.ok(bytes.length < 100_000, picture[1]);
     }
     for (const reading of ['12 V', '12 mA', '6 mA']) assert.ok(guide.includes(reading));
+  }
+});
+
+test('tutorial exercises use localized screen captures and direct analysis links', () => {
+  for (const lang of ['id', 'en']) {
+    const guide = read(lang + '/tutorial/index.html');
+    const sections = [...guide.matchAll(/class="tutorial-step tutorial-analysis" id="guide-([^"]+)"/g)];
+    assert.equal(sections.length, 8);
+    for (const [, id] of sections) assert.ok(guide.includes('href="#guide-' + id + '"'));
+    for (const tab of ['measure','analog','digital','diagnosis&amp;case=peaks','exchange']) {
+      assert.ok(guide.includes('href="/' + lang + '/lab/?analysis=' + tab + '"'));
+    }
+    for (const text of ['144 mW','72 mW','FFT','RMS','UART','SPI','I²C','COM']) assert.ok(guide.includes(text), text);
+    const photos = [...guide.matchAll(/<img src="\/([^"]+\/tutorial-(id|en)-([\w-]+)\.jpg)" width="(\d+)" height="(\d+)" alt="([^"]+)"/g)];
+    assert.equal(photos.length, 20);
+    assert.equal(new Set(photos.map(row => row[3])).size, 20);
+    for (const [, path, locale, shot, width, height] of photos) {
+      assert.equal(locale, lang);
+      const bytes = readFileSync(new URL(path, output));
+      const header = bytes.indexOf(Buffer.from([0xff, 0xc0]));
+      assert.ok(header > 0 && bytes.length < 100_000, path);
+      assert.equal(bytes.readUInt16BE(header + 5), Number(height), path);
+      assert.equal(bytes.readUInt16BE(header + 7), Number(width), path);
+      assert.deepEqual(tutorialImage(lang, shot), { file: path.split('/').pop(), width: Number(width), height: Number(height) });
+    }
+    assert.ok(guide.indexOf('id="' + (lang === 'id' ? 'simpan-rangkaian' : 'save-the-circuit')) <
+      guide.indexOf('id="' + (lang === 'id' ? 'rakit-dari-nol' : 'build-from-scratch')));
+  }
+});
+
+test('lessons distinguish table types, scale, supply and localized ranges', () => {
+  for (const lang of ['id', 'en']) {
+    const lesson = slug => read(lang + '/circuits/' + slug + '/index.html');
+    for (const { slug } of templates) {
+      const html = lesson(slug);
+      assert.doesNotMatch(html, /DC circuit articles|Artikel rangkaian DC/);
+      if (lang === 'id') {
+        const readings = html.match(/Hasil pengukuran yang diharapkan<\/h2><table>[\s\S]*?<\/table>/)?.[0] || '';
+        assert.doesNotMatch(readings, /\d\.\d/);
+      }
+      if (/^(radio-|bjt-discrete-logic|bjt-schmitt-trigger)/.test(slug)) {
+        assert.doesNotMatch(html, /<h2>(Waktu pulsa|Pulse timing)<\/h2>/);
+        assert.match(html, /<h2>(Tabel kebenaran|Truth table|Ambang histeresis|Hysteresis thresholds|Pembawa uji dan sinyal hasil demodulasi|Test carrier and recovered signal)<\/h2>/);
+      }
+    }
+    assert.ok(lesson('power-supply-12v').includes(lang === 'id' ? '11,69–11,99 V' : '11.69–11.99 V'));
+    assert.ok(lesson('opamp-inverting').includes('±40 mA'));
+    assert.ok(lesson('radio-mw-am').includes('f = 1/T'));
+    assert.ok(lesson('rc-charge-discharge').includes('3 µF'));
+    for (const time of (lang === 'id' ? ['56,06','56,1','60,5'] : ['56.06','56.1','60.5'])) assert.ok(lesson('solar-battery-charger').includes(time));
   }
 });
 

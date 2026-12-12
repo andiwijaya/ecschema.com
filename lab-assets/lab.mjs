@@ -1659,7 +1659,12 @@ async function analyze(initial,caseId) {
   if(analyzing || troubleshooting)return;
   analyzing=true;
   if(transientTimer!==null){clearInterval(transientTimer);transientTimer=null}
-  const onClose=()=>{analyzing=false;syncTimer()};
+  const onClose=()=>{
+    analyzing=false;syncTimer();
+    const opener=$('[data-action=analysis]');
+    const target=opener?.getClientRects().length?opener:$('.app-bottom details summary');
+    target?.focus({preventScroll:true});
+  };
   try{
     const {openAnalysis}=await import('./analysis.mjs');
     openAnalysis({circuit:copy(state.circuit),language,strings:t,initial,caseId,onClose,

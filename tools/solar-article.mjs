@@ -2,7 +2,7 @@ export const solarArticle = {
   id: {
     breadcrumb: 'Pengisi baterai panel surya',
     schematicAlt: 'Skema Virtual Lab dengan panel PV1, pengendali U1, baterai BAT1, dan sakelar beban S1 seri dengan resistor 47 Ω.',
-    fullAlt: 'Tampilan Virtual Lab saat baterai penuh, arus charger 0 A, dan panel surya masih memiliki tegangan.',
+    fullAlt: 'Pada menit 60,5 baterai sudah penuh, arus charger 0 A, dan panel masih menunjukkan 7,2 V. Pengisian berhenti lebih awal pada menit 56,1.',
     partsTitle: 'Cara kerja rangkaian',
     parts: [
       ['PV1 · Panel surya', 'Mengubah cahaya menjadi listrik. Makin rendah irradiansi, makin kecil arus dan daya yang tersedia untuk mengisi.'],
@@ -14,7 +14,7 @@ export const solarArticle = {
     steps: [
       ['Siapkan rangkaian', 'Buka di Virtual Lab, lalu pilih Hasil pengisian. Gunakan Isi awal 90% dan cahaya Terang (1.000 W/m²). Biarkan Beban 47 Ω mati. Mulai dengan kecepatan ×60. Di HP, gulir panel Hasil pengisian untuk menemukan kontrol.'],
       ['Ukur tegangan baterai', 'Pilih Ukur, gunakan Tegangan DC, lalu pasang probe merah di BAT1+ dan COM di BAT1−. Saat charger dalam tahap CC, skema akan menunjukkan sekitar 4,185 V dan arus awal 0,500 A. Di HP, panel Ukur dapat diciutkan dengan kembali ke skema.'],
-      ['Amati CC, CV, dan Penuh', 'Pilih Jalankan. Pada tahap CC arus bertahan di sekitar 0,500 A. Saat masuk CV, tegangan bertahan di 4,20 V dan arus turun. Pilih ×600 untuk mempercepat tahap ini. Setelah kira-kira 56 menit waktu simulasi, status berubah menjadi Penuh dan Arus charger menunjukkan 0 A. Tegangan panel masih sekitar 7,20 V karena panel terang dalam kondisi rangkaian terbuka.'],
+      ['Amati CC, CV, dan Penuh', 'Pilih Jalankan. Pada tahap CC arus bertahan di sekitar 0,500 A. Sekitar menit 3,4 saat masuk CV, tegangan bertahan di 4,20 V dan arus turun. Pilih ×600 untuk mempercepat tahap ini. Setelah sekitar 56,06 menit waktu simulasi (56,1 menit pada log), status berubah menjadi Penuh dan Arus charger menunjukkan 0 A. Tegangan panel masih sekitar 7,20 V karena panel terang dalam kondisi rangkaian terbuka.'],
       ['Uji cahaya lemah', 'Pilih Atur ulang agar isi kembali ke 90%. Masukkan cahaya 40 W/m², pilih Terapkan, lalu jalankan. Arus sekitar 0,026 A dengan status Daya panel terbatas. Pilih Gelap untuk melihat arus panel dan charger menjadi 0 A.'],
       ['Biarkan baterai memasok beban', 'Kembalikan cahaya ke Terang dan tunggu Penuh. Aktifkan Beban 47 Ω. Arus charger tetap 0 A, sementara Arus bersih baterai sekitar −0,089 A. Begitu isi turun ke 95% dan cahaya cukup, pengisian berjalan lagi. Ulangi dengan panel Gelap untuk melihat charger menunggu cahaya.']
     ],
@@ -43,7 +43,7 @@ export const solarArticle = {
   en: {
     breadcrumb: 'Solar battery charger',
     schematicAlt: 'Virtual Lab schematic with panel PV1, controller U1, battery BAT1, and 47 Ω load switched by S1.',
-    fullAlt: 'Virtual Lab showing a full battery, zero charger current, and voltage still present at the solar panel.',
+    fullAlt: 'At 60.5 min the battery is full, charger current is 0 A and the panel still reads 7.2 V. Charging ended earlier at 56.1 min.',
     partsTitle: 'How the circuit works',
     parts: [
       ['PV1 · Solar panel', 'Converts light into electricity. Less irradiance reduces the current and power available for charging.'],
@@ -55,7 +55,7 @@ export const solarArticle = {
     steps: [
       ['Set up the circuit', 'Open the Virtual Lab, then select Charging results. Use 90% Initial charge and Bright irradiance (1,000 W/m²), and leave the 47 Ω load off. Start at ×60 speed. On a phone, scroll inside Charging results to find the controls.'],
       ['Measure battery voltage', 'Open Measure, select DC voltage, and attach the red probe to BAT1+ and COM to BAT1−. During CC, expect about 4.185 V and 0.500 A at the start. On a phone, return to the schematic if the meter covers the terminals.'],
-      ['Watch CC, CV, and Full', 'Select Start. In CC, current stays near 0.500 A. In CV, voltage stays near 4.20 V as current tapers. Switch to ×600 to speed up this stage. At about 56 minutes of simulated time, the status changes to Full and Charger current reads 0 A. The illuminated panel still reads about 7.20 V at open circuit.'],
+      ['Watch CC, CV, and Full', 'Select Start. In CC, current stays near 0.500 A. At about 3.4 minutes CV begins, and voltage stays near 4.20 V as current tapers. Switch to ×600 to speed up this stage. At about 56.06 minutes of simulated time (56.1 in the log), the status changes to Full and Charger current reads 0 A. The illuminated panel still reads about 7.20 V at open circuit.'],
       ['Test low light', 'Select Reset to return to 90% charge. Set irradiance to 40 W/m², select Apply, and start. Current is about 0.026 A with the Solar power limited status. Select Dark to confirm both panel and charger current fall to 0 A.'],
       ['Let the battery supply a load', 'Restore Bright irradiance and wait for Full. Turn on Load 47 Ω. Charger current remains at 0 A while Net battery current is about −0.089 A. At 95%, charging resumes if there is sufficient light. Repeat with the panel in darkness to see it wait for light.']
     ],

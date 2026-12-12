@@ -13,11 +13,11 @@
 
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/e631682aad08/base.css"><link rel="stylesheet" href="/lab-assets/e631682aad08/lab.css">
-<link rel="stylesheet" href="/lab-assets/e631682aad08/site-search.css">
+<link rel="stylesheet" href="/lab-assets/0d73ebccaea5/base.css"><link rel="stylesheet" href="/lab-assets/0d73ebccaea5/lab.css">
+<link rel="stylesheet" href="/lab-assets/0d73ebccaea5/site-search.css">
 
 
-<script defer src="/lab-assets/e631682aad08/analytics.js"></script>
+<script defer src="/lab-assets/0d73ebccaea5/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,11 +42,11 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">DC circuit articles</a><h1>FM radio · Slope detector</h1><p>Use an LC tuner and a diode to turn frequency changes into voltage changes.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-fm-slope">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/radio-fm-slope/" data-title="FM radio · Slope detector">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>FM radio · Slope detector</h1><p>Use an LC tuner and a diode to turn frequency changes into voltage changes.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=radio-fm-slope">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/radio-fm-slope/" data-title="FM radio · Slope detector">Share</button></div></div>
   <article class="lab-panel lesson-content">
-    <h2>How the circuit works</h2><p>Seven generators approximate an FM test signal with a 24 Hz carrier, ±2 Hz deviation, and a 2 Hz tone on the simulation scale. C1 and L1 are tuned near 28 Hz. On the slope of the resonance, frequency changes become amplitude changes at CH1. D1 and the RC filter recover the tone at CH2.</p>
+    <h2>How the circuit works</h2><p>Seven generators approximate an FM test signal with a 24 Hz carrier, ±2 Hz deviation, and a 2 Hz tone on the simulation scale. C1 and L1 are tuned near 28 Hz. On the slope of the resonance, frequency changes become amplitude changes at CH1. D1 and the RC filter recover the tone at CH2.</p><p class="model-note">The exercise uses scaled frequencies so you can follow each cycle. Read period T in seconds on the scope and use f = 1/T. Compare frequency ratios within this example. Recalculate filters, impedance and bandwidth at the actual operating frequency for hardware.</p>
     
-    <h2>Pulse timing</h2><table><tbody><tr><th scope="row">Test carrier</th><td>24 Hz</td></tr><tr><th scope="row">CH2 output</th><td>≈ 2 Hz · 1.28 Vpp</td></tr></tbody></table>
+    <h2>Test carrier and recovered signal</h2><table><tbody><tr><th scope="row">Test carrier</th><td>24 Hz</td></tr><tr><th scope="row">CH2 output</th><td>≈ 2 Hz · 1.28 Vpp</td></tr></tbody></table>
     <h2>Try it in the lab</h2><p>Run to 3 s of simulated time. Record the CH2 frequency and peak-to-peak voltage. Set C1 to 44 µF to bring resonance close to the carrier center. Trigger on CH1 at 0 V to view the smaller CH2 output. Restore C1 to 32.3 µF.</p>
     <p><a class="lab-link " href="/en/courses/radio-repair/">Radio Repair</a></p>
     
@@ -70,9 +70,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/e631682aad08/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/e631682aad08/site-search.mjs"></script>
-<script type="module" src="/lab-assets/e631682aad08/share.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/site-search.mjs"></script>
+<script type="module" src="/lab-assets/0d73ebccaea5/share.mjs"></script>
 
 </body>
 </html>
