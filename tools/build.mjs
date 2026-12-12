@@ -10,6 +10,7 @@ import { scopeChannels, scopeLeads, timeDivisions, triggerEdges, voltDivisions }
 import { meterLessons } from '../lab-assets/meter-lessons.mjs';
 import { missionStrings } from '../lab-assets/mission-strings.mjs';
 import { missionText, missions } from '../lab-assets/missions.mjs';
+import { audioCases } from '../lab-assets/diagnostics.mjs';
 import { templates } from '../lab-assets/templates.mjs';
 import { solarSlug } from '../lab-assets/solar-template.mjs';
 import { solarStrings } from '../lab-assets/solar-strings.mjs';
@@ -207,7 +208,7 @@ ${structuredData ? `<script type="application/ld+json">${JSON.stringify(structur
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="${labAsset('base.css')}"><link rel="stylesheet" href="${labAsset('lab.css')}">
 <link rel="stylesheet" href="${labAsset('site-search.css')}">
-${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}">` : ''}
+${current === 'lab' ? `<link rel="stylesheet" href="${labAsset('workspace.css')}"><link rel="stylesheet" href="${labAsset('analysis.css')}">` : ''}
 ${current === 'courses' || current === 'course' ? `<link rel="stylesheet" href="${labAsset('courses.css')}">` : ''}
 <script defer src="${labAsset('analytics.js')}"></script>
 </head>
@@ -375,6 +376,7 @@ function lab(lang, troubleshooting = false) {
     <div class="workspace-ribbon" role="group" aria-label="${eh(app.editor)}">
       <div class="app-tools">
         ${labButton('select', app.select)}${toolButton('wire', t.wire)}${panelToggle('parts', t.parts, true, ux.parts)}${panelToggle('instruments', app.measure, false)}<button class="lab-button" type="button" data-scope-open aria-controls="deck-scope" aria-expanded="false">${eh(scopeStrings[lang].title)}</button>
+        ${labButton('analysis',lang==='id'?'Analisis':'Analysis')}
       </div>
       <div class="app-tools">${history('undo', t.undo, '↶')}${history('redo', t.redo, '↷')}</div>
       <div hidden>${panelToggle('controls', w.controls, false)}${panelToggle('explorer', app.explorer, false)}${labButton('step', tr.step).replace('type="button"', 'type="button" hidden')}${labButton('reset', t.reset)}</div>
@@ -466,7 +468,7 @@ function lab(lang, troubleshooting = false) {
     <div class="app-statusbar"><button type="button" class="status-badge" id="simulation-state" aria-live="polite" aria-controls="deck-diagnostics" data-app-panel="diagnostics">${eh(t.ready)}</button><span id="app-clock" hidden></span><span id="app-selection"></span><p class="live-actions" id="action-status" role="status"></p><span id="workspace-draft-status" role="status"></span></div>
     <div class="app-bottom" role="group" aria-label="${eh(app.editor)}">
       ${panelLink('parts', '+ ' + app.add)}${toolButton('wire', t.wire)}<button class="lab-button" type="button" data-app-panel="measure" aria-controls="workspace-instruments" aria-expanded="false">${eh(app.measure)}</button>
-      ${menu(app.more, [command('undo', t.undo), command('redo', t.redo), command('save', t.save), command('step', tr.step), command('reset', t.reset), panelLink('controls', w.controls), panelLink('scope', scopeStrings[lang].title), panelLink('sketch', app.sketch), panelLink('output', app.output), panelLink('diagnostics', app.diagnostics), panelLink('instructions', w.guide), ...viewItems, ...helpItems.map(item => item.replace('id="language-link"', 'data-language-link'))])}
+      ${menu(app.more, [command('undo', t.undo), command('redo', t.redo), command('save', t.save), command('analysis',lang==='id'?'Analisis':'Analysis'), command('step', tr.step), command('reset', t.reset), panelLink('controls', w.controls), panelLink('scope', scopeStrings[lang].title), panelLink('sketch', app.sketch), panelLink('output', app.output), panelLink('diagnostics', app.diagnostics), panelLink('instructions', w.guide), ...viewItems, ...helpItems.map(item => item.replace('id="language-link"', 'data-language-link'))])}
     </div>`}
   </section>
 </main>
@@ -673,6 +675,8 @@ function missionCatalog(lang) {
       const [name, symptom] = missionText(mission, lang);
       return `<article class="example-card" id="mission-${mission.id}" data-mission-card="${mission.id}"><h3>${eh(name)}</h3><p>${eh(symptom)}</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="${eh(`${copy.start} · ${name}`)}">${eh(copy.start)}</button><span class="mission-completed" hidden>${eh(copy.completed)}</span></div></article>`;
     }).join('')}</div>
+    <h2>${lang==='id'?'Diagnosis audio':'Audio diagnosis'}</h2>
+    <div class="example-grid">${audioCases.map(item=>`<article class="example-card"><h3>${eh(item.title[lang==='id'?0:1])}</h3><a class="lab-button" href="${labPath(lang)}?analysis=diagnosis&amp;case=${item.id}">${eh(copy.start)}</a></article>`).join('')}</div>
   </section>`;
 }
 

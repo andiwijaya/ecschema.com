@@ -1,6 +1,7 @@
 import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire, zenerVoltageValid } from './model.mjs';
 import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, wirePaths, setCameraView, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
+import { validateCircuit } from './model.mjs';
 import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
 import { classABSlug, classBSlug } from './class-ab-templates.mjs';
 import { soundSystemTemplates } from './sound-system-templates.mjs';
@@ -1648,7 +1649,20 @@ function downloadJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+let analyzing=false;
+async function analyze(initial,caseId) {
+  if(analyzing || troubleshooting)return;
+  analyzing=true;
+  if(transientTimer!==null){clearInterval(transientTimer);transientTimer=null}
+  const onClose=()=>{analyzing=false;syncTimer()};
+  try{
+    const {openAnalysis}=await import('./analysis.mjs');
+    openAnalysis({circuit:copy(state.circuit),language,strings:t,initial,caseId,onClose,
+      apply:circuit=>change(()=>{state.circuit=validateCircuit(circuit)})});
+  }catch(e){onClose();announce(language==='id'?'Analisis tidak tersedia.':'Analysis unavailable.');console.error(e)}
+}
 const actions = {
+  analysis:()=>analyze(),
   new: () => replaceCircuit(() => { load(emptyCircuit(t.untitled)); workspace.loaded(false); workspace.build(); }),
   'entry-new': () => actions.new(),
   'try-ohms': () => {
@@ -1806,3 +1820,4 @@ const mission = troubleshooting ? initializeMissions({ language, state, quantity
 } }) : null;
 mission?.restore();
 update();
+if(!troubleshooting && labParams.get('analysis'))analyze(labParams.get('analysis'),labParams.get('case'));
