@@ -676,6 +676,7 @@ function missionCatalog(lang) {
       return `<article class="example-card" id="mission-${mission.id}" data-mission-card="${mission.id}"><h3>${eh(name)}</h3><p>${eh(symptom)}</p><div class="detail-actions"><button class="lab-button prominent" type="button" aria-label="${eh(`${copy.start} · ${name}`)}">${eh(copy.start)}</button><span class="mission-completed" hidden>${eh(copy.completed)}</span></div></article>`;
     }).join('')}</div>
     <h2>${lang==='id'?'Diagnosis audio':'Audio diagnosis'}</h2>
+    <p><a class="lab-button" href="${labPath(lang)}?analysis=diagnosis&amp;case=fault-line">${lang==='id'?'22 kasus lanjutan analog dan digital':'22 advanced analog and digital cases'}</a></p>
     <div class="example-grid">${audioCases.map(item=>`<article class="example-card"><h3>${eh(item.title[lang==='id'?0:1])}</h3><a class="lab-button" href="${labPath(lang)}?analysis=diagnosis&amp;case=${item.id}">${eh(copy.start)}</a></article>`).join('')}</div>
   </section>`;
 }

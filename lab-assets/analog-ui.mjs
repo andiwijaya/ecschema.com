@@ -43,7 +43,8 @@ export function controls(ctx){
     requestAnimationFrame(()=>{
       if(!out.isConnected)return;
       out.focus({preventScroll:true});
-      if(out.getBoundingClientRect().top>innerHeight*.55)out.scrollIntoView({block:'start'});
+      const top=out.getBoundingClientRect().top;
+      if(top>innerHeight*.55||top<ctx.body.getBoundingClientRect().top)out.scrollIntoView({block:'start'});
     });
   }
   function control(key,label,act){

@@ -1,6 +1,7 @@
 import { copy, endpoints } from './model.mjs';
 import { measurePage, analogPage, exchangePage } from './analog-ui.mjs';
 import { digitalPage } from './digital-ui.mjs';
+import { faultPage } from './fault-ui.mjs';
 import { viewOf, svg, circuitBounds } from './schematic.mjs';
 import { audioCases, audioCircuit, faults, repairs, beginCase, resumeCase, storeEvidence, diagnose, repair, verifyCase, injectFault } from './diagnostics.mjs';
 
@@ -157,7 +158,9 @@ export function openAnalysis({circuit,language,strings,initial,caseId,onClose,ap
 
 function diagnosisPage(ctx,refresh) {
   const {body,t,language,caseId,format,strings,circuit,fail,say,run}=ctx;
+  if(caseId?.startsWith('fault-'))return faultPage(ctx,refresh);
   const choices=group(body);
+  button(choices,'faults',t('22 kasus lanjutan','22 advanced cases'),()=>refresh('fault-line'));
   const def=audioCases.find(c=>c.id===caseId)??audioCases[0];
   const key='ecschema.diagnosis.v1.'+def.id;
   let session;
@@ -237,7 +240,7 @@ function diagnosisPage(ctx,refresh) {
       const before=session.evidence.find(e=>e.id===session.diagnosis.evidenceId);
       left.append(node('strong',format(before.value)+' → '+format(last.value)+' Vpp'));
     }
-    if(last)button(right,'evidence',t('Unduh bukti','Download evidence'),()=>download('diagnosis-'+def.id+'.json',JSON.stringify(session,null,2),'application/json'));
+    if(last&&(guided||done))button(right,'evidence',t('Unduh bukti','Download evidence'),()=>download('diagnosis-'+def.id+'.json',JSON.stringify(session,null,2),'application/json'));
   }
   draw();
 }
