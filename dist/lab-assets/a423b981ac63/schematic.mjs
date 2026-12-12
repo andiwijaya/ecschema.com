@@ -344,7 +344,7 @@ export function viewOf(svgBoard, circuit, state, result, t, lang) {
     group.append(svg('text', { ...label, class: 'part-label' }, c.id));
     const value = c.type === 'resistor' ? formatQuantity(c.ohms, 'Ω', lang) : c.type === 'battery' ? formatQuantity(c.volts ?? 12, 'V', lang)
       : c.type === 'zener' ? formatQuantity(c.zenerVolts, 'V', lang) : c.type === 'ground' ? '0 V'
-      : c.type === 'capacitor' ? `${new Intl.NumberFormat(lang).format(c.microfarads)} µF` : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang)
+      : c.type === 'capacitor' ? (c.microfarads<1?formatQuantity(c.microfarads*1e-6,'F',lang):`${new Intl.NumberFormat(lang).format(c.microfarads)} µF`) : c.type === 'generator' ? formatQuantity(c.signal.frequency, 'Hz', lang)
         : c.type === 'inductor' ? formatQuantity(c.henries, 'H', lang) : '';
     if (value) group.append(svg('text', { ...label, y: label.y + (side || c.type === 'ground' ? 16 : 43), class: 'part-value' }, value));
     const current = measurement?.current;

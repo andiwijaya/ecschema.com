@@ -9,6 +9,7 @@ export function validSignal(signal) {
 }
 
 export function signalVoltage(signal, time, beforeEdge = false) {
+  if (signal.overrideWave) return generator(signal.overrideWave,time,beforeEdge);
   const cycles = time * signal.frequency;
   const phase = cycles - Math.floor(cycles);
   let wave;
@@ -23,9 +24,27 @@ export function signalVoltage(signal, time, beforeEdge = false) {
 }
 
 export function nextSquareEdge(signal, after) {
+  if (signal.overrideWave) {
+    const input=signal.overrideWave,shift=input.phase/360/input.frequency;
+    if (!['pulse','square'].includes(input.waveform))return Infinity;
+    return nextSquareEdge({...input,waveform:'square'},after+shift)-shift;
+  }
   if (signal.waveform !== 'square') return Infinity;
   const cycles = after * signal.frequency;
   const start = Math.floor(cycles + edgeTolerance);
   const fall = start + signal.duty / 100;
   return (fall > cycles + edgeTolerance ? fall : start + 1) / signal.frequency;
+}
+
+// A bench drive is attached to the solver copy and never to the stored document.
+export function generator(o,time,beforeEdge=false){
+  const shifted=time+o.phase/360/o.frequency;
+  const mod=Math.sin(2*Math.PI*o.modHz*time),theta=2*Math.PI*o.frequency*shifted;
+  let v;
+  if(o.waveform==='am')v=(1+o.depth*mod)*Math.sin(theta);
+  else if(o.waveform==='fm')v=Math.sin(theta+o.frequency*o.depth/o.modHz*mod);
+  else if(o.waveform==='pair')v=Math.sin(theta)+o.depth*mod;
+  else if(o.waveform==='pulse')return signalVoltage({...o,waveform:'square'},shifted,beforeEdge);
+  else return signalVoltage(o,shifted,beforeEdge);
+  return o.offset+o.amplitude*v/2;
 }

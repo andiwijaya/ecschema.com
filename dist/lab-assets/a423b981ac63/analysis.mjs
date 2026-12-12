@@ -1,4 +1,5 @@
 import { copy, endpoints } from './model.mjs';
+import { measurePage, analogPage, exchangePage } from './analog-ui.mjs';
 import { viewOf, svg, circuitBounds } from './schematic.mjs';
 import { audioCases, audioCircuit, faults, repairs, beginCase, resumeCase, storeEvidence, diagnose, repair, verifyCase, injectFault } from './diagnostics.mjs';
 
@@ -126,12 +127,12 @@ export function openAnalysis({circuit,language,strings,initial,caseId,onClose,ap
     } catch(e){stop();fail(e,labels)}
   }
   const tabs={
-    diagnosis:['Diagnosis','Diagnosis']
+    measure:['Ukur','Measure'],analog:['Analog','Analog'],diagnosis:['Diagnosis','Diagnosis'],exchange:['Data','Data']
   };
   const context={t,format,body,dialog,run,stop,fail,say,apply,circuit,strings};
   function render(){
     stop();say();
-    if(!Object.hasOwn(tabs,tab))tab='diagnosis';
+    if(!Object.hasOwn(tabs,tab))tab='measure';
     dialog.lang=language;
     title.textContent=t('Analisis rangkaian','Circuit analysis');
     locale.textContent=t('EN','ID');locale.setAttribute('aria-label',t('Switch to English','Ganti ke bahasa Indonesia'));
@@ -143,6 +144,9 @@ export function openAnalysis({circuit,language,strings,initial,caseId,onClose,ap
     }
     Object.assign(context,{language,caseId});
     if(tab==='diagnosis')diagnosisPage(context,id=>{caseId=id;render()});
+    if(tab==='measure')measurePage(context);
+    if(tab==='analog')analogPage(context);
+    if(tab==='exchange')exchangePage(context);
   }
   body.addEventListener('input',()=>{if(worker){stop();say(t('Masukan berubah. Ukur lagi.','Input changed. Measure again.'))}},true);
   dialog.addEventListener('close',()=>{stop();dialog.remove();onClose()},{once:true});

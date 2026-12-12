@@ -301,8 +301,13 @@ export function solve(input, defect = null, timing) {
   return solveCircuit(validateCircuit(input), defect, timing);
 }
 
-export function createCircuitSolver(input) {
+export function createCircuitSolver(input, stimulus=null) {
   const circuit = validateCircuit(input);
+  if(stimulus){
+    const item=circuit.components.find(p=>p.type==='generator'&&p.id===stimulus.target);
+    if(!item)throw Error('source');
+    item.signal={frequency:stimulus.bandwidth,overrideWave:stimulus.signal};
+  }
   return timing => solveCircuit(circuit, null, timing);
 }
 

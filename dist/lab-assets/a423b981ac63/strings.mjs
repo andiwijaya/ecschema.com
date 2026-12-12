@@ -209,7 +209,7 @@ export const transientStrings = {
     controls: 'Transient simulation', pause: 'Pause', paused: 'Paused', step: 'Step', reset: 'Reset to 0 V',
     time: 'Simulation time', charge: 'Charge', discharge: 'Discharge', switchPosition: 'Switch position',
     heading: 'Capacitor traces', component: 'Capacitor', capacitance: 'Capacitance (µF)',
-    invalidCapacitance: 'Enter a capacitance from 1 to 100,000 µF.',
+    invalidCapacitance: 'Enter a capacitance from 1 pF to 100,000 µF.',
     voltage: 'Capacitor voltage (V)', current: 'Capacitor current (mA)', seconds: 'Time (s)',
     pausedHint: 'Run or step to advance time. You can change the switch while paused.'
   },
@@ -217,7 +217,7 @@ export const transientStrings = {
     controls: 'Simulasi transien', pause: 'Jeda', paused: 'Dijeda', step: 'Langkah', reset: 'Ulang dari 0 V',
     time: 'Waktu simulasi', charge: 'Isi', discharge: 'Kosongkan', switchPosition: 'Posisi sakelar',
     heading: 'Grafik kapasitor', component: 'Kapasitor', capacitance: 'Kapasitansi (µF)',
-    invalidCapacitance: 'Masukkan kapasitansi antara 1 dan 100.000 µF.',
+    invalidCapacitance: 'Masukkan kapasitansi antara 1 pF dan 100.000 µF.',
     voltage: 'Tegangan kapasitor (V)', current: 'Arus kapasitor (mA)', seconds: 'Waktu (s)',
     pausedHint: 'Pilih Jalankan atau Langkah untuk memajukan waktu. Sakelar bisa dipindah saat dijeda.'
   }

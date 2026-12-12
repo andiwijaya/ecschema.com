@@ -73,6 +73,7 @@ function relayEvents(relays, positions, time) {
 }
 
 export class TransientRun {
+  constructor(stimulus=null){this.stimulus=stimulus}
   elapsed = 0;
   driveStates = new Map();
   voltages = new Map();
@@ -107,7 +108,7 @@ export class TransientRun {
     const timing = { voltages: this.voltages, currents: this.currents, relayPositions: this.relayPositions, timerStates, boardStates,
       driveStates: new Map(driven.filter(c=>history?.has(c.id)).map(c=>[c.id,history.get(c.id)])),
       junctionSeed: restored?.junctionStates ?? this.junctionStates, time };
-    const solveAt = createCircuitSolver(circuit);
+    const solveAt = createCircuitSolver(circuit,this.stimulus);
     let result = settleTimers(solveAt, timing, timers);
     const transitions = relayTransitions(relays, result.parts, this.relayPositions);
     if (transitions.length && this.valid(result)) {
@@ -127,7 +128,7 @@ export class TransientRun {
     }
     const scope = circuit.scope;
     const key = scope ? JSON.stringify([
-      scope.reference, scope.ch1, scope.ch2, driven.map(c=>c.id),
+      scope.reference, scope.ch1, scope.ch2, driven.map(c=>c.id), circuit.components.map(c=>c.diodeModel),
       circuit.components.map(({ id, type, volts, zenerVolts, signal, ohms, microfarads, closed, position, henries, coilOhms, pickup, dropout, powered, sketch }) =>
         [id, type, volts, zenerVolts, signal, ohms, microfarads, coils.length || timers.length || boardStates.size || hasBjt ? null : closed,
           coils.length || timers.length || boardStates.size || hasBjt ? null : position, henries, coilOhms, pickup, dropout, powered, sketch]),
@@ -146,8 +147,9 @@ export class TransientRun {
 
   advance(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1, maxTrials = 40000, cancelled = () => false } = {}) {
     if (hasSolarCharge(circuit)) return this.advanceSolar(circuit, milliseconds, solarSpeed);
-    const solveAt = createCircuitSolver(circuit);
-    const generators = circuit.components.filter(part => part.type === 'generator');
+    const solveAt = createCircuitSolver(circuit,this.stimulus);
+    const generators = circuit.components.filter(part => part.type === 'generator').map(part=>
+      part.id===this.stimulus?.target?{...part,signal:{frequency:this.stimulus.bandwidth,overrideWave:this.stimulus.signal}}:part);
     const sourceValid = result => generators.every(part => Number.isFinite(result.parts.get(part.id)?.voltage));
     const fastest = Math.max(0, ...generators.map(part => part.signal.frequency));
     const relays = circuit.components.filter(item => item.type === 'relay');

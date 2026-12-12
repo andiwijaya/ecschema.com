@@ -20,6 +20,7 @@ export function junctionModel(component) {
     branches: branches.map(([from, to, fraction]) => ({ pa: pin(from), pb: pin(to), fraction }))
   });
   const { type } = component;
+  if (type === 'diode' && component.diodeModel) return [junction('a','k',component.diodeModel.kneeV,1/component.diodeModel.seriesOhm,[['a','k',1]])];
   if (type === 'diode' || type === 'led') return [junction('a', 'k', forwardDrop[type], 20, [['a', 'k', 1]])];
   if (type === 'zener') return [
     junction('a', 'k', forwardDrop.diode, 20, [['a', 'k', 1]]),

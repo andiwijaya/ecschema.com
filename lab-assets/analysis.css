@@ -40,6 +40,15 @@
 .bench-chart text {font: 15px monospace;}
 .bench-chart text:not([fill]) {fill:#f1ffff;}
 .bench-body small {font-size:.9rem;color:#364e62;}
+.bench-body [data-held] {padding:8px;background:#ffedc4;color:#643b00;border-radius:6px}
+.bench-body button:disabled {cursor:not-allowed;opacity:.55}
+.bench-body .bench-column {align-self:start}
+.bench-body .bench-column:has(.bench-metrics) {align-self:start}
+.bench-body .bench-column :is(select,input) {scroll-margin-block:70px}
+.bench-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;}
+.bench-metrics .metric {display:flex;flex-direction:column;background:#ebf5f7;border-radius:7px;padding:7px 9px;font-variant-numeric:tabular-nums}
+.bench-body .bench-column:focus {outline:2px solid #006c68;outline-offset:2px;}
+.bench-body .bench-column:has(> .bench-group [data-field=source])>.bench-group:last-child {position:sticky;bottom:0;background:white;padding-block:6px;}
 .bench-body pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:290px;overflow:auto;font-size:.92rem;}
 @media(max-width:760px),(max-height:480px) {
  .analysis-bench {width:100vw;height:100dvh;border-radius:0;border:0;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}

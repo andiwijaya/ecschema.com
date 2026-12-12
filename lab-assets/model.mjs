@@ -22,7 +22,7 @@ export const prefixes = { battery: 'B', resistor: 'R', switch: 'S', ground: 'G',
   opamp: 'U', timer555: 'U', not: 'U', and: 'U', or: 'U', nand: 'U', nor: 'U', xor: 'U', regulator: 'VR',
   'solar-panel': 'PV', 'solar-charger': 'U', rechargeable: 'BAT' };
 export const resistanceValid = value => Number.isFinite(value) && value >= 1 && value <= 1e7;
-export const capacitanceValid = value => Number.isFinite(value) && value >= 1 && value <= 100000;
+export const capacitanceValid = value => Number.isFinite(value) && value >= 1e-6 && value <= 100000;
 export const dcVoltageValid = value => Number.isFinite(value) && value >= .1 && value <= 24;
 export const zenerVoltageValid = value => Number.isFinite(value) && value >= 2.4 && value <= 18;
 export const changeoverPositions = ['charge', 'discharge'];
@@ -102,6 +102,9 @@ export function validateCircuit(data) {
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
   if (!data.components.every(c => c.type !== 'resistor' || resistanceValid(c.ohms))) throw new Error('resistance');
+  if (!data.components.every(c => c.diodeModel === undefined || (c.type==='diode' && object(c.diodeModel)
+    && Object.keys(c.diodeModel).length===2 && Number.isFinite(c.diodeModel.kneeV) && c.diodeModel.kneeV>=.05 && c.diodeModel.kneeV<=3
+    && Number.isFinite(c.diodeModel.seriesOhm) && c.diodeModel.seriesOhm>=.001 && c.diodeModel.seriesOhm<=100))) throw Error('component');
   if (!data.components.every(c => c.opampModel === undefined || (c.type === 'opamp' && ['ideal','rail'].includes(c.opampModel)))) throw new Error('component');
   if (!data.components.every(c => c.type !== 'battery' || (data.version < 10 && c.volts === undefined) || dcVoltageValid(c.volts))) throw new Error('voltage');
   if (!data.components.every(c => (c.type !== 'solar-panel' || validIrradiance(c.irradiance)) &&
@@ -141,8 +144,9 @@ export function validateCircuit(data) {
   }
   return {
     version, id: data.id, name: data.name.trim(), ...markings,
-    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch, irradiance, initialSoc, opampModel }) => ({
+    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch, irradiance, initialSoc, opampModel, diodeModel }) => ({
       id, type, x, y, rotation,
+      ...(diodeModel ? {diodeModel:{...diodeModel}} : {}),
       ...(type === 'battery' ? { volts: volts ?? 12 } : {}),
       ...(type === 'solar-panel' ? { irradiance } : {}),
       ...(type === 'rechargeable' ? { initialSoc } : {}),

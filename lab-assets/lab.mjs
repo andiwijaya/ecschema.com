@@ -710,9 +710,9 @@ function magneticEditor(item) {
     wrapper.append(field);
     form.append(wrapper);
   };
-  let scale = item.henries < 1 ? 1000 : 1;
+  let scale = item.henries < .001 ? 1e6 : item.henries < 1 ? 1000 : 1;
   const units = element('select', undefined, { id: 'magnetic-unit' });
-  for (const [value, name] of [[1, 'H'], [1000, 'mH']]) units.add(new Option(name, value, false, value === scale));
+  for (const [value, name] of [[1, 'H'], [1000, 'mH'], [1e6,'µH']]) units.add(new Option(name, value, false, value === scale));
   const input = (id, [min, max], value) => element('input', undefined, { id, type: 'number', min, max, step: 'any', value, required: true });
   const inductance = input('magnetic-henries', inductanceLimits.map(value => value * scale), item.henries * scale);
   add(mg.henries, inductance);
@@ -927,19 +927,24 @@ function renderInspector() {
   }
   if (kind === 'component' && item.type === 'capacitor') {
     const form = element('form', undefined, { className: 'resistance-form' });
-    const label = element('label', tr.capacitance, { htmlFor: 'capacitance-value' });
-    const input = element('input', undefined, { id: 'capacitance-value', value: String(item.microfarads), inputMode: 'decimal', required: true });
+    const label = element('label', tr.capacitance.replace(' (µF)',''), { htmlFor: 'capacitance-value' });
+    const scale=item.microfarads<.001?1e6:item.microfarads<1?1000:1;
+    const units=element('select',undefined,{id:'capacitance-unit'});
+    units.setAttribute('aria-label',language==='id'?'Satuan kapasitansi':'Capacitance unit');
+    for(const [v,name] of [[1,'µF'],[1000,'nF'],[1e6,'pF']])units.add(new Option(name,v,false,v===scale));
+    const input = element('input', undefined, { id: 'capacitance-value', value: String(item.microfarads*scale), inputMode: 'decimal', required: true });
     const fields = element('div', undefined, { className: 'resistance-fields' });
-    fields.append(input, element('button', t.applied, { type: 'submit', className: 'lab-button' }));
+    fields.append(input, units, element('button', t.applied, { type: 'submit', className: 'lab-button' }));
     form.append(label, fields);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const value = input.value.trim().replace(',', '.');
-      const microfarads = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) ? Number(value) : NaN;
+      const microfarads = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) ? Number(value)/Number(units.value) : NaN;
       if (!capacitanceValid(microfarads)) { input.setCustomValidity(tr.invalidCapacitance); input.reportValidity(); return; }
       change(() => { item.microfarads = microfarads; });
       $('#capacitance-value')?.focus();
     });
+    units.addEventListener('change',()=>input.setCustomValidity(''));
     input.addEventListener('input', () => input.setCustomValidity(''));
     pane.append(form);
   }
