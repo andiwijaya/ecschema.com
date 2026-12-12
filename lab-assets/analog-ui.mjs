@@ -15,7 +15,7 @@ const errors={
   mapping:['Jenis, urutan pin atau satuan tidak sesuai.','Type, pin order or unit mismatch.']
 };
 const idOptions=(c,types)=>c.components.filter(p=>!types||types.includes(p.type)).map(p=>p.id);
-function controls(ctx){
+export function controls(ctx){
   const {body,t,say,stop}=ctx;
   const intro=node('p');body.append(intro);
   const layout=group(body,'bench-grid'),settings=group(layout,'bench-column'),out=group(layout,'bench-column');
@@ -102,7 +102,7 @@ export function measurePage(ctx){
     run({type:'measure',circuit,options:o},r=>{
       show();
       if(o.source==='part'){
-        out.append(node('strong',o.target+' · '+asV(format,r.value,r.unit)),node('p',r.unit==='F'?'1 µA · ΔV '+asV(format,r.deltaV,'V'):'0.1 V · ΔI '+asV(format,r.deltaI,'A')));
+        out.append(node('strong',o.target+' · '+asV(format,r.value,r.unit)),node('p',r.unit==='F'?'1 µA · ΔV '+asV(format,r.deltaV,'V'):format(.1)+' V · ΔI '+asV(format,r.deltaI,'A')));
         return;
       }
       const {summary:s,fft,records,unit}=r;

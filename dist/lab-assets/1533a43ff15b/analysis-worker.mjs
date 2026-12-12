@@ -1,6 +1,7 @@
 import { captureSignal } from './diagnostics.mjs';
 import { acquire } from './measurements.mjs';
 import { analyzeAnalog } from './analog.mjs';
+import { digitalRun } from './logic-lab.mjs';
 
 self.onmessage=({data})=>{
   try {
@@ -8,6 +9,7 @@ self.onmessage=({data})=>{
     if(data.type==='signal')result=captureSignal(data.circuit,data.options);
     else if(data.type==='measure')result=acquire(data.circuit,data.options);
     else if(data.type==='analog')result=analyzeAnalog(data.circuit,data.options);
+    else if(data.type==='digital')result=digitalRun(data.circuit,data.options);
     else throw Error('unsupported');
     self.postMessage({result});
   } catch(error) {

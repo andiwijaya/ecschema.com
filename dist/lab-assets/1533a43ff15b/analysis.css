@@ -39,6 +39,16 @@
 .bench-chart {background:#0f2738;}
 .bench-chart text {font: 15px monospace;}
 .bench-chart text:not([fill]) {fill:#f1ffff;}
+.digital-scroll {overflow-x:auto;min-width:0;max-width:100%;}
+.digital-scroll>svg {max-width:none;}
+.digital-error {color:#982600;background:#fff0e5;padding:10px;}
+.bench-body summary {padding-block:10px;cursor:pointer;font-weight:600}
+.bench-body .bench-group textarea {flex:1 0 100%}
+.bench-body [data-field=kind] {text-overflow:ellipsis}
+@media (max-width:510px){
+ .analysis-bench .bench-nav {gap:4px;padding-inline:6px}
+ .analysis-bench .bench-nav button {padding-inline:6px;font-size:.85rem}
+}
 .bench-body small {font-size:.9rem;color:#364e62;}
 .bench-body [data-held] {padding:8px;background:#ffedc4;color:#643b00;border-radius:6px}
 .bench-body button:disabled {cursor:not-allowed;opacity:.55}

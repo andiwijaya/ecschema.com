@@ -1,5 +1,6 @@
 import { copy, endpoints } from './model.mjs';
 import { measurePage, analogPage, exchangePage } from './analog-ui.mjs';
+import { digitalPage } from './digital-ui.mjs';
 import { viewOf, svg, circuitBounds } from './schematic.mjs';
 import { audioCases, audioCircuit, faults, repairs, beginCase, resumeCase, storeEvidence, diagnose, repair, verifyCase, injectFault } from './diagnostics.mjs';
 
@@ -127,7 +128,7 @@ export function openAnalysis({circuit,language,strings,initial,caseId,onClose,ap
     } catch(e){stop();fail(e,labels)}
   }
   const tabs={
-    measure:['Ukur','Measure'],analog:['Analog','Analog'],diagnosis:['Diagnosis','Diagnosis'],exchange:['Data','Data']
+    measure:['Ukur','Measure'],analog:['Analog','Analog'],digital:['Digital','Digital'],diagnosis:['Diagnosis','Diagnosis'],exchange:['Data','Data']
   };
   const context={t,format,body,dialog,run,stop,fail,say,apply,circuit,strings};
   function render(){
@@ -145,6 +146,7 @@ export function openAnalysis({circuit,language,strings,initial,caseId,onClose,ap
     Object.assign(context,{language,caseId});
     if(tab==='diagnosis')diagnosisPage(context,id=>{caseId=id;render()});
     if(tab==='measure')measurePage(context);
+    if(tab==='digital')digitalPage(context);
     if(tab==='analog')analogPage(context);
     if(tab==='exchange')exchangePage(context);
   }

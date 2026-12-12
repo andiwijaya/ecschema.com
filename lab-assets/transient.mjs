@@ -145,7 +145,7 @@ export class TransientRun {
     return result;
   }
 
-  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1, maxTrials = 40000, cancelled = () => false } = {}) {
+  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1, maxTrials = 40000, cancelled = () => false, observe = null } = {}) {
     if (hasSolarCharge(circuit)) return this.advanceSolar(circuit, milliseconds, solarSpeed);
     const solveAt = createCircuitSolver(circuit,this.stimulus);
     const generators = circuit.components.filter(part => part.type === 'generator').map(part=>
@@ -304,6 +304,7 @@ export class TransientRun {
         junctionSeed = result.junctionStates;
         if (scope) trace.push(this.scopePoint(scope, result, nextTime));
       }
+      if(observe)observe(nextTime,result);
       stats.accepted++;
       time = nextTime;
     }

@@ -3,9 +3,13 @@ const instructionLimit = 2400;
 const serialLimit = 4096;
 const functions = new Map(Object.entries({
   pinMode: [2], digitalRead: [1], digitalWrite: [2], analogRead: [1], analogWrite: [2],
-  millis: [0], delay: [1], 'Serial.begin': [1], 'Serial.print': [1], 'Serial.println': [0, 1]
+  millis: [0], delay: [1], 'Serial.begin': [1], 'Serial.print': [1], 'Serial.println': [0, 1],
+  'Wire.begin':[0], 'Wire.beginTransmission':[1], 'Wire.write':[1], 'Wire.endTransmission':[0],
+  'SPI.begin':[0], 'SPI.setDataMode':[1], 'SPI.setBitOrder':[1], 'SPI.transfer':[1]
 }));
 const constants = new Map(Object.entries({ HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2, true: 1, false: 0 }));
+for(let mode=0;mode<4;mode++)constants.set('SPI_MODE'+mode,mode);
+constants.set('LSBFIRST',0);constants.set('MSBFIRST',1);
 const types = new Set(['int', 'long', 'short', 'unsigned', 'bool', 'byte', 'float', 'double', 'void', 'uint8_t', 'uint16_t', 'uint32_t']);
 const precedence = new Map([
   ['||', 1], ['&&', 2], ['==', 3], ['!=', 3], ['<', 4], ['>', 4], ['<=', 4], ['>=', 4],
@@ -205,7 +209,59 @@ export function compileSketch(source, pins) {
 }
 
 export function initialSketchState() {
-  return { globals: new Map(), frames: [], stack: [], phase: 0, serial: '', serialReady: false, wake: 0, pins: new Map(), fault: null };
+  return { globals: new Map(), frames: [], stack: [], phase: 0, serial: '', serialReady: false, wake: 0, pins: new Map(), fault: null,
+    packets:[],busFree:{},wireReady:false,spiReady:false,spiMode:0,lsb:false };
+}
+
+// A bounded, transmit-only teaching peripheral. The I2C target acknowledges
+// bytes and SPI loops MOSI back. No hardware or installed libraries are used.
+function serialCall(state,name,arg,now,line){
+  const invalid=()=>{throw new SketchError('arguments',line,name)};
+  const byte=n=>Number.isInteger(n)&&n>=0&&n<=255;
+  function send(protocol,rate,bytes,extra={}){
+    if(!bytes.length)return;
+    const time=Math.max(now/1000,state.busFree[protocol]??0);
+    const bits=protocol==='uart'?11*bytes.length+2:protocol==='i2c'?9*(bytes.length+1)+4:8*bytes.length+3;
+    state.busFree[protocol]=time+bits/rate;
+    state.packets.push({time,protocol,rate,bytes,...extra});
+    if(state.packets.length>48)state.packets.shift();
+  }
+  if(name==='Serial.begin'){
+    if(!Number.isInteger(arg)||arg<1||arg>1e7)invalid();
+    state.serialReady=true;state.baud=arg;
+  }else if(name.startsWith('Serial.')){
+    if(state.serialReady){
+      const text=String(arg??'')+(name==='Serial.println'?'\n':'');
+      state.serial=(state.serial+text).slice(-serialLimit);
+      const data=new TextEncoder().encode(text.slice(0,serialLimit));
+      for(let i=0;i<data.length;i+=64)send('uart',state.baud,[...data.slice(i,i+64)]);
+    }
+  }else if(name==='Wire.begin')state.wireReady=true;
+  else if(name.startsWith('Wire.')){
+    if(!state.wireReady)invalid();
+    if(name==='Wire.beginTransmission'){
+      if(!byte(arg)||arg>127)invalid();
+      state.transfer={address:arg,data:[]};
+    }else if(!state.transfer)invalid();
+    else if(name==='Wire.write'){
+      if(!byte(arg)||state.transfer.data.length>=32)invalid();
+      state.transfer.data.push(arg);return 1;
+    }else{
+      if(!state.transfer.data.length)invalid();
+      send('i2c',100000,state.transfer.data,{address:state.transfer.address});
+      state.transfer=null;
+    }
+  }else if(name==='SPI.begin')state.spiReady=true;
+  else if(name.startsWith('SPI.')){
+    if(!state.spiReady)invalid();
+    if(name==='SPI.setDataMode'){if(!byte(arg)||arg>3)invalid();state.spiMode=arg}
+    else if(name==='SPI.setBitOrder'){if(![0,1].includes(arg))invalid();state.lsb=arg===0}
+    else{
+      if(!byte(arg))invalid();
+      send('spi',1000000,[arg],{mode:state.spiMode,lsb:state.lsb});return arg;
+    }
+  }
+  return 0;
 }
 
 const unary = { '+': value => +value, '-': value => -value, '!': value => Number(!value) };
@@ -271,11 +327,8 @@ export function executeSketch(program, state, now, peripheral) {
           state.wake = now + Math.max(1, Math.trunc(ms));
           return;
         } else if (name === 'millis') stack.push(Math.floor(now) >>> 0);
-        else if (name === 'Serial.begin') { state.serialReady = true; stack.push(0); }
-        else if (name.startsWith('Serial.')) {
-          if (state.serialReady) state.serial = (state.serial + String(args[0] ?? '') + (name === 'Serial.println' ? '\n' : '')).slice(-serialLimit);
-          stack.push(0);
-        } else stack.push(peripheral(name, args, line));
+        else if (name.includes('.'))stack.push(serialCall(state,name,args[0],now,line));
+        else stack.push(peripheral(name, args, line));
       } else if (op === 'return') {
         const value = stack.pop();
         frames.pop();
