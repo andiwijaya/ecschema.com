@@ -145,7 +145,13 @@ export class TransientRun {
     return result;
   }
 
-  advance(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1, maxTrials = 40000, cancelled = () => false, observe = null } = {}) {
+  advance(circuit, milliseconds, options) {
+    return this.advanceSlices(circuit, milliseconds, options).next().value;
+  }
+
+  // The UI can suspend between trials. Unfinished trials and scope points stay
+  // local until the complete interval commits. Synchronous callers never yield.
+  *advanceSlices(circuit, milliseconds, { maxSubstepSeconds = Infinity, solarSpeed = 1, maxTrials = 40000, cancelled = () => false, observe = null } = {}, shouldYield) {
     if (hasSolarCharge(circuit)) return this.advanceSolar(circuit, milliseconds, solarSpeed);
     const solveAt = createCircuitSolver(circuit,this.stimulus);
     const generators = circuit.components.filter(part => part.type === 'generator').map(part=>
@@ -212,6 +218,7 @@ export class TransientRun {
       let nextTime = Math.min(time + proposed, edge, boardEvents.tick, end);
       const atEdge = at => Math.abs(at - edge) < 1e-12;
       while (true) {
+        if (shouldYield?.()) yield;
         if (cancelled()) return interrupted('integration-cancelled');
         const dt = nextTime - time;
         if (++stats.trials > maxTrials || !(dt > 0)) return interrupted('integration-limit');

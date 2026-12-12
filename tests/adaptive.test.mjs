@@ -47,6 +47,37 @@ test('coarse RC regression contracts the internal step and agrees with an indepe
     }
   }
 });
+test('yielding a live interval preserves all samples and abandoning it never commits partial results', () => {
+  for (const slug of ['rc-charge-discharge', 'signal-waveforms', 'sound-system-mono', 'arduino-adc-pwm']) {
+    const circuit = templateCircuit(slug, 'en');
+    if (slug === 'signal-waveforms') Object.assign(circuit.components.find(p => p.type === 'generator').signal,
+      { waveform: 'square', frequency: 50, duty: 5, amplitude: 5, offset: 2.5 });
+    const live = new TransientRun(), reference = new TransientRun();
+    live.synchronize(circuit);
+    reference.synchronize(circuit);
+    const stable = run => {
+      const { integration, ...persistent } = run;
+      return structuredClone(persistent);
+    };
+    const before = stable(live);
+    const discarded = live.advanceSlices(circuit, 50, {}, () => true);
+    assert.equal(discarded.next().done, false);
+    assert.equal(discarded.next().done, false);
+    discarded.return();
+    assert.deepEqual(stable(live), before);
+    const paced = live.advanceSlices(circuit, 50, {}, () => true);
+    let step = paced.next(), yields = 0;
+    while (!step.done) {
+      assert.equal(live.elapsed, 0);
+      assert.ok(++yields < 40000);
+      step = paced.next();
+    }
+    assert.equal(step.value.advanced, true);
+    assert.equal(reference.advance(circuit, 50).advanced, true);
+    assert.deepEqual(stable(live), stable(reference));
+  }
+});
+
 test('trial rejection and cancellation leave all recorded data and state untouched',()=>{
   for (const option of [{maxTrials:1},{cancelled:()=>true}]) {
     const {run,c}=fresh(3);

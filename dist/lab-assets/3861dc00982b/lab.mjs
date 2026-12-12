@@ -63,6 +63,7 @@ let draftError = false;
 let savedDocument = null;
 let transient = new TransientRun();
 let transientTimer = null;
+let analyzing = false;
 let solarSpeed = 60;
 const hasCapacitor = circuit => circuit.components.some(item => item.type === 'capacitor');
 const hasGenerator = circuit => circuit.components.some(item => item.type === 'generator');
@@ -160,6 +161,7 @@ const selectedItem = () => {
 };
 
 function reportSimulation(marker, restored) {
+  cancelTick();
   state.solveError = false;
   state.result = null;
   if (state.simulation === 'running' || isTransient()) {
@@ -177,9 +179,11 @@ function reportSimulation(marker, restored) {
   }
 }
 
-function advanceTime(milliseconds) {
+function advanceTime(milliseconds, pending) {
   try {
-    const { result, advanced, solarCompleted } = transient.advance(state.circuit, milliseconds, { solarSpeed });
+    const slice = pending?.next();
+    if (slice && !slice.done) return false;
+    const { result, advanced, solarCompleted } = slice ? slice.value : transient.advance(state.circuit, milliseconds, { solarSpeed });
     state.result = result;
     if (!advanced) state.simulation = 'stopped';
     if (solarCompleted) document.dispatchEvent(new CustomEvent('ecschema-solar-complete'));
@@ -207,15 +211,38 @@ function advanceTime(milliseconds) {
   renderMeter();
   renderStatus();
   renderInstruments();
-  syncTimer();
+  return true;
 }
 
-function syncTimer() {
-  const running = isTransient() && state.simulation === 'running';
-  if (running && transientTimer === null) transientTimer = setInterval(() => {
-    if (!document.hidden || !hasSolarCharge(state.circuit)) advanceTime(sampleMilliseconds);
-  }, sampleMilliseconds);
-  if (!running && transientTimer !== null) { clearInterval(transientTimer); transientTimer = null; }
+function cancelTick() {
+  if (transientTimer !== null) clearTimeout(transientTimer);
+  transientTimer = null;
+}
+
+function syncTimer(delay = sampleMilliseconds) {
+  if (analyzing || !isTransient() || state.simulation !== 'running') return cancelTick();
+  if (transientTimer !== null) return;
+  transientTimer = setTimeout(() => {
+    if (document.hidden && hasSolarCharge(state.circuit)) {
+      transientTimer = null;
+      return syncTimer();
+    }
+    // Let input, including Pause, run between solver trials. Never enqueue
+    // catch-up ticks on a busy device or change the simulated time step.
+    const started = performance.now();
+    let deadline;
+    const pending = transient.advanceSlices(state.circuit, sampleMilliseconds, { solarSpeed }, () => performance.now() >= deadline);
+    function resume() {
+      deadline = performance.now() + 10;
+      if (!advanceTime(sampleMilliseconds, pending)) {
+        transientTimer = setTimeout(resume, 0);
+        return;
+      }
+      transientTimer = null;
+      syncTimer(Math.max(8, sampleMilliseconds - (performance.now() - started)));
+    }
+    resume();
+  }, delay);
 }
 
 function activeChangeover() {
@@ -1654,11 +1681,10 @@ function downloadJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-let analyzing=false;
 async function analyze(initial,caseId) {
   if(analyzing || troubleshooting)return;
   analyzing=true;
-  if(transientTimer!==null){clearInterval(transientTimer);transientTimer=null}
+  cancelTick();
   const onClose=()=>{
     analyzing=false;syncTimer();
     const opener=$('[data-action=analysis]');
@@ -1729,7 +1755,7 @@ const actions = {
   },
   'serial-clear': () => {
     const entry = transient.boardStates.get(sketchBoardId)?.state;
-    if (entry) { entry.serial = ''; renderSketch(); }
+    if (entry) { cancelTick(); entry.serial = ''; renderSketch(); syncTimer(); }
   },
   enlarge: () => zoom(0.78),
   shrink: () => zoom(1.28),
