@@ -1,0 +1,6 @@
+# Keep the generated site identical across Windows checkouts and Pages.
+dist/** -text
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.png binary

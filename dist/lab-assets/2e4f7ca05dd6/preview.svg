@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="ECSchema 12 volt schematic">
+  <defs><pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#81c1ae" opacity=".42"/></pattern></defs>
+  <rect width="640" height="400" fill="#11272b"/><rect y="51" width="640" height="349" fill="url(#grid)"/>
+  <path d="M0 52h640M0 347h640" stroke="#477979"/><g font-family="Consolas,monospace" fill="#edfff1"><text x="24" y="33" font-size="19" font-weight="bold">ECSchema Lab</text><text x="474" y="33" font-size="15" fill="#b2eed1">DC / OHM</text></g>
+  <g fill="none" stroke="#74d2b5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M122 173v-61h143m112 0h133v178H122v-66m200 66v23"/></g>
+  <g fill="none" stroke="#ebfff2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M122 173v17m-17 0h34m-27 17h20m-10 0v17M265 112h12l10-12 11 24 11-24 11 24 11-24 11 24 11-24 10 12h14m-72 201h34m-27 7h20m-15 7h10"/></g>
+  <g fill="#122a2b" stroke="#8bdcca" stroke-width="2.5"><circle cx="122" cy="173" r="5"/><circle cx="122" cy="224" r="5"/><circle cx="265" cy="112" r="5"/><circle cx="377" cy="112" r="5"/></g>
+  <circle cx="322" cy="290" r="5" fill="#abf4cf"/>
+  <g font-family="Consolas,monospace" font-size="17" fill="#edfff1"><text x="40" y="204">12 V</text><text x="305" y="84">R1</text><text x="293" y="155">1 kΩ</text><text x="106" y="163" fill="#b2eed1">+</text><text x="104" y="241" fill="#b2eed1">−</text></g>
+  <g font-family="Consolas,monospace" font-size="16" fill="#b4e2d2"><text x="27" y="380">12 V</text><text x="257" y="380">12 mA</text><text x="500" y="380">144 mW</text></g>
+</svg>

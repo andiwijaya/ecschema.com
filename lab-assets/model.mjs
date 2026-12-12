@@ -79,6 +79,10 @@ export function erase(circuit, kind, id) {
   circuit.wires = circuit.wires.filter(w => !keys.includes(w.a) && !keys.includes(w.b));
   if (keys.includes(circuit.probe.p)) circuit.probe.p = null;
   if (keys.includes(circuit.probe.n)) circuit.probe.n = null;
+  for (const key of keys) {
+    if (circuit.netLabels) delete circuit.netLabels[key];
+    if (circuit.testPoints) delete circuit.testPoints[key];
+  }
   if (circuit.meter) {
     for (const lead of ['red', 'black']) if (keys.includes(circuit.meter[lead])) circuit.meter[lead] = null;
   }
@@ -98,6 +102,7 @@ export function validateCircuit(data) {
   if (!data.components.every(c => validID(c.id) && Object.hasOwn(types, c.type) && position(c.x) && position(c.y) && [0, 90, 180, 270].includes(c.rotation))) throw new Error('component');
   if (!unique(data.components.map(c => c.id)) || !unique(data.junctions.map(j => j.id)) || !unique(data.wires.map(w => w.id))) throw new Error('duplicate');
   if (!data.components.every(c => c.type !== 'resistor' || resistanceValid(c.ohms))) throw new Error('resistance');
+  if (!data.components.every(c => c.opampModel === undefined || (c.type === 'opamp' && ['ideal','rail'].includes(c.opampModel)))) throw new Error('component');
   if (!data.components.every(c => c.type !== 'battery' || (data.version < 10 && c.volts === undefined) || dcVoltageValid(c.volts))) throw new Error('voltage');
   if (!data.components.every(c => (c.type !== 'solar-panel' || validIrradiance(c.irradiance)) &&
     (c.type !== 'rechargeable' || validInitialSoc(c.initialSoc)))) throw new Error('solar-settings');
@@ -113,6 +118,16 @@ export function validateCircuit(data) {
   if (data.components.filter(c => Object.hasOwn(boards, c.type)).length > boardLimit) throw new Error('board-limit');
   if (!data.junctions.every(j => validID(j.id) && position(j.x) && position(j.y))) throw new Error('junction');
   const keys = new Set(endpoints(data));
+  // Annotations refer to stable terminal IDs and never create connections.
+  const markings = {};
+  for (const field of ['netLabels', 'testPoints']) {
+    if (data[field] === undefined) continue;
+    if (!object(data[field]) || !Object.entries(data[field]).every(([key, value]) =>
+      keys.has(key) && typeof value === 'string' && /^[\p{L}\p{N} ._+\-/#]{1,24}$/u.test(value) && value.trim())) {
+      throw new Error('terminal');
+    }
+    markings[field] = { ...data[field] };
+  }
   if (!data.wires.every(w => validID(w.id) && keys.has(w.a) && keys.has(w.b) && w.a !== w.b)) throw new Error('terminal');
   if (!unique(data.wires.map(w => [w.a, w.b].sort().join('|')))) throw new Error('duplicate');
   if (!object(data.probe) || ![data.probe.p, data.probe.n].every(key => key === null || keys.has(key))) throw new Error('terminal');
@@ -125,14 +140,15 @@ export function validateCircuit(data) {
     meter = { mode, port, red, black };
   }
   return {
-    version, id: data.id, name: data.name.trim(),
-    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch, irradiance, initialSoc }) => ({
+    version, id: data.id, name: data.name.trim(), ...markings,
+    components: data.components.map(({ id, type, x, y, rotation, volts, zenerVolts, ohms, closed, microfarads, position, signal, henries, coilOhms, pickup, dropout, powered, sketch, irradiance, initialSoc, opampModel }) => ({
       id, type, x, y, rotation,
       ...(type === 'battery' ? { volts: volts ?? 12 } : {}),
       ...(type === 'solar-panel' ? { irradiance } : {}),
       ...(type === 'rechargeable' ? { initialSoc } : {}),
       ...(type === 'zener' ? { zenerVolts } : {}),
       ...(type === 'resistor' ? { ohms } : {}),
+      ...(type === 'opamp' && opampModel ? { opampModel } : {}),
       ...(type === 'switch' ? { closed } : {}),
       ...(type === 'capacitor' ? { microfarads } : {}),
       ...(type === 'changeover' ? { position } : {}),

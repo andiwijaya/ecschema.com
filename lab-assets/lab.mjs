@@ -1,5 +1,5 @@
 import { capacitanceValid, changeoverPositions, copy, dcVoltageValid, deleteSaved, emptyCircuit, emptyMeter, erase, exportCircuit, importCircuit, junctionKey, meterPort, part, readSaved, resistanceValid, saveCircuit, types, uid, wire, zenerVoltageValid } from './model.mjs';
-import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, route, setCameraView, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
+import { circuitBounds, closestPoint, formatMeterValue, formatQuantity, icPinNames, layout, wirePaths, setCameraView, updateIC, updateLed, updateRelay, viewOf } from './schematic.mjs';
 import { solve } from './solver.mjs';
 import { assemblyTemplateSlugs, templateCircuit, templates } from './templates.mjs';
 import { classABSlug, classBSlug } from './class-ab-templates.mjs';
@@ -146,7 +146,7 @@ function announce(message) { $('#action-status').textContent = message; }
 const quantity = (value, unit) => formatQuantity(value, unit, language);
 const record = () => ({
   circuit: copy(state.circuit), lesson: state.lesson, scopeOpen: state.scopeOpen, meterOpen: state.meterOpen, dirty: state.dirty,
-  storedState: { voltages: new Map(transient.voltages), currents: new Map(transient.currents),
+  storedState: { voltages: new Map(transient.voltages), currents: new Map(transient.currents), driveStates:new Map(transient.driveStates),
     relayPositions: new Map(transient.relayPositions), timerStates: new Map(transient.timerStates), junctionStates: new Map(transient.junctionStates) }
 });
 const meterLeads = { 'meter-red': 'red', 'meter-black': 'black', 'meter-pair-red': 'red', 'meter-pair-black': 'black' };
@@ -368,7 +368,9 @@ function render() {
   $('#circuit-name').textContent = state.circuit.name;
   if (!troubleshooting) {
     meterText('app-document', state.circuit.name + (state.dirty ? ' •' : ''));
-    meterText('app-selection', state.selection?.id ?? '');
+    const chosenWire = state.selection?.kind === 'wire' && selectedItem();
+    meterText('app-selection', chosenWire ? chosenWire.a + ' ↔ ' + chosenWire.b : state.selection?.id ?? '');
+    $('[data-action=delete-selected]').title = chosenWire ? chosenWire.a + ' ↔ ' + chosenWire.b : '';
     $('[data-action=undo]').disabled = !state.past.length;
     $('[data-action=redo]').disabled = !state.future.length;
     $('[data-action=delete-selected]').hidden = state.selection?.kind !== 'wire';
@@ -397,6 +399,7 @@ function render() {
   board.toggleAttribute('data-picking-terminal', Boolean(lead || activeScopeLead() || state.pending || ['wire', 'probe-p', 'probe-n'].includes(state.tool)));
   draw();
   renderInspector();
+  if (!troubleshooting) renderConnections();
   if (!troubleshooting) renderProbe();
   renderMeter();
   if (!troubleshooting) { renderOhmsReading(); renderDraft(); }
@@ -538,7 +541,7 @@ function applySketch() {
 }
 
 const bit = value => value === true ? 'HIGH' : value === false ? 'LOW' : '—';
-const icState = result => ic.states[result?.region] ?? '—';
+const icState = result => result?.currentLimited ? (language === 'id' ? 'Batas arus' : 'Current limit') : ic.states[result?.region] ?? '—';
 
 function renderICMonitor() {
   const chips = state.circuit.components.filter(item => item.type !== 'regulator' && integratedTypes.includes(item.type));
@@ -617,6 +620,15 @@ function measurements(item, kind) {
     for (const [pin, label] of Object.entries(refs)) if (types[item.type].includes(pin)) {
       const volts = result?.voltageBetween(`${item.id}:${pin}`, `${item.id}:low`);
       rows.push([label, quantity(volts, 'V')]);
+    }
+    if (item.type === 'opamp') {
+      const id = language === 'id';
+      rows.push([id ? 'Daya keluaran' : 'Output power', quantity(values?.power, 'W')]);
+      if (item.opampModel === 'rail') rows.push(
+        [id ? 'Arus rel positif' : 'Positive rail current', quantity(values?.supplyCurrent, 'A')],
+        [id ? 'Daya catu' : 'Supply power', quantity(values?.supplyPower, 'W')],
+        [id ? 'Disipasi internal' : 'Internal dissipation', quantity(values?.dissipation, 'W')]
+      );
     }
     if (logicTypes.includes(item.type)) {
       rows.push([ic.inputA, bit(values?.inputA)]);
@@ -762,6 +774,95 @@ function voltageEditor(item) {
   return form;
 }
 
+function focusTerminal(key) {
+  const point = layout(state.circuit).get(key);
+  if (!point) return;
+  workspace.revealCanvas();
+  requestAnimationFrame(() => {
+    const width = Math.max(100, board.clientWidth * .95);
+    const height = Math.max(80, board.clientHeight * .95);
+    state.camera = { x: point.x - width/2, y: point.y - height/2, width, height };
+    setCameraView(board, state.camera);
+    board.querySelector(`[data-pin="${CSS.escape(key)}"]`)?.focus({preventScroll:true});
+  });
+}
+
+function renderConnections() {
+  const c = state.circuit, plan = wirePaths(c), id = language === 'id';
+  const container = $('#deck-diagnostics');
+  if (!container) return;
+  let details = $('#net-list');
+  if (!details) {
+    details = element('details', undefined, {id:'net-list', className:'net-inspector'});
+    container.append(details);
+  }
+  const connected = new Set(c.wires.flatMap(w => [w.a,w.b]));
+  const free = [...plan.byPin.keys()].filter(k => !connected.has(k));
+  const summary = element('summary', (id ? 'Koneksi dan titik ukur' : 'Nets and test points') + ' · ' + plan.nets.length);
+  details.replaceChildren(summary);
+  if (free.length) details.append(element('p', (id ? 'Terminal bebas, periksa apakah disengaja. ' : 'Unwired, check if intentional. ') + free.join(', ')));
+  if (plan.conflicts.length) details.append(element('p', id ? 'Jalur putus-putus terlalu rapat. Pindahkan komponen.' : 'Dashed traces have insufficient clearance. Move the parts apart.'));
+  if (!details.open) {
+    details.ontoggle = () => { if (details.open) renderConnections(); };
+    return;
+  }
+  for (const net of plan.nets) {
+    const row = element('div',undefined,{className:'detail-actions'});
+    const first = net.wires[0];
+    row.append(first ? button(net.name, () => {
+      state.selection = {kind:'wire',id:first}; render(); workspace.inspect();
+    }) : element('strong',net.name));
+    for (const k of net.pins) {
+      const label = [k,c.testPoints?.[k]].filter(Boolean).join(' · ');
+      row.append(button(label, () => {
+        if (activeMeterLead() || activeScopeLead() || state.tool?.startsWith('probe') || state.tool === 'wire') choosePin(k);
+        focusTerminal(k);
+      }));
+    }
+    details.append(row);
+  }
+}
+
+function netInspector(pane, item) {
+  const id = language === 'id', c = state.circuit;
+  const plan = wirePaths(c);
+  const net = plan.byPin.get(item.a);
+  const header = element('h4', net.name + (net.ground ? ' · GND' : ''));
+  const details = element('details', undefined, { className: 'net-inspector' });
+  const terminal = element('select', undefined, { 'aria-label': id ? 'Titik ukur' : 'Test point' });
+  const name = element('input', undefined, { maxLength: 24, value: net.labelKey ? net.name : '' });
+  const point = element('input', undefined, { maxLength: 24, placeholder: 'TP1' });
+  for (const key of net.pins) terminal.append(element('option', key, { value: key }));
+  terminal.value = net.anchor;
+  const loadPoint = () => { point.value = c.testPoints?.[terminal.value] ?? ''; };
+  terminal.addEventListener('change', loadPoint);
+  loadPoint();
+  const field = (text, input) => {
+    const label = element('label', text);
+    label.append(input);
+    return label;
+  };
+  const apply = button(id ? 'Terapkan nama' : 'Apply labels', () => {
+    const values = [name.value.trim(), point.value.trim()];
+    if (values.some(v => v && !/^[\p{L}\p{N} ._+\-/#]{1,24}$/u.test(v))) {
+      announce(id ? 'Gunakan huruf, angka dan tanda sederhana.' : 'Use letters, numbers and simple punctuation.');
+      return;
+    }
+    change(() => {
+      c.netLabels ??= {};
+      c.testPoints ??= {};
+      for (const key of net.pins) delete c.netLabels[key];
+      if (values[0]) c.netLabels[net.anchor] = values[0];
+      if (values[1]) c.testPoints[terminal.value] = values[1];
+      else delete c.testPoints[terminal.value];
+    }, { recalc: false });
+  });
+  details.append(element('summary', id ? 'Nama net dan titik ukur' : 'Net and test point labels'),
+    field(id ? 'Nama net' : 'Net name', name), field(id ? 'Terminal' : 'Terminal', terminal),
+    field(id ? 'Penanda TP' : 'TP label', point), apply);
+  pane.append(header, element('p', net.pins.join(' · '), {className:'dim'}), details);
+}
+
 function renderInspector() {
   const pane = $('#component-detail');
   const item = selectedItem();
@@ -778,6 +879,7 @@ function renderInspector() {
   const remove = button(t.remove, removeSelection);
   remove.classList.add('danger');
   if (kind === 'component') actions.append(
+    button(language === 'id' ? 'Fokus komponen' : 'Focus part', () => focusTerminal(item.id + ':' + types[item.type][0])),
     button(t.rotate, () => change(() => { item.rotation = (item.rotation + 90) % 360; }, { recalc: false })),
     button(language === 'id' ? 'Pindahkan' : 'Move', moveSelection)
   );
@@ -860,10 +962,27 @@ function renderInspector() {
   if (kind === 'component' && item.type === 'regulator') {
     pane.append(element('p', power.model, { className: 'dim' }));
   } else if (kind === 'component' && integratedTypes.includes(item.type)) {
+    if (item.type === 'opamp') {
+      const id = language === 'id', rail = item.opampModel === 'rail';
+      const selector = element('select',undefined,{id:'opamp-model'});
+      selector.append(element('option',id ? 'Ideal · penguatan' : 'Ideal · gain',{value:'ideal'}),
+        element('option',id ? 'Dengan catu dan batas arus' : 'Supply and current limits',{value:'rail'}));
+      selector.value = rail ? 'rail' : 'ideal';
+      selector.addEventListener('change', () => change(() => {item.opampModel = selector.value;}));
+      const label = element('label',id ? 'Model op-amp' : 'Op-amp model',{htmlFor:'opamp-model'});
+      pane.append(label,selector,element('p',rail
+        ? (id ? 'Model generik. Arus diam 1 mA, batas ±40 mA, jarak rel 0,2 V, keluaran 2 Ω, pole 1 Hz dan gain DC 100.000.'
+          : 'Generic model. 1 mA idle, ±40 mA limit, 0.2 V rail headroom, 2 Ω output, 1 Hz pole and 100,000 DC gain.')
+        : (id ? 'Keluaran ideal. Arus catu, panas dan efisiensi tidak dapat disimpulkan.'
+          : 'Ideal output. Supply current, heat and efficiency cannot be inferred.'),{className:'dim'}));
+    }
     const [low, high] = supplyRanges[item.type] ?? supplyRanges.logic;
     pane.append(element('p', `${ic.supply} ${eventFormat.format(low)}–${eventFormat.format(high)} V`, { className: 'dim' }));
   }
-  if (kind === 'wire') pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
+  if (kind === 'wire') {
+    pane.append(element('p', `${item.a} ↔ ${item.b}`, { className: 'dim' }));
+    netInspector(pane, item);
+  }
   if (state.result) {
     const readings = element('dl', undefined, { className: 'readings' });
     if (kind === 'wire' && state.result.wireCurrents.get(item.id) === null) pane.append(element('p', t.currentHelp, { className: 'dim' }));
@@ -902,6 +1021,14 @@ function renderMeter() {
   const playing = mode === 'continuity' && status === 'connected' && state.soundEnabled && !document.hidden;
   summary.dataset.sounding = String(buzzer.update(playing));
   const connectedAsBranch = mode === 'current' && port === 'amp' && attached === 2;
+  if (!troubleshooting) {
+    if (!$('#meter-context')) summary.append(element('span',undefined,{id:'meter-context'}));
+    const instant = ['voltage','current'].includes(mode) && isTransient();
+    const held = instant && state.simulation !== 'running';
+    const portName = port === 'amp' ? 'A/mA' : 'V/Ω';
+    const kind = held ? (language === 'id' ? 'Ditahan' : 'Held') : instant ? (language === 'id' ? 'Sesaat' : 'Instant') : '';
+    meterText('meter-context', [portName, [red ?? '—',black ?? '—'].join(' ↔ '),kind].filter(Boolean).join(' · '));
+  }
   meterText('meter-connection', connectedAsBranch ? m.branch : m.attachment(attached, m.modes[mode]));
   meterText('meter-value', status === 'open' ? 'OL' : formatMeterValue(reading?.value, mode, language));
   meterText('meter-status', statusMessage);
@@ -955,14 +1082,17 @@ async function toggleBuzzer() {
 
 function renderStatus() {
   const { warnings = [] } = state.result ?? {};
-  const warning = warnings.some(({ code }) => code !== 'floating' || !state.circuit.components.some(item => item.type === 'relay'));
+  const passive = ['continuity','resistance','diode'].includes(state.circuit.meter?.mode)
+    && !state.circuit.components.some(c => ['battery','generator','rechargeable','solar-panel','uno','esp32'].includes(c.type));
+  const warning = warnings.some(({ code }) => !(code === 'ground' && passive)
+    && !(code === 'floating' && state.circuit.components.some(item => item.type === 'relay')));
   const status = state.solveError || warning ? 'invalid' : state.simulation;
   const badge = $('#simulation-state');
   badge.dataset.state = status;
   meterText('simulation-state', !troubleshooting && status === 'stopped' ? tr.paused : t[status]);
   const messages = $('#simulation-messages');
   const hint = state.simulation === 'running' ? t.valid : isTransient() ? tr.pausedHint : t.startHint;
-  const signature = JSON.stringify([state.solveError, warnings, hint]);
+  const signature = JSON.stringify([state.solveError, warnings, hint, passive]);
   if (messages.dataset.signature === signature) return;
   messages.dataset.signature = signature;
   messages.replaceChildren();
@@ -970,7 +1100,16 @@ function renderStatus() {
   else if (warnings.length) {
     const list = element('ul');
     for (const warning of warnings) {
-      const message = t[warning.code === 'ground' ? 'groundWarning' : warning.code] ??
+      const message = warning.code === 'opamp-limit'
+        ? (language === 'id' ? '{id} mencapai batas keluaran ±40 mA.' : '{id} reached the ±40 mA output limit.')
+        : warning.code === 'integration-limit'
+        ? (language === 'id' ? 'Resolusi atau anggaran simulasi tidak cukup. Waktu dan hasil dipertahankan. Perkecil interval atau frekuensi.' :
+          'Simulation resolution or work limit reached. Time and readings are unchanged. Reduce the interval or frequency.')
+        : warning.code === 'integration-cancelled' ? (language === 'id' ? 'Simulasi dibatalkan.' : 'Simulation cancelled.')
+        : warning.code === 'ground' && passive
+        ? (language === 'id' ? 'Tanpa ground, tegangan absolut tidak tersedia. Pengukuran pasif antarterminal tetap dapat dilakukan.'
+          : 'Without ground, absolute voltage is unavailable. Passive measurements between terminals remain available.')
+        : t[warning.code === 'ground' ? 'groundWarning' : warning.code] ??
         solarStrings[language].diagnostics[warning.code] ?? t.simulationError;
       const row = element('li', message.replace('{id}', warning.id ?? '').replace('{count}', warning.count ?? ''));
       if (!troubleshooting && state.circuit.components.some(item => item.id === warning.id)) {
@@ -1104,9 +1243,30 @@ function setScopeProbe(lead, key) {
   change(() => { state.circuit.scope[lead] = key; state.tool = null; });
 }
 
-function selectWire(id, point) {
+function selectWire(id, point, chosen = false) {
   if (troubleshooting) return;
   if (state.tool === 'pan') return;
+  if (!chosen && point && !activeMeterLead() && !activeScopeLead() && !state.tool?.startsWith('probe')) {
+    const {paths,byPin} = wirePaths(state.circuit);
+    const scale = board.getScreenCTM().a;
+    const near = state.circuit.wires.filter(w => {
+      const p = closestPoint(paths.get(w.id),point);
+      return p && Math.hypot(point.x-p.x, point.y-p.y)*scale <= (compactPointer.matches ? 8 : 4);
+    });
+    // SVG hit targets overlap. Use the visible centreline, not paint order.
+    if (near.length === 1) id = near[0].id;
+    if (near.length > 1) {
+      const dialog = $('#terminal-dialog'), title = $('#terminal-title');
+      const saved = title.textContent;
+      title.textContent = language === 'id' ? 'Pilih kabel' : 'Choose wire';
+      dialog.addEventListener('close',()=>{title.textContent=saved;},{once:true});
+      $('#terminal-options').replaceChildren(...near.map(w => button(
+        `${byPin.get(w.a).name} · ${w.a} ↔ ${w.b}`, () => {dialog.close(); selectWire(w.id,point,true);}
+      )));
+      dialog.showModal();
+      return;
+    }
+  }
   if (state.pending) { splitWire(id, point); return; }
   if (activeMeterLead() || activeScopeLead() || state.tool?.startsWith('probe')) return;
   state.selection = { kind: 'wire', id };
@@ -1119,7 +1279,7 @@ function splitWire(id, point) {
   if (!existing || circuit.junctions.length >= 300 || circuit.wires.length > (state.pending ? 998 : 999)) { announce(t.limit); return; }
   const points = layout(circuit);
   const a = points.get(existing.a), b = points.get(existing.b);
-  const line = route(a, b);
+  const line = wirePaths(circuit, points).paths.get(id);
   const center = point ?? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const location = closestPoint(line, center);
   const near = (point, target) => Math.hypot(point.x - target.x, point.y - target.y) < 8;

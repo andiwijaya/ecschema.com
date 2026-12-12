@@ -313,14 +313,14 @@ export function templateCircuit(slug, language = 'en', { assembly = false } = {}
   } else if (lesson.type === 'npn' || lesson.type === 'pnp') {
     const npn = lesson.type === 'npn';
     const load = add('resistor', 480, npn ? 105 : 290, npn ? 0 : 180);
-    const driver = add('resistor', 414, 198, 0, 10000);
-    const bias = add('resistor', 428, npn ? 252 : 150, 0, 100000);
+    const driver = add('resistor', 414, npn ? 180 : 216, 0, 10000);
+    const bias = add('resistor', 428, npn ? 255 : 142, 0, 100000);
     const sw = add('switch', 263, 198);
     const transistor = add(lesson.type, 572, 198);
     const high = join('right-top', 600, 105);
     const low = join('right-bottom', 600, 290);
-    const driveRail = join('drive-rail', 188, npn ? 105 : 290);
-    const drive = join('drive', 188, 198);
+    const driveRail = join('drive-rail', 202, npn ? 105 : 290);
+    const drive = join('drive', 202, 198);
     const base = join('base', 504, 198);
     if (npn) {
       line(upper, driveRail, `${load}:a`); line(`${load}:b`, high, `${transistor}:c`);

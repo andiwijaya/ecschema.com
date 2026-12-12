@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { icStrings, labExperience, magneticStrings, meterStrings, powerStrings, scopeStrings, sketchStrings, strings, transientStrings, transistorStrings, workspaceStrings } from '../lab-assets/strings.mjs';
@@ -32,8 +32,13 @@ const output = resolve(root, 'dist');
 const origin = 'https://ecschema.com';
 const sourceAssets = resolve(root, 'lab-assets');
 const assets = [];
-for (const file of (await readdir(sourceAssets)).sort()) assets.push([file, await readFile(join(sourceAssets, file))]);
-assets.push(['base.css', await readFile(join(root, 'styles.css'))]);
+// The bytes hashed here must also be the bytes served from a Git checkout on Pages.
+async function assetBytes(path) {
+  const bytes = await readFile(path);
+  return /\.(?:css|m?js|svg|txt)$/i.test(path) ? Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n')) : bytes;
+}
+for (const file of (await readdir(sourceAssets)).sort()) assets.push([file, await assetBytes(join(sourceAssets, file))]);
+assets.push(['base.css', await assetBytes(join(root, 'styles.css'))]);
 const labAsset = file => `/lab-assets/${version}/${file}`;
 const tutorialShot = (lang, shot) => {
   const { file, width, height } = tutorialImage(lang, shot);
@@ -1081,7 +1086,7 @@ for (const [name, bytes] of assets) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, bytes);
 }
-for (const file of ['favicon.svg', 'robots.txt']) await copyFile(join(root, file), join(output, file));
+for (const file of ['favicon.svg', 'robots.txt']) await writeFile(join(output, file), await assetBytes(join(root, file)));
 await writeFile(join(output, 'sitemap.xml'), sitemap);
 await writeFile(join(output, '404.html'), notFound);
 await writeFile(join(output, '_redirects'), '/lab /en/lab/ 302\n/lab/ /en/lab/ 302\n');
