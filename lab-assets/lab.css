@@ -3,6 +3,13 @@
 .lab-page :is(button,input,select,textarea),.lesson-page :is(button,input,select,textarea){font:inherit}
 :is(.lab-page,.lesson-page) :focus-visible,.home-lab :focus-visible{outline:3px solid #3685f2;outline-offset:3px}
 [hidden]{display:none!important}
+#share-dialog .dialog-close { margin-bottom:10px }
+#share-preview { clear:both; margin:0 0 12px; border:1px solid var(--lab-line); border-radius:8px; overflow:hidden }
+#share-preview img { display:block; width:100%; height:auto; background:var(--lab-board) }
+#share-preview figcaption { padding:10px 13px; line-height:1.35 }
+#share-preview span { display:block; margin-top:4px; font-size:.92rem; color:var(--lab-muted) }
+#share-preview:not([hidden]) ~ .detail-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#share-dialog [data-whatsapp]:not([hidden]) ~ [data-native] { grid-column:1/-1 }
 .lab-nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px max(22px,calc((100vw - 1450px)/2));background:#fff;border-bottom:1px solid var(--lab-line)}
 .lab-nav-links{display:flex;gap:clamp(12px,3vw,32px);align-items:center;flex-wrap:wrap;justify-content:end}
 .lab-nav a:not(.brand){font-size:.9rem;text-decoration:underline;text-underline-offset:4px;color:var(--lab-teal)}

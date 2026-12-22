@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Sound System Repair"><meta property="og:description" content="Build and repair a two-input mono sound system in the Virtual Lab. Six modules guide you through measuring the mixer, tone control, amplifier, and speaker load."><meta property="og:url" content="https://ecschema.com/en/courses/sound-system-repair/"><meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://ecschema.com/lab-assets/3861dc00982b/en-sound-system-schematic.png"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="816"><meta property="og:image:alt" content="Two-input mono schematic with mixer U1, bypass selector T1, amplifier U2, and 8 Ω load R7.">
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/en-sound-system-schematic.png"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="816"><meta property="og:image:alt" content="Two-input mono schematic with mixer U1, bypass selector T1, amplifier U2, and 8 Ω load R7.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Courses","item":"https://ecschema.com/en/courses/"},{"@type":"ListItem","position":2,"name":"Sound System Repair","item":"https://ecschema.com/en/courses/sound-system-repair/"}]}</script>
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/courses.css">
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/courses.css">
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -44,7 +44,7 @@
 <main class="lesson-main course-main" id="main-content">
   <header class="lesson-hero">
     <a href="/en/courses/">Courses</a>
-    
+
     <h1>Sound System Repair</h1><p>Build and repair a two-input mono sound system in the Virtual Lab. Six modules guide you through measuring the mixer, tone control, amplifier, and speaker load.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="#signal-path">Start Module 1</a>
       <button class="lab-button" type="button" data-share="/en/courses/sound-system-repair/" data-title="Sound System Repair">Share course</button>
@@ -64,12 +64,12 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the working example. FG1 (A) is a 0.30 Vpp sine and FG2 (B) a 0.20 Vpp sine, both at 10 Hz. S1, S2, and S3 are closed. T1 is on Bypass. Run until Vpp appears on the scope.</li><li>Keep REF on G1 and CH1 on FG1 +. Select the CH2 probe and tap the terminal to measure. Repeat at R1 left, R2 left, U1 OUT, T1 C, U2 +, U2 OUT, and R7 top. Record each Vpp reading.</li><li>Use 0.2 V/div on CH2 to read U1 OUT and T1 C. Return to 0.1 V/div for U2 and the load. Wait for a complete cycle after each probe move.</li></ol>
     <h3>Expected readings</h3><p>CH1 and R1 left read 0.29–0.31 Vpp. R2 left reads 0.19–0.21 Vpp. U1 OUT and T1 C read 0.98–1.02 Vpp. U2 +, U2 OUT, and R7 top read 0.24–0.26 Vpp.</p>
-    
-    
-    
+
+
+
     <h3>Completion check</h3><p>You can identify the stage that combines both inputs and see the drop in level from T1 C to U2 +.</p>
     <div class="course-module-links">
-      
+
       <a href="#modules">Module list</a>
       <a href="#mixer-gain">Next module</a>
     </div>
@@ -81,9 +81,9 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the mixer example. Keep FG1 at 0.30 Vpp and FG2 at 0.20 Vpp, both at 10 Hz. CH1 reads FG1 + and CH2 reads U1 OUT relative to G1.</li><li>For A only, close S1 and open S2. For B only, open S1 and close S2. Close both for A+B. After each change, let the trace settle and record CH2.</li><li>With both inputs connected, select R3 and set it to 100 kΩ. Set CH2 to 1 V/div. Compare the CH1 sine wave with both CH2 peaks. Restore R3 to 20 kΩ and CH2 to 0.2 V/div.</li></ol>
     <h3>Expected readings</h3><p>U1 OUT reads 0.58–0.62 Vpp for A, 0.38–0.42 Vpp for B, and 0.98–1.02 Vpp for A+B. During clipping, CH2 flattens near −2 V and +2 V while CH1 remains around 0.30 Vpp. Restoring R3 brings CH2 back to about 1.00 Vpp.</p>
-    
-    
-    
+
+
+
     <h3>Completion check</h3><p>You can show where the waveform first clips and restore the rounded peaks.</p>
     <div class="course-module-links">
       <a href="#signal-path">Previous module</a>
@@ -98,9 +98,9 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the tone example. FG1 is 0.30 Vpp and FG2 is 0.20 Vpp at 20 Hz. CH1 is on U1 OUT and CH2 is on T1 C relative to G1. Check that C1 is 2.2 µF and run.</li><li>Select T1 and record CH2 in Filter on and Bypass. Wait for the trace to settle after each change. Record CH1 as a reference.</li><li>Set FG1 and FG2 to 5 Hz. Keep the amplitudes and set Time/div to 50 ms. Reset to time zero so both sines start in phase, then run. Compare Filter on with Bypass again.</li></ol>
     <h3>Expected readings</h3><p>On Bypass, both channels read about 1.00 Vpp at either frequency. With Filter on, CH2 reads 0.56–0.61 Vpp at 20 Hz and 0.83–0.89 Vpp at 5 Hz. CH1 stays near 1.00 Vpp.</p>
-    
-    
-    
+
+
+
     <h3>Completion check</h3><p>Your measurements show that the filter attenuates 20 Hz more than 5 Hz.</p>
     <div class="course-module-links">
       <a href="#mixer-gain">Previous module</a>
@@ -115,9 +115,9 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the 8 Ω amplifier example. FG1 is 0.30 Vpp and FG2 is 0.20 Vpp at 10 Hz. T1 is on Bypass, S1 through S3 are closed, and REF is on G1.</li><li>Run. CH1 is on U2 + and CH2 is on R7 top. Record the waveform and Vpp, then measure again with CH2 on U2 OUT.</li><li>Put CH2 back on R7 top. Open S3 and measure again. Move CH2 to U2 OUT and look for the signal before the load lead. Close S3 and retest R7.</li></ol>
     <h3>Expected readings</h3><p>With the circuit working, U2 +, U2 OUT, and R7 top read 0.24–0.26 Vpp with rounded sine peaks. This is about 16 mA peak through R7. With S3 open, R7 is near 0 Vpp while U2 OUT stays near 0.25 Vpp.</p>
-    
-    
-    
+
+
+
     <h3>Completion check</h3><p>You can tell whether the signal is lost in the amplifier or at the connection to the load.</p>
     <div class="course-module-links">
       <a href="#tone-bypass">Previous module</a>
@@ -133,8 +133,8 @@
     <ol class="tutorial-instructions"><li>Run the working example and record CH1 and CH2. With T1 on Bypass, FG1 reads about 0.30 Vpp, U1 OUT 1.00 Vpp, and R7 0.25 Vpp.</li><li>Open one case and run it. Follow the measurement points, write down your suspected cause, and repair it. Repeat for all four cases.</li><li>Measure again after each repair. Compare with the working circuit at the same frequency and T1 position.</li></ol>
     <h3>Expected readings</h3><p>Each case below gives the fault and recovery readings. The tone case uses both sources at 20 Hz. The other three cases use 10 Hz and T1 on Bypass.</p>
     <ul class="course-exercises"><li><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-input-open" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-input-open">Case 1 · Missing input A <span class="course-new-tab">(new tab)</span></a><p>CH1 on FG1 + is about 0.30 Vpp, but U1 passes only B. Open S2 to test A alone. Move CH2 to R1 left, then U1 OUT. Close S1 to restore A, then close S2.</p><p>With S1 open, U1 OUT is about 0.40 Vpp with B and near 0 Vpp when B is turned off. After S1 is restored, U1 OUT is 0.58–0.62 Vpp with A alone and 0.98–1.02 Vpp with A+B.</p></li><li><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-mixer-clips" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-mixer-clips">Case 2 · Clipped mixer peaks <span class="course-new-tab">(new tab)</span></a><p>CH1 is on FG1 + and CH2 is on U1 OUT. Find where the peaks first flatten on CH2, then change R3 from 100 kΩ to 20 kΩ.</p><p>CH1 stays near 0.30 Vpp. U1 initially flattens near ±2 V. After repair, U1 OUT returns to a 0.98–1.02 Vpp sine wave.</p></li><li><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-tone-fault" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-tone-fault">Case 3 · Excessive tone attenuation <span class="course-new-tab">(new tab)</span></a><p>Compare CH1 at U1 OUT with CH2 at T1 C at 20 Hz. Test Bypass, return to Filter on, then change C1 from 22 µF to 2.2 µF.</p><p>CH2 reads 0.07–0.09 Vpp with the fault and about 1.00 Vpp on Bypass. With C1 repaired, CH2 reads 0.56–0.61 Vpp on Filter on.</p></li><li><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-load-open" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="sound-system-load-open">Case 4 · Open load lead <span class="course-new-tab">(new tab)</span></a><p>Compare CH1 on U2 OUT with CH2 on R7 top. Close S3, then recheck both channels.</p><p>With the fault, U2 OUT reads 0.24–0.26 Vpp and R7 is near 0 Vpp. After S3 is closed, both read 0.24–0.26 Vpp.</p></li></ul>
-    
-    
+
+
     <h3>Completion check</h3><p>You have four repair notes that show the cause, measurement point, and before and after readings.</p>
     <div class="course-module-links">
       <a href="#output-stage">Previous module</a>
@@ -149,15 +149,15 @@
     <h3>Practice steps</h3>
     <ol class="tutorial-instructions"><li>Open the starter workspace from the build section. Add the parts in table order so the labels match the schematic.</li><li>Wire and check the mixer, continue with the tone control, and then build U2 and the load. Attach CH2 to R7 top after wiring.</li><li>Run the A, B, A+B, and Filter on tests. Return to Bypass, open S3, trace from U2 OUT to R7, and restore the circuit before saving.</li></ol>
     <h3>Expected readings</h3><p>At 10 Hz in Bypass, R7 reads 0.14–0.16 Vpp for A, 0.09–0.11 Vpp for B, and 0.24–0.26 Vpp for A+B. With A+B and Filter on, R7 reads about 0.18–0.21 Vpp. With S3 open, R7 is near 0 Vpp. Closing S3 in Bypass brings A+B back to about 0.25 Vpp.</p>
-    
-    
+
+
     <section class="course-assembly" aria-labelledby="assembly-heading">
     <h3 id="assembly-heading">Build from the schematic</h3>
     <p>FG1, FG2, B1, B2, and G1 are already wired. B1 + is the +2 V rail. B2 − is the −2 V rail. All measurements use G1 as the reference.</p>
     <div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-mono&amp;setup=assembly" target="_blank" rel="noopener" data-analytics-event="sound_system_lab_open" data-analytics-lesson="workbench">Open the starter workspace <span class="course-new-tab">(new tab)</span></a></div>
     <figure class="course-schematic">
-      <a href="/lab-assets/3861dc00982b/en-sound-system-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/3861dc00982b/en-sound-system-schematic.png" width="1600" height="816" loading="lazy" alt="Two-input mono schematic with mixer U1, bypass selector T1, amplifier U2, and 8 Ω load R7."></a>
-      <figcaption><a href="/lab-assets/3861dc00982b/en-sound-system-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
+      <a href="/lab-assets/b8c928d37f6a/en-sound-system-schematic.png" target="_blank" rel="noopener" aria-label="Enlarge the schematic (new tab)"><img src="/lab-assets/b8c928d37f6a/en-sound-system-schematic.png" width="1600" height="816" loading="lazy" alt="Two-input mono schematic with mixer U1, bypass selector T1, amplifier U2, and 8 Ω load R7."></a>
+      <figcaption><a href="/lab-assets/b8c928d37f6a/en-sound-system-schematic.png" target="_blank" rel="noopener">Enlarge the schematic (new tab)</a></figcaption>
     </figure>
     <h4>Parts and settings</h4>
     <p>Follow the table order. Arrange the parts as in the schematic so measurements are easy to reach. Rotate C1, R6, and R7 once to put their terminals at the top and bottom.</p>
@@ -187,8 +187,16 @@
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button>
+    <button class="lab-button" type="button" data-native hidden>More sharing options</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
@@ -202,9 +210,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

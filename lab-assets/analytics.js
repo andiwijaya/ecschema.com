@@ -73,7 +73,9 @@
     });
   }
   listenForSolar('ecschema-solar-complete', () => {
-    if (location.pathname === `/${locale}/lab/`) gtag('event', 'solar_charge_complete', solarParams);
+    if (location.pathname === `/${locale}/lab/` || location.pathname === `/${locale}/lab/${solarId}/`) {
+      gtag('event', 'solar_charge_complete', solarParams);
+    }
   });
   listenForSolar('ecschema-solar-share', event => {
     if (location.pathname === `/${locale}/circuits/${solarId}/` && ['copy_link', 'native_share'].includes(event.detail)) {

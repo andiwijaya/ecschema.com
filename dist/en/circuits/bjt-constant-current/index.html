@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Constant-current transistor LED driver"><meta property="og:description" content="Change the DC supply and see when the transistor can no longer regulate LED current."><meta property="og:url" content="https://ecschema.com/en/circuits/bjt-constant-current/"><meta property="og:locale" content="en_US">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-en-bjt-constant-current.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Constant-current transistor LED driver">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Constant-current transistor LED driver</h1><p>Change the DC supply and see when the transistor can no longer regulate LED current.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=bjt-constant-current">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/bjt-constant-current/" data-title="Constant-current transistor LED driver">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Constant-current transistor LED driver</h1><p>Change the DC supply and see when the transistor can no longer regulate LED current.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/bjt-constant-current/">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/lab/bjt-constant-current/" data-title="Constant-current transistor LED driver" data-share-description="Change the DC supply and see when the transistor can no longer regulate LED current." data-share-image="/lab-assets/b8c928d37f6a/preview-en-bjt-constant-current.jpg">Share</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>How the circuit works</h2><p>Two diodes bias Q1. The 150 Ω emitter resistor turns emitter voltage into current. With enough collector voltage, LED current stays near the value set by that resistor.</p>
     <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">LED1 · 9 V</th><td>≈ 2.000 V</td><td>≈ 4.61 mA</td><td>≈ 9.22 mW</td></tr></tbody></table>
-    
+
     <h2>Try it in the lab</h2><p>Select LED1 to read about 4.61 mA at 9 V. Change B1 to 5 V and compare. Lower it to 3 V and see the current fall as the available voltage drops.</p>
-    
-    
+
+
     <h2>Related examples</h2><ul><li><a href="/en/circuits/bjt-zener-regulator/">Transistor and Zener voltage regulator</a></li><li><a href="/en/circuits/npn-switch/">NPN low-side switch</a></li></ul>
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button>
+    <button class="lab-button" type="button" data-native hidden>More sharing options</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

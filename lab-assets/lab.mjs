@@ -44,7 +44,7 @@ const bjt = transistorStrings[language];
 const ux = labExperience[language];
 const compactPointer = matchMedia('(pointer: coarse), (max-width: 900px)');
 const labParams = new URLSearchParams(location.search);
-const circuitParam = labParams.get('circuit');
+const circuitParam = page.dataset.circuit || labParams.get('circuit');
 const defaultLesson = templates.find(item => item.slug === circuitParam) ?? templates[0];
 const courseAssembly = !troubleshooting && assemblyTemplateSlugs.includes(circuitParam) && labParams.get('setup') === 'assembly';
 const handoffKey = 'ecschema.lab.language';
@@ -108,7 +108,7 @@ if (!troubleshooting) {
   try {
     const handoff = JSON.parse(sessionStorage.getItem(handoffKey) ?? 'null');
     sessionStorage.removeItem(handoffKey);
-    if (handoff?.locale === language) {
+    if (!page.dataset.circuit && handoff?.locale === language) {
       state.circuit = importCircuit(handoff.circuit);
       state.lesson = handoff.lesson;
       state.simulation = usesTime(state.circuit) ? 'ready' : handoff.simulation;

@@ -50,6 +50,12 @@ const screenshot = ({ src, width, height }, alt) =>
   `<img src="${src}" width="${width}" height="${height}" alt="${eh(alt)}" loading="lazy" decoding="async">`;
 const pagePath = (lang, suffix = '') => `/${lang}/${suffix}`;
 const labPath = lang => pagePath(lang, 'lab/');
+const examplePath = (lang, slug) => `${labPath(lang)}${slug}/`;
+function exampleImage(lang, lesson) {
+  const file = `preview-${lang}-${lesson.slug}.jpg`;
+  if (!assets.some(([name]) => name === file)) throw Error(`Missing ${file}. Run node tools/render-share-images.mjs`);
+  return { src: labAsset(file), width: 1200, height: 630, alt: lesson[lang][0] };
+}
 const troubleshootingPath = lang => pagePath(lang, 'lab/troubleshooting/');
 const lessonsPath = lang => pagePath(lang, 'circuits/');
 const articlePath = (lang, slug) => `${lessonsPath(lang)}${slug}/`;
@@ -139,6 +145,11 @@ const labButton = (action, label, css = '') => `<button class="lab-button ${css}
 const toolButton = (action, label, icon, accessibleLabel = null, shortLabel = null) => `<button class="${icon ? 'tool' : 'lab-button'}" data-tool="${action}" aria-pressed="false"${accessibleLabel ? ` aria-label="${eh(accessibleLabel)}"` : ''} type="button">${icon ? `<svg viewBox="0 0 24 25" aria-hidden="true"><path d="${symbolPaths[icon]}"/></svg>` : ''}<span${shortLabel ? ' class="tool-label-full"' : ''}>${eh(label)}</span>${shortLabel ? `<span class="tool-label-short" aria-hidden="true">${eh(shortLabel)}</span>` : ''}</button>`;
 const callToAction = (href, label, css = '') => `<a class="lab-link ${css}" href="${eh(href)}">${eh(label)}</a>`;
 const shareButton = (url, label, title) => `<button class="lab-button" type="button" data-share="${eh(url)}" data-title="${eh(title)}">${eh(label)}</button>`;
+function exampleShareButton(lang, lesson, solarArticle = false) {
+  const [title, description] = lesson[lang];
+  const { src } = exampleImage(lang, lesson);
+  return `<button class="lab-button" type="button" data-share="${examplePath(lang, lesson.slug)}" data-title="${eh(title)}" data-share-description="${eh(description)}" data-share-image="${eh(src)}"${solarArticle ? ' data-share-solar' : ''}>${eh(strings[lang].share)}</button>`;
+}
 const dialogClose = label => `<form method="dialog"><button class="lab-button dialog-close">${eh(label)}</button></form>`;
 const scriptTag = file => `<script type="module" src="${labAsset(file)}"></script>`;
 const alternateEntries = (lang, path) => ['en', 'id'].map(locale => ({ locale, url: origin + path(locale) })).concat({ locale: 'x-default', url: origin + path('en') });
@@ -183,8 +194,16 @@ function shareDialog(lang) {
   const c = copy[lang];
   return `<dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   ${dialogClose(strings[lang].close)}<h2 id="share-title">${eh(c.shareTitle)}</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">${eh(c.shareLabel)}</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="${eh(c.copied)}" data-fallback="${eh(c.copyFallback)}">${eh(c.copy)}</button><button class="lab-button" type="button" data-native hidden>${eh(c.native)}</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="${eh(c.copied)}" data-fallback="${eh(c.copyFallback)}">${eh(c.copy)}</button>
+    <button class="lab-button" type="button" data-native hidden>${eh(c.native)}</button>
+  </div>
   <p role="status"></p>
 </dialog>`;
 }
@@ -242,10 +261,10 @@ function exampleCards(lang, inLab) {
   const t = strings[lang];
   return [...templates.filter(lesson => lesson.featured).reverse(), ...templates.filter(lesson => !lesson.featured)].map(lesson => {
     const [title, description] = lesson[lang];
-    const url = `${labPath(lang)}?circuit=${lesson.slug}`;
+    const url = examplePath(lang, lesson.slug);
     const use = inLab ? `<button class="lab-button" type="button" data-example="${lesson.slug}" aria-pressed="false">${eh(t.pick)}</button>` : callToAction(url, copy[lang].try);
     const family = boardTypes.includes(lesson.type) || /^(arduino|esp32)-/.test(lesson.slug) ? 'micro' : lesson.instrument ? 'scope' : lesson.transient ? 'transient' : 'dc';
-    return `<article class="example-card${lesson.featured ? ' featured-example' : ''}" data-example-card="${lesson.slug}"${inLab ? ` data-example-family="${family}"` : ''}><h3>${eh(title)}</h3><p>${eh(description)}</p><div class="detail-actions">${use} ${shareButton(url, t.share, title)} <a href="${articlePath(lang, lesson.slug)}">${eh(t.article)}</a></div></article>`;
+    return `<article class="example-card${lesson.featured ? ' featured-example' : ''}" data-example-card="${lesson.slug}"${inLab ? ` data-example-family="${family}"` : ''}><h3>${eh(title)}</h3><p>${eh(description)}</p><div class="detail-actions">${use} ${exampleShareButton(lang, lesson)} <a href="${articlePath(lang, lesson.slug)}">${eh(t.article)}</a></div></article>`;
   }).join('\n');
 }
 
@@ -287,7 +306,7 @@ function home(lang) {
 ${shareDialog(lang)}` });
 }
 
-function lab(lang, troubleshooting = false) {
+function lab(lang, { troubleshooting = false, lesson } = {}) {
   const t = strings[lang];
   const w = workspaceStrings[lang];
   const c = copy[lang];
@@ -349,8 +368,12 @@ function lab(lang, troubleshooting = false) {
       <span id="bjt-control-label"></span><div class="tool-group">${controls([['bjt-first', ''], ['bjt-second', ''], ['bjt-release', '']])}</div>
       <output id="bjt-logic-values"></output>
     </div>`;
-  return shell({ lang, path: troubleshooting ? troubleshootingPath : labPath, title: troubleshooting ? s.title : t.app, description: troubleshooting ? s.intro : c.description, bodyClass: `lab-page ${troubleshooting ? 'mission-page' : 'workbench-page'}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
-<main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}>
+  // A shared URL serves the working editor and its metadata in the very first response.
+  const path = lesson ? locale => examplePath(locale, lesson.slug) : troubleshooting ? troubleshootingPath : labPath;
+  const [title, description] = lesson ? lesson[lang] : troubleshooting ? [s.title, s.intro] : [t.app, c.description];
+  return shell({ lang, path, title, description, shareImage: lesson && exampleImage(lang, lesson),
+    bodyClass: `lab-page ${troubleshooting ? 'mission-page' : 'workbench-page'}`, module: 'lab.mjs', current: troubleshooting ? 'troubleshooting' : 'lab', content: `
+<main class="lab-main" id="lab"${troubleshooting ? ' data-troubleshooting' : ''}${lesson ? ` data-circuit="${eh(lesson.slug)}"` : ''}>
   ${troubleshooting ? `<div class="lab-intro" id="main-content"><h1>${eh(s.title)}</h1><div class="lab-intro-links"><p>${eh(s.intro)}</p>${callToAction(labPath(lang), s.freeLab)}</div></div>` : ''}
   ${troubleshooting ? missionCatalog(lang) : ''}
   <section id="workbench" aria-label="${eh(troubleshooting ? s.title : t.app)}"${troubleshooting ? ' hidden' : ' data-workspace'}>
@@ -415,7 +438,7 @@ function lab(lang, troubleshooting = false) {
         <button class="lab-button" type="button" data-scope-view="graph" aria-controls="desktop-scope-view" aria-pressed="false">${eh(scopeStrings[lang].title)}</button>
       </div>`}
       <section class="canvas-panel"${troubleshooting ? '' : ' id="workspace-schematic"'} aria-labelledby="circuit-name">
-        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh(templates[0][lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', app.properties, false)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${canvasTools}</div></div>
+        <div class="canvas-header"><div class="workspace-circuit"><h2 id="circuit-name">${eh((lesson ?? templates[0])[lang][0])}</h2>${troubleshooting ? '' : panelToggle('inspector', app.properties, false)}</div><div class="tool-group">${troubleshooting ? '' : `<button class="lab-button" type="button" data-workspace-guide aria-controls="workspace-lesson-notes" aria-expanded="false" hidden>${eh(w.guide)}</button>`}${canvasTools}</div></div>
         ${troubleshooting ? meterPanel(lang, true) : `<div class="workspace-canvas-info"><p id="workspace-lesson-notes" hidden></p><div id="meter-canvas-reading">${meterSummary(m)}</div>
           <div id="ohms-reading" class="workspace-reading" hidden><output aria-live="polite"></output><button class="lab-button" data-workspace-measure type="button">${eh(ux.measure)}</button></div>
           <div id="solar-summary" class="workspace-reading solar-summary" hidden><span data-solar-status role="status"></span><strong data-solar-summary-soc></strong><button class="lab-button" data-app-panel="output" type="button">${eh(solarStrings[lang].results)}</button></div>
@@ -768,7 +791,7 @@ function solarLessonPage(lang, lesson) {
   const t = solarArticle[lang];
   const [title, description] = lesson[lang];
   const path = locale => articlePath(locale, solarSlug);
-  const target = `${labPath(lang)}?circuit=${solarSlug}`;
+  const target = examplePath(lang, solarSlug);
   const fullImage = { src: labAsset(`solar-${lang}-full.jpeg`), width: 1200, height: 630, alt: t.fullAlt };
   const schematic = { ...fullImage, src: labAsset(`solar-${lang}-schematic.jpeg`), alt: t.schematicAlt };
   const canonical = origin + path(lang);
@@ -795,7 +818,7 @@ function solarLessonPage(lang, lesson) {
     <time datetime="${date}">${eh(new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date)))}</time>
     <div class="detail-actions">
       <a class="lab-link prominent" href="${target}" data-analytics-event="solar_charger_lab_open">${eh(openText)}</a>
-      <button class="lab-button" type="button" data-share-solar data-share="${canonical}" data-title="${eh(title)}">${eh(strings[lang].share)}</button>
+      ${exampleShareButton(lang, lesson, true)}
     </div>
   </div>
   <article class="lab-panel lesson-content solar-article">
@@ -852,10 +875,11 @@ function lessonPage(lang, lesson) {
   const c = copy[lang];
   const [title, description, explanation, experiment] = lesson[lang];
   const path = locale => articlePath(locale, lesson.slug);
+  const target = examplePath(lang, lesson.slug);
   const reading = value => lang === 'id' ? String(value).replace(/(\d)\.(?=\d)/g, '$1,') : value;
-  return shell({ lang, path, title, description, module: 'share.mjs', current: 'article', content: `
+  return shell({ lang, path, title, description, module: 'share.mjs', current: 'article', shareImage: exampleImage(lang, lesson), content: `
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(`${labPath(lang)}?circuit=${lesson.slug}`, c.try, 'prominent')} ${shareButton(path(lang), t.share, title)}</div></div>
+  <div class="lesson-hero"><a href="${lessonsPath(lang)}">${eh(c.articleIndex)}</a><h1>${eh(title)}</h1><p>${eh(description)}</p><div class="detail-actions">${callToAction(target, c.try, 'prominent')} ${exampleShareButton(lang, lesson)}</div></div>
   <article class="lab-panel lesson-content">
     <h2>${eh(c.theory)}</h2><p>${eh(explanation)}</p>${modelNotes(lang, lesson.slug)}
     ${lesson.readings ? `<h2>${eh(c.expected)}</h2><table><thead><tr>${[c.component, t.voltage, t.current, t.power].map(name => `<th scope="col">${eh(name)}</th>`).join('')}</tr></thead><tbody>${lesson.readings.map(([id, ...numbers]) => {
@@ -1084,7 +1108,7 @@ function searchEntries(lang) {
     const [title, description, explanation, experiment] = lesson[lang];
     const alias = lesson.slug === 'power-supply-12v' ? 'adaptor adapter 12 volt' : '';
     add(`article:${lesson.slug}`, 'article', articlePath(lang, lesson.slug), title, description, [explanation, experiment, lesson.readings, lesson.timing?.[lang], alias]);
-    add(`example:${lesson.slug}`, 'example', `${labPath(lang)}?circuit=${lesson.slug}`, title, description, [experiment, lesson.slug, alias]);
+    add(`example:${lesson.slug}`, 'example', examplePath(lang, lesson.slug), title, description, [experiment, lesson.slug, alias]);
   }
   for (const lesson of meterLessons) {
     const { title, step } = lesson[lang];
@@ -1106,16 +1130,19 @@ const pages = new Map([['/', home('en')]]);
 for (const lang of ['en', 'id']) {
   pages.set(pagePath(lang), home(lang));
   pages.set(labPath(lang), lab(lang));
-  pages.set(troubleshootingPath(lang), lab(lang, true));
+  pages.set(troubleshootingPath(lang), lab(lang, { troubleshooting: true }));
   pages.set(lessonsPath(lang), lessonIndex(lang));
   pages.set(privacyPath(lang), privacy(lang));
   pages.set(tutorialPath(lang), tutorialPage(lang));
   pages.set(coursesPath(lang), coursesPage(lang));
   for (const course of courseCatalog) pages.set(course.path(lang), coursePage(lang, course));
-  for (const lesson of templates) pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
+  for (const lesson of templates) {
+    pages.set(articlePath(lang, lesson.slug), lessonPage(lang, lesson));
+    pages.set(examplePath(lang, lesson.slug), lab(lang, { lesson }));
+  }
 }
 const pageFamilies = [pagePath, labPath, troubleshootingPath, lessonsPath, tutorialPath, coursesPath, ...courseCatalog.map(course => course.path),
-  ...templates.map(lesson => lang => articlePath(lang, lesson.slug))];
+  ...templates.flatMap(({ slug }) => [lang => articlePath(lang, slug), lang => examplePath(lang, slug)])];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pageFamilies.flatMap(path => ['en', 'id'].map(lang => `  <url><loc>${origin}${path(lang)}</loc>${alternateEntries(lang, path).map(({ locale, url }) => `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`).join('')}</url>`)).join('\n')}
@@ -1130,7 +1157,7 @@ for (const old of ['assets', 'lab-assets', 'script.js', 'styles.css', 'README.md
 for (const [route, html] of pages) {
   const path = assetPath(`${route}index.html`);
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, html);
+  await writeFile(path, html.replace(/^[ \t]+$/gm, ''));
 }
 for (const [name, bytes] of assets) {
   const path = assetPath(labAsset(name));

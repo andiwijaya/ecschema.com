@@ -12,7 +12,7 @@ const search = prepareSearch(index);
 
 test('site headers expose a search field and the lab toolbar exposes its search dialog', () => {
   const files = readdirSync(dist, { recursive: true }).filter(path => path.endsWith('.html'));
-  assert.equal(files.length, 2 * templates.length + 26);
+  assert.equal(files.length, 4 * templates.length + 26);
   for (const file of files) {
     const html = read(file.replaceAll('\\', '/'));
     if (/<body class="lab-page workbench-page">/.test(html)) {
@@ -60,7 +60,7 @@ test('queries normalize electronics units and prioritize a fitting localized res
   const ohm = findMatches(search, 'Hukum Ohm', 'id');
   assert.equal(ohm[0].title, 'Hukum Ohm');
   assert.ok(ohm.some(entry => entry.url === '/id/circuits/ohms-law/'));
-  assert.ok(ohm.some(entry => entry.url === '/id/lab/?circuit=ohms-law'));
+  assert.ok(ohm.some(entry => entry.url === '/id/lab/ohms-law/'));
   assert.equal(new Set(ohm.map(entry => entry.key)).size, ohm.length);
   assert.equal(findMatches(search, 'Ohm’s law', 'en')[0].lang, 'en');
   assert.equal(findMatches(search, 'transistor', 'id').find(entry => entry.key === 'article:bjt-zener-regulator').lang, 'id');

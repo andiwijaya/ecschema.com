@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="ESP32 GPIO, ADC and PWM"><meta property="og:description" content="Use the button on GPIO23 to enable an LED PWM signal whose duty cycle follows the ADC."><meta property="og:url" content="https://ecschema.com/en/circuits/esp32-gpio-adc-pwm/"><meta property="og:locale" content="en_US">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-en-esp32-gpio-adc-pwm.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ESP32 GPIO, ADC and PWM">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>ESP32 GPIO, ADC and PWM</h1><p>Use the button on GPIO23 to enable an LED PWM signal whose duty cycle follows the ADC.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=esp32-gpio-adc-pwm">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/esp32-gpio-adc-pwm/" data-title="ESP32 GPIO, ADC and PWM">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>ESP32 GPIO, ADC and PWM</h1><p>Use the button on GPIO23 to enable an LED PWM signal whose duty cycle follows the ADC.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/esp32-gpio-adc-pwm/">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/lab/esp32-gpio-adc-pwm/" data-title="ESP32 GPIO, ADC and PWM" data-share-description="Use the button on GPIO23 to enable an LED PWM signal whose duty cycle follows the ADC." data-share-image="/lab-assets/b8c928d37f6a/preview-en-esp32-gpio-adc-pwm.jpg">Share</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>How the circuit works</h2><p>The ESP32-DevKitC uses 3.3 V logic. GPIO34 is an ADC1 input. Two 10 kΩ resistors form a divider near 1.65 V. The ideal 12-bit ADC models a range up to 3.10 V. When GPIO23 is pulled to GND, the sketch uses the ADC reading to set 1 kHz PWM on GPIO18.</p>
-    
+
     <h2>Pulse timing</h2><table><tbody><tr><th scope="row">GPIO34</th><td>≈ 1.65 V · 2180</td></tr><tr><th scope="row">GPIO18 · enabled</th><td>1 kHz · ≈ 53%</td></tr></tbody></table>
     <h2>Try it in the lab</h2><p>Run the sketch and press the button to see pulses on CH1. Compare the reading in Serial Monitor with CH2 or the multimeter. Release the button to turn the LED off. Change R2 to vary the duty cycle. The GPIO model has 25 Ω output resistance.</p>
-    
-    
+
+
     <h2>Related examples</h2><ul><li><a href="/en/circuits/arduino-enabled-blink/">Arduino LED blink with an enable button</a></li><li><a href="/en/circuits/arduino-adc-pwm/">Arduino Uno ADC and PWM</a></li></ul>
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button>
+    <button class="lab-button" type="button" data-native hidden>More sharing options</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

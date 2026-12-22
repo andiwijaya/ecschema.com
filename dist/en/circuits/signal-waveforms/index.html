@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Signal generator waveforms"><meta property="og:description" content="View a sine wave on CH1, then try square and triangle waves."><meta property="og:url" content="https://ecschema.com/en/circuits/signal-waveforms/"><meta property="og:locale" content="en_US">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-en-signal-waveforms.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Signal generator waveforms">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Signal generator waveforms</h1><p>View a sine wave on CH1, then try square and triangle waves.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=signal-waveforms">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/signal-waveforms/" data-title="Signal generator waveforms">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Signal generator waveforms</h1><p>View a sine wave on CH1, then try square and triangle waves.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/signal-waveforms/">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/lab/signal-waveforms/" data-title="Signal generator waveforms" data-share-description="View a sine wave on CH1, then try square and triangle waves." data-share-image="/lab-assets/b8c928d37f6a/preview-en-signal-waveforms.jpg">Share</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>How the circuit works</h2><p>The generator starts at 10 Hz and 4 Vpp, with a +1 V offset. The waveform ranges from −1 V to +3 V. The period is 100 ms. The scope reads the output relative to the generator return.</p>
     <h2>Expected readings</h2><table><thead><tr><th scope="col">Component</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody><tr><th scope="row">FG1 · 0.025 s</th><td>3 V</td><td>−3 mA</td><td>−9 mW</td></tr></tbody></table>
-    
+
     <h2>Try it in the lab</h2><p>Run the circuit. Select FG1 to experiment with waveform and offset. In the scope, change the trigger edge and adjust the level around the waveform midpoint.</p>
-    
-    
-    
+
+
+
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button>
+    <button class="lab-button" type="button" data-native hidden>More sharing options</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

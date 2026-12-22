@@ -126,7 +126,7 @@ test('the solar article publishes localized metadata, media, a share button, and
     assert.match(html, /hreflang="id"/);
     assert.match(html, /hreflang="en"/);
     assert.match(html, /data-share-solar/);
-    assert(html.includes(`href="/${locale}/lab/?circuit=${solarSlug}" data-analytics-event="solar_charger_lab_open"`));
+    assert(html.includes(`href="/${locale}/lab/${solarSlug}/" data-analytics-event="solar_charger_lab_open"`));
     assert.match(html, /"@type":"Article"/);
     const image = html.match(/property="og:image" content="https:\/\/ecschema\.com\/(.*?)"/)[1];
     assert.ok(readFileSync(new URL(image, deployment)).length > 10_000);
