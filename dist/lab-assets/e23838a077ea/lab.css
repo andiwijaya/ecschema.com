@@ -10,6 +10,18 @@
 #share-preview span { display:block; margin-top:4px; font-size:.92rem; color:var(--lab-muted) }
 #share-preview:not([hidden]) ~ .detail-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
 #share-dialog [data-whatsapp]:not([hidden]) ~ [data-native] { grid-column:1/-1 }
+#share-dialog [data-whatsapp], .collection-hero .lab-button { gap:8px; min-height:44px }
+#share-dialog [data-whatsapp] svg, .collection-hero svg { flex:none }
+.collection-hero { display:flex; align-items:center; justify-content:space-between; gap:16px 32px }
+.collection-hero .lab-button { flex:none; padding:10px 18px }
+.lesson-hero.collection-hero p { margin-bottom:0; max-width:68ch }
+@media (max-width:740px) {
+  .collection-hero { flex-direction:column; align-items:stretch }
+  .lesson-hero.collection-hero p { font-size:1rem }
+}
+@media (max-width:380px) {
+  #share-preview:not([hidden]) ~ .detail-actions { grid-template-columns:1fr }
+}
 .lab-nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px max(22px,calc((100vw - 1450px)/2));background:#fff;border-bottom:1px solid var(--lab-line)}
 .lab-nav-links{display:flex;gap:clamp(12px,3vw,32px);align-items:center;flex-wrap:wrap;justify-content:end}
 .lab-nav a:not(.brand){font-size:.9rem;text-decoration:underline;text-underline-offset:4px;color:var(--lab-teal)}

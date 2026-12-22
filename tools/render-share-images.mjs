@@ -7,6 +7,15 @@ const assets = new URL('../lab-assets/', import.meta.url);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  async function savePreview(file, quality = 91) {
+    const bytes = await page.screenshot({ type: 'jpeg', quality });
+    if (bytes.length >= 600_000) throw Error(`Oversized image for ${file}`);
+    await writeFile(new URL(file, assets), bytes);
+  }
+  await page.setContent(await readFile(new URL('./circuit-collection.svg', import.meta.url), 'utf8'));
+  await page.addStyleTag({ content: 'body { margin: 0 } svg { display: block }' });
+  await savePreview('circuit-collection.jpg', 87);
+
   // Let Chromium render the editor's own symbols and routed nets, entirely offline.
   await page.route('**/*', async route => {
     const { origin, pathname } = new URL(route.request().url());
@@ -75,12 +84,10 @@ try {
             board.querySelectorAll('[data-wire]').length !== circuit.wires.length) throw Error(slug);
         board.setAttribute('viewBox', [x - 6, y - 6, width + 12, height + 12].join(' '));
       }, { slug, lang });
-      const bytes = await page.screenshot({ type: 'jpeg', quality: 91 });
-      if (bytes.length >= 600_000) throw Error(`Oversized image for ${lang}/${slug}`);
-      await writeFile(new URL(`preview-${lang}-${slug}.jpg`, assets), bytes);
+      await savePreview(`preview-${lang}-${slug}.jpg`);
     }
   }
-  console.log(`Rendered ${templates.length * 2} circuit previews.`);
+  console.log(`Rendered the collection cover and ${templates.length * 2} circuit previews.`);
 } finally {
   await browser.close();
 }

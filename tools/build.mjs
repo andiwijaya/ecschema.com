@@ -97,7 +97,9 @@ const copy = {
     shareTitle: 'Share this link', shareLabel: 'Link to share', copy: 'Copy link', native: 'More sharing options', copied: 'Link copied.', copyFallback: 'Select the link and copy it manually.',
     privacy: 'Privacy', preference: 'Analytics preferences', privacyText: 'Circuit files and names stay in your browser unless you choose to export them. Your browser saves your circuits on this device and can clear them when you clear site data.',
     analyticsText: 'If you allow Analytics, Google Analytics measures page visits and clicks on selected links to guides and lab exercises. You can change your choice using the Analytics preferences button.',
-    analyticsLink: 'How Google uses information from sites that use its services', listDescription: 'Explore DC, analog, digital, radio and audio circuits through interactive examples and measurements.'
+    analyticsLink: 'How Google uses information from sites that use its services',
+    collectionTitle: `${templates.length} Interactive Circuits`, shareCollection: 'Share collection',
+    listDescription: 'Explore circuits from blinking LEDs to audio amplifiers. Change component values and measure voltage and current in your browser.'
   },
   id: {
     description: 'Simulasikan elektronika di browser. Rakit osilator dua transistor, ukur penguat dan catu daya, atau jalankan sketch Arduino dan ESP32.',
@@ -109,7 +111,9 @@ const copy = {
     shareTitle: 'Bagikan tautan ini', shareLabel: 'Tautan untuk dibagikan', copy: 'Salin tautan', native: 'Opsi berbagi lainnya', copied: 'Tautan disalin.', copyFallback: 'Pilih lalu salin tautan secara manual.',
     privacy: 'Privasi', preference: 'Preferensi Analytics', privacyText: 'File dan nama rangkaian tersimpan di browser kecuali Anda memilih untuk mengekspornya. Rangkaian disimpan di perangkat ini dan dapat terhapus saat Anda menghapus data situs.',
     analyticsText: 'Jika Anda mengizinkan Analytics, Google Analytics mengukur kunjungan halaman dan klik pada tautan tertentu ke panduan dan latihan lab. Anda bisa mengubah pilihan lewat tombol Preferensi Analytics.',
-    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya', listDescription: 'Pelajari rangkaian DC, analog, digital, radio, dan audio melalui contoh interaktif dan pengukuran.'
+    analyticsLink: 'Cara Google menggunakan informasi dari situs yang menggunakan layanannya',
+    collectionTitle: `${templates.length} Rangkaian Interaktif`, shareCollection: 'Bagikan koleksi',
+    listDescription: 'Coba berbagai rangkaian, dari LED berkedip hingga penguat audio. Ubah nilai komponen, lalu ukur tegangan dan arus langsung di browser.'
   }
 };
 
@@ -200,7 +204,12 @@ function shareDialog(lang) {
   </figure>
   <label for="share-url">${eh(c.shareLabel)}</label><input id="share-url" type="url" readonly>
   <div class="detail-actions">
-    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" d="M3.5 17.1a10 10 0 1 1 3.7 3.6L2 22z"/>
+        <path d="M8.3 6.5c.5 0 .8 0 1 .5l1.1 2.5c.2.4-.1.8-.5 1.2l-.6.7a8 8 0 0 0 3.9 3.5l1.1-1.4c.3-.4.6-.4 1-.2l2.5 1.2c.5.3.3 1.4-.1 2.1-.6.9-1.9 1.4-3.2 1.1-3.9-.9-7.6-4.6-8.2-7.7-.3-1.6.9-3.5 2-3.5Z"/>
+      </svg>WhatsApp
+    </a>
     <button class="lab-button prominent" type="button" data-copy data-success="${eh(c.copied)}" data-fallback="${eh(c.copyFallback)}">${eh(c.copy)}</button>
     <button class="lab-button" type="button" data-native hidden>${eh(c.native)}</button>
   </div>
@@ -779,9 +788,20 @@ function meterPanel(lang, troubleshooting) {
 
 function lessonIndex(lang) {
   const c = copy[lang];
-  return shell({ lang, path: lessonsPath, title: c.articleIndex, description: c.listDescription, module: 'share.mjs', current: 'articles', content: `
+  const title = c.collectionTitle;
+  const description = c.listDescription;
+  const shareImage = { src: labAsset('circuit-collection.jpg'), width: 1200, height: 630, alt: `ECSchema · ${title}` };
+  return shell({ lang, path: lessonsPath, title, description, shareImage, module: 'share.mjs', current: 'articles', content: `
 <main class="lab-main" id="main-content">
-  <div class="lesson-hero"><h1>${eh(c.articleIndex)}</h1><p>${eh(c.listDescription)}</p></div>
+  <div class="lesson-hero collection-hero">
+    <div><h1>${eh(title)}</h1><p>${eh(description)}</p></div>
+    <button type="button" class="lab-button prominent" aria-haspopup="dialog" aria-controls="share-dialog"
+      data-share="${lessonsPath(lang)}" data-title="${eh(title)}" data-share-description="${eh(description)}" data-share-image="${eh(shareImage.src)}">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M8.7 10.6 15.3 7m-6.6 6.4 6.6 3.6"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.5" r="3"/><circle cx="18" cy="18.5" r="3"/>
+      </svg>${eh(c.shareCollection)}
+    </button>
+  </div>
   <div class="example-grid">${exampleCards(lang, false)}</div>
 </main>
 ${shareDialog(lang)}` });
@@ -1079,7 +1099,7 @@ function searchEntries(lang) {
     ...integratedTypes.map(type => t[type]), ...boardTypes.map(type => t[type]),
     m.title, m.practice, Object.values(m.modes), scopeStrings[lang].title, sketchStrings[lang].editor, workspaceStrings[lang].fullscreen
   ]);
-  add('articles', 'page', lessonsPath(lang), c.articleIndex, c.listDescription);
+  add('articles', 'page', lessonsPath(lang), c.collectionTitle, c.listDescription, [c.articleIndex]);
   add('troubleshooting', 'page', troubleshootingPath(lang), missionCopy.title, missionCopy.intro, [missionCopy.catalog]);
   add('tutorial', 'guide', tutorialPath(lang), guide.title, guide.intro, [guide.cta]);
   const { menu, indexIntro } = radioCourse[lang];

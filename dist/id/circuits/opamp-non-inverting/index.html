@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Penguat op-amp non-inverting"><meta property="og:description" content="Bandingkan penguatan sefase dan lihat clipping pada kedua rel suplai."><meta property="og:url" content="https://ecschema.com/id/circuits/opamp-non-inverting/"><meta property="og:locale" content="id_ID">
-<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-id-opamp-non-inverting.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Penguat op-amp non-inverting">
+<meta property="og:image" content="https://ecschema.com/lab-assets/e23838a077ea/preview-id-opamp-non-inverting.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Penguat op-amp non-inverting">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
-<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
+<link rel="stylesheet" href="/lab-assets/e23838a077ea/base.css"><link rel="stylesheet" href="/lab-assets/e23838a077ea/lab.css">
+<link rel="stylesheet" href="/lab-assets/e23838a077ea/site-search.css">
 
 
-<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
+<script defer src="/lab-assets/e23838a077ea/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,7 +42,7 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Penguat op-amp non-inverting</h1><p>Bandingkan penguatan sefase dan lihat clipping pada kedua rel suplai.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/opamp-non-inverting/">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/lab/opamp-non-inverting/" data-title="Penguat op-amp non-inverting" data-share-description="Bandingkan penguatan sefase dan lihat clipping pada kedua rel suplai." data-share-image="/lab-assets/b8c928d37f6a/preview-id-opamp-non-inverting.jpg">Bagikan</button></div></div>
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Penguat op-amp non-inverting</h1><p>Bandingkan penguatan sefase dan lihat clipping pada kedua rel suplai.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/opamp-non-inverting/">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/lab/opamp-non-inverting/" data-title="Penguat op-amp non-inverting" data-share-description="Bandingkan penguatan sefase dan lihat clipping pada kedua rel suplai." data-share-image="/lab-assets/e23838a077ea/preview-id-opamp-non-inverting.jpg">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>Cara kerja rangkaian</h2><p>U1 membuffer referensi 6 V. U2 memiliki resistor umpan balik 20 kΩ dan resistor 10 kΩ ke referensi. Penguatan sinyal di sekitar 6 V mendekati 3 dengan fase yang sama.</p><p class="model-note">Daya pada beban resistif adalah rerata v(t) × i(t). Untuk sinus tanpa offset gunakan Vpp²/(8R). Model ideal tidak menghitung seluruh arus catu rangkaian aktif. Gunakan hasil ini untuk menilai sinyal. Efisiensi, suhu dan kemampuan menggerakkan speaker fisik memerlukan model daya yang sesuai.</p><p class="model-note">Pilih setiap op-amp di Properti, lalu pilih Dengan catu dan batas arus. Model generik memakai arus diam 1 mA, batas ±40 mA, jarak 0,2 V dari rel, keluaran 2 Ω, pole 1 Hz dan gain DC 100.000. Periksa catu dan kliping sebelum membaca gain.</p>
     <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">CH1</th><td>1 Vpp</td><td>—</td><td>—</td></tr><tr><th scope="row">CH2</th><td>≈ 3 Vpp</td><td>—</td><td>—</td></tr></tbody></table>
@@ -61,7 +61,12 @@
   </figure>
   <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
   <div class="detail-actions">
-    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" d="M3.5 17.1a10 10 0 1 1 3.7 3.6L2 22z"/>
+        <path d="M8.3 6.5c.5 0 .8 0 1 .5l1.1 2.5c.2.4-.1.8-.5 1.2l-.6.7a8 8 0 0 0 3.9 3.5l1.1-1.4c.3-.4.6-.4 1-.2l2.5 1.2c.5.3.3 1.4-.1 2.1-.6.9-1.9 1.4-3.2 1.1-3.9-.9-7.6-4.6-8.2-7.7-.3-1.6.9-3.5 2-3.5Z"/>
+      </svg>WhatsApp
+    </a>
     <button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button>
     <button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button>
   </div>
@@ -78,9 +83,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
-<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
+<script type="module" src="/lab-assets/e23838a077ea/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/e23838a077ea/site-search.mjs"></script>
+<script type="module" src="/lab-assets/e23838a077ea/share.mjs"></script>
 
 </body>
 </html>
