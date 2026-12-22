@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Sakelar NPN di sisi ground"><meta property="og:description" content="Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif."><meta property="og:url" content="https://ecschema.com/id/circuits/npn-switch/"><meta property="og:locale" content="id_ID">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-id-npn-switch.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sakelar NPN di sisi ground">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Sakelar NPN di sisi ground</h1><p>Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=npn-switch">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/npn-switch/" data-title="Sakelar NPN di sisi ground">Bagikan</button></div></div>
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Sakelar NPN di sisi ground</h1><p>Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/npn-switch/">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/lab/npn-switch/" data-title="Sakelar NPN di sisi ground" data-share-description="Gunakan arus basis untuk mengalihkan beban yang terhubung ke suplai positif." data-share-image="/lab-assets/b8c928d37f6a/preview-id-npn-switch.jpg">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>Cara kerja rangkaian</h2><p>Transistor NPN menghantar ketika tegangan basis dinaikkan terhadap emitor lewat R2. Saat S1 tertutup transistor jenuh dan beban 1 kΩ menarik sekitar 11,8 mA. Membuka S1 melepas penggerak basis.</p>
     <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">Q1</th><td>≈ 0,2 V</td><td>≈ 11,8 mA</td><td>≈ 3 mW</td></tr></tbody></table>
-    
+
     <h2>Coba di lab</h2><p>Pilih Q1 dan bandingkan arus basis serta tegangan kolektor–emitor saat S1 terbuka dan tertutup. Pilih R1 untuk membandingkan arus beban. Gunakan contoh MOSFET tertaut untuk mengalihkan LED dan mengukur arusnya.</p>
-    
-    
+
+
     <h2>Contoh terkait</h2><ul><li><a href="/id/circuits/mosfet-led-switch/">Sakelar LED dengan MOSFET kanal-N</a></li><li><a href="/id/circuits/bjt-discrete-logic/">Gerbang NOT, NAND, dan NOR dari transistor</a></li></ul>
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button>
+    <button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Sound system · Two-input mixer"><meta property="og:description" content="Compare the levels of input A, input B, and their mix."><meta property="og:url" content="https://ecschema.com/en/circuits/sound-system-mixer/"><meta property="og:locale" content="en_US">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-en-sound-system-mixer.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sound system · Two-input mixer">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Sound system · Two-input mixer</h1><p>Compare the levels of input A, input B, and their mix.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/?circuit=sound-system-mixer">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/circuits/sound-system-mixer/" data-title="Sound system · Two-input mixer">Share</button></div></div>
+  <div class="lesson-hero"><a href="/en/circuits/">Circuit articles</a><h1>Sound system · Two-input mixer</h1><p>Compare the levels of input A, input B, and their mix.</p><div class="detail-actions"><a class="lab-link prominent" href="/en/lab/sound-system-mixer/">Try it in the lab</a> <button class="lab-button" type="button" data-share="/en/lab/sound-system-mixer/" data-title="Sound system · Two-input mixer" data-share-description="Compare the levels of input A, input B, and their mix." data-share-image="/lab-assets/b8c928d37f6a/preview-en-sound-system-mixer.jpg">Share</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>How the circuit works</h2><p>S1 and S2 connect the sources to R1 and R2. The ratio of R3 to each input resistor sets the gain for that input.</p><p class="model-note">The exercise uses scaled frequencies so you can follow each cycle. Read period T in seconds on the scope and use f = 1/T. Compare frequency ratios within this example. Recalculate filters, impedance and bandwidth at the actual operating frequency for hardware.</p><p class="model-note">Power in a resistive load is the average of v(t) × i(t). For a sine with zero offset use Vpp²/(8R). Ideal active stages omit supply current. These readings describe the signal. Efficiency, temperature and physical speaker drive require a suitable power model.</p>
-    
-    
+
+
     <h2>Try it in the lab</h2><p>Use CH2 at the U1 output. Test A alone, B alone, and both. Set R3 to 100 kΩ to see clipping, then restore it to 20 kΩ.</p>
     <p><a class="lab-link " href="/en/courses/sound-system-repair/">Sound System Repair</a></p>
-    
-    
+
+
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Close</button></form><h2 id="share-title">Share this link</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Link to share</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button><button class="lab-button" type="button" data-native hidden>More sharing options</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Link copied." data-fallback="Select the link and copy it manually.">Copy link</button>
+    <button class="lab-button" type="button" data-native hidden>More sharing options</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/en/"><span>EC</span>Schema</a><a href="/en/privacy/">Privacy</a><button data-analytics-preferences type="button">Analytics preferences</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

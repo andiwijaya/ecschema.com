@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Sound system · Penguat keluaran 8 Ω"><meta property="og:description" content="Uji pengikut tegangan U2 pada beban 8 Ω."><meta property="og:url" content="https://ecschema.com/id/circuits/sound-system-output/"><meta property="og:locale" content="id_ID">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-id-sound-system-output.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sound system · Penguat keluaran 8 Ω">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Sound system · Penguat keluaran 8 Ω</h1><p>Uji pengikut tegangan U2 pada beban 8 Ω.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=sound-system-output">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/sound-system-output/" data-title="Sound system · Penguat keluaran 8 Ω">Bagikan</button></div></div>
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Sound system · Penguat keluaran 8 Ω</h1><p>Uji pengikut tegangan U2 pada beban 8 Ω.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/sound-system-output/">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/lab/sound-system-output/" data-title="Sound system · Penguat keluaran 8 Ω" data-share-description="Uji pengikut tegangan U2 pada beban 8 Ω." data-share-image="/lab-assets/b8c928d37f6a/preview-id-sound-system-output.jpg">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>Cara kerja rangkaian</h2><p>U2 memakai umpan balik langsung dari OUT ke pin −. Penguatan tegangannya mendekati satu dan tahap keluarannya menyuplai arus ke beban R7.</p><p class="model-note">Frekuensi latihan diperlambat agar siklus terlihat. Baca periode T dalam detik pada osiloskop dan hitung f = 1/T. Bandingkan rasio frekuensi dalam contoh ini. Untuk perangkat fisik, hitung kembali filter, impedansi dan lebar pita pada frekuensi sebenarnya.</p><p class="model-note">Daya pada beban resistif adalah rerata v(t) × i(t). Untuk sinus tanpa offset gunakan Vpp²/(8R). Model ideal tidak menghitung seluruh arus catu rangkaian aktif. Gunakan hasil ini untuk menilai sinyal. Efisiensi, suhu dan kemampuan menggerakkan speaker fisik memerlukan model daya yang sesuai.</p>
-    
-    
+
+
     <h2>Coba di lab</h2><p>CH1 membaca U2 + dan CH2 membaca R7 atas. Ukur saat S3 tertutup. Buka S3 dan pindahkan CH2 ke U2 OUT untuk memeriksa bagian sebelum kabel beban.</p>
     <p><a class="lab-link " href="/id/kursus/montir-sound-system/">Montir Sound System</a></p>
-    
-    
+
+
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button>
+    <button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>

@@ -74,6 +74,9 @@ test('solar article and lab events honor consent and share only localized allowe
   lab.emit('ecschema-solar-share', 'copy_link');
   lab.choose(2);
   lab.emit('ecschema-solar-complete');
+  const shared = analyticsFixture({ lang: 'id', choice: 'yes', pathname: '/id/lab/solar-battery-charger/' });
+  shared.emit('ecschema-solar-complete');
+  assert.equal(shared.queue().filter(([verb, name]) => verb === 'event' && name === 'solar_charge_complete').length, 1);
   const events = [...article.queue(), ...lab.queue()].filter(([verb]) => verb === 'event');
   assert.deepEqual(JSON.parse(JSON.stringify(events)), [
     ['event', 'share', { item_id: 'solar-battery-charger', content_type: 'article', method: 'copy_link', content_locale: 'id' }],

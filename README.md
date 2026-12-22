@@ -5,9 +5,20 @@ ECSchema is a bilingual electronics lab for building, simulating, and measuring 
 - `/id/` and `/en/` are the respective homepages.
 - `/id/tutorial/` and `/en/tutorial/` guide beginners through Ohm’s Law, multimeter probes, wiring on a phone, and saving a circuit locally. The tutorial text lives in `tools/tutorial-content.mjs`.
 - `/id/lab/` and `/en/lab/` open a ready-to-run Ohm’s Law example. Add `?circuit=voltage-divider` to open a particular example.
+- Sharing an example from the home page, catalog, lab or circuit article opens the editor directly at `/id/lab/<slug>/` or `/en/lab/<slug>/`. Each page includes localized Open Graph metadata in the initial HTML. WhatsApp, copy and native sharing all use that same URL. Existing `?circuit=` links still work.
 - `/id/lab/troubleshooting/` and `/en/lab/troubleshooting/` open five missions, including an LED that stays dark. Mission progress is stored locally, separately from saved circuits.
 - `/id/circuits/` and `/en/circuits/` list the circuit articles. The [two-transistor oscillator](https://ecschema.com/en/lab/?circuit=bjt-astable) leads the V11 exercises. Its article links to the discrete amplifier, logic, buffer, LED current source, Zener regulator, level shifter, latch, Schmitt trigger, and existing transistor switch exercises.
 - `/id/kursus/` and `/en/courses/` list Radio Repair, Speaker Repair, Amplifier Repair, and Sound System Repair. The sound system syllabus combines a two-input mixer, bypassable filter, and 8 Ω output stage in a mono build. Each course ends with a schematic and a prewired test source.
+
+## Circuit preview images
+
+The committed `lab-assets/preview-<lang>-<slug>.jpg` images are rendered from the simulator’s own circuit templates and SVG drawing functions. After changing a template, title or schematic, refresh the images before building and commit the updated JPEGs and `dist/` together. Only this optional rendering step needs Playwright and Chromium.
+
+```powershell
+npm install --no-save --no-package-lock playwright@1.63.0
+npx playwright install chromium
+node tools/render-share-images.mjs
+```
 
 ## Build and test
 

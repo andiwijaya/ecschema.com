@@ -53,8 +53,8 @@ test('the bilingual lab exposes both boards, the sketch editor and the three mic
     assert.match(index, /featured-example" data-example-card="arduino-enabled-blink"/);
     for (const slug of ['arduino-enabled-blink', 'arduino-adc-pwm', 'esp32-gpio-adc-pwm']) {
       const article = read(`${lang}/circuits/${slug}/index.html`);
-      assert.ok(article.includes(`href="/${lang}/lab/?circuit=${slug}"`));
-      assert.ok(article.includes(`data-share="/${lang}/circuits/${slug}/"`));
+      assert.ok(article.includes(`href="/${lang}/lab/${slug}/"`));
+      assert.ok(article.includes(`data-share="/${lang}/lab/${slug}/"`));
     }
   }
 });
@@ -156,7 +156,7 @@ test('Sound System Repair is fourth and links all modules, fault presets and the
 
 test('all rendered links and assets exist under the intended public routes', () => {
   const pages = readdirSync(output, { recursive: true }).filter(file => file.endsWith('.html'));
-  assert.equal(pages.length, 2 * templates.length + 26);
+  assert.equal(pages.length, 4 * templates.length + 26);
   for (const page of pages) {
     const html = read(page.replaceAll('\\', '/'));
     assert.match(html, /<html lang="(?:en|id)">/);
@@ -171,15 +171,16 @@ test('all rendered links and assets exist under the intended public routes', () 
 
 test('bilingual sitemap, article share and example deep links agree', () => {
   const sitemap = read('sitemap.xml');
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 2 * templates.length + 22);
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 4 * templates.length + 22);
   for (const lang of ['id', 'en']) {
     for (const { slug } of templates) {
       const article = `/${lang}/circuits/${slug}/`;
-      const example = `/${lang}/lab/?circuit=${slug}`;
+      const example = `/${lang}/lab/${slug}/`;
       const html = read(`${article.slice(1)}index.html`);
       assert.ok(sitemap.includes(`<loc>${site}${article}</loc>`));
       const share = html.match(/data-share="([^"]+)"/)?.[1];
-      assert.equal(new URL(share, site).href, site + article);
+      assert.equal(new URL(share, site).href, site + example);
+      assert.ok(sitemap.includes(`<loc>${site}${example}</loc>`));
       assert.ok(html.includes(`href="${example}"`));
       assert.ok(read(`${lang}/lab/index.html`).includes(`data-share="${example}"`));
     }
@@ -320,7 +321,7 @@ test('lab exercises and homepage examples use independent horizontal rows with a
       assert.equal(html.split(`aria-controls="${id}-items"`).length - 1, 2);
     }
     assert.equal([...html.matchAll(/data-example-card="/g)].length, templates.length);
-    assert.equal([...html.matchAll(/data-share="[^"]+\?circuit=/g)].length, templates.length);
+    assert.equal([...html.matchAll(/data-share="\/(?:id|en)\/lab\/[a-z0-9-]+\/"/g)].length, templates.length);
     if (ids.includes('meter-practice')) assert.equal([...html.matchAll(/data-meter-lesson="/g)].length, 5);
   }
   assert.doesNotMatch(read('id/circuits/index.html'), /data-example-shelf/);

@@ -10,14 +10,14 @@
 
 <meta property="og:type" content="article"><meta property="og:site_name" content="ECSchema">
 <meta property="og:title" content="Respons arus rangkaian RL"><meta property="og:description" content="Amati kenaikan arus pada rangkaian seri 100 Ω dan 10 H."><meta property="og:url" content="https://ecschema.com/id/circuits/rl-step-response/"><meta property="og:locale" content="id_ID">
-
+<meta property="og:image" content="https://ecschema.com/lab-assets/b8c928d37f6a/preview-id-rl-step-response.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Respons arus rangkaian RL">
 
 <meta name="theme-color" content="#f0f5f5"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/base.css"><link rel="stylesheet" href="/lab-assets/3861dc00982b/lab.css">
-<link rel="stylesheet" href="/lab-assets/3861dc00982b/site-search.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/base.css"><link rel="stylesheet" href="/lab-assets/b8c928d37f6a/lab.css">
+<link rel="stylesheet" href="/lab-assets/b8c928d37f6a/site-search.css">
 
 
-<script defer src="/lab-assets/3861dc00982b/analytics.js"></script>
+<script defer src="/lab-assets/b8c928d37f6a/analytics.js"></script>
 </head>
 <body class="lesson-page">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
@@ -42,21 +42,29 @@
 </header>
 
 <main class="lesson-main" id="main-content">
-  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Respons arus rangkaian RL</h1><p>Amati kenaikan arus pada rangkaian seri 100 Ω dan 10 H.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/?circuit=rl-step-response">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/circuits/rl-step-response/" data-title="Respons arus rangkaian RL">Bagikan</button></div></div>
+  <div class="lesson-hero"><a href="/id/circuits/">Artikel rangkaian</a><h1>Respons arus rangkaian RL</h1><p>Amati kenaikan arus pada rangkaian seri 100 Ω dan 10 H.</p><div class="detail-actions"><a class="lab-link prominent" href="/id/lab/rl-step-response/">Coba di lab</a> <button class="lab-button" type="button" data-share="/id/lab/rl-step-response/" data-title="Respons arus rangkaian RL" data-share-description="Amati kenaikan arus pada rangkaian seri 100 Ω dan 10 H." data-share-image="/lab-assets/b8c928d37f6a/preview-id-rl-step-response.jpg">Bagikan</button></div></div>
   <article class="lab-panel lesson-content">
     <h2>Cara kerja rangkaian</h2><p>Pada waktu nol, arus induktor 0 A. Tegangan 12 V mendorong arus menuju 120 mA dengan konstanta waktu 100 ms. Resistor berada di sisi ground sehingga CH1 mengukur tegangan pada resistor.</p>
     <h2>Hasil pengukuran yang diharapkan</h2><table><thead><tr><th scope="col">Komponen</th><th scope="col">Tegangan</th><th scope="col">Arus</th><th scope="col">Daya</th></tr></thead><tbody><tr><th scope="row">R1 · 100 ms</th><td>≈ 7,585 V</td><td>≈ 75,85 mA</td><td>≈ 575,4 mW</td></tr><tr><th scope="row">R1 · 300 ms</th><td>≈ 11,403 V</td><td>≈ 114,03 mA</td><td>≈ 1,300 W</td></tr></tbody></table>
-    
+
     <h2>Coba di lab</h2><p>Tekan Langkah sekali hingga 100 ms, lalu lanjut sampai 300 ms. Bandingkan grafik arus dengan tegangan CH1 dibagi 100 Ω. Ulangi dengan nilai induktansi L1 yang berbeda untuk membandingkan waktu naik.</p>
-    
-    
-    
+
+
+
   </article>
 </main>
 <dialog class="lab-dialog" id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button class="lab-button dialog-close">Tutup</button></form><h2 id="share-title">Bagikan tautan ini</h2>
+  <figure id="share-preview" hidden>
+    <img width="1200" height="630" alt="">
+    <figcaption><strong></strong><span></span></figcaption>
+  </figure>
   <label for="share-url">Tautan untuk dibagikan</label><input id="share-url" type="url" readonly>
-  <div class="detail-actions"><button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button><button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button></div>
+  <div class="detail-actions">
+    <a class="lab-link prominent" data-whatsapp target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+    <button class="lab-button prominent" type="button" data-copy data-success="Tautan disalin." data-fallback="Pilih lalu salin tautan secara manual.">Salin tautan</button>
+    <button class="lab-button" type="button" data-native hidden>Opsi berbagi lainnya</button>
+  </div>
   <p role="status"></p>
 </dialog>
 <footer class="lab-footer"><a class="brand" href="/id/"><span>EC</span>Schema</a><a href="/id/privacy/">Privasi</a><button data-analytics-preferences type="button">Preferensi Analytics</button></footer>
@@ -70,9 +78,9 @@
   <button class="lab-button site-search-retry" type="button" hidden></button>
   <ul class="site-search-results" id="site-search-results"></ul>
 </dialog>
-<script type="module" src="/lab-assets/3861dc00982b/site-menu.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/site-search.mjs"></script>
-<script type="module" src="/lab-assets/3861dc00982b/share.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-menu.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/site-search.mjs"></script>
+<script type="module" src="/lab-assets/b8c928d37f6a/share.mjs"></script>
 
 </body>
 </html>
