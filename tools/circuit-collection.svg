@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>ECSchema</title>
+  <defs>
+    <radialGradient id="board" cx="50%" cy="40%" r="66%">
+      <stop stop-color="#105450"/><stop offset=".65" stop-color="#092d32"/><stop offset="1" stop-color="#061c25"/>
+    </radialGradient>
+    <linearGradient id="metal" x2=".8" y2="1">
+      <stop stop-color="#c7ffed"/><stop offset=".4" stop-color="#57f2c4"/><stop offset="1" stop-color="#00a895"/>
+    </linearGradient>
+    <linearGradient id="chip" x2=".35" y2="1">
+      <stop stop-color="#1b645e"/><stop offset="1" stop-color="#092630"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" x="12" y="8" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1.7" fill="#75dfc5" opacity=".21"/>
+    </pattern>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M0 42V0H42" fill="none" stroke="#88fcd8" stroke-width="2" opacity=".18"/>
+    </pattern>
+    <filter id="halo" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <g id="pad" fill="#0a3236" stroke="currentColor" stroke-width="5">
+      <circle r="11"/><circle r="3" fill="currentColor" stroke="none"/>
+    </g>
+    <g id="tracks" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#27766e" stroke-width="4" opacity=".73">
+        <path d="M-10 58H135L184 107H243L298 162H446 M-10 101H131L193 163H230L271 204H446"/>
+        <path d="M433 121H365L277 33H225L181-11 M474 56 411-7 M-12 282H97L135 244"/>
+        <path d="M-10 412H96L138 370H215L255 330H270 M-10 473H105L159 419H238L271 386H325"/>
+        <path d="M10 641 130 521H221L317 425H406L448 383 M207 640 265 582V533L337 461H391"/>
+        <path d="M300 642V564L340 524 M376 642 432 586 M470 641 509 602H546"/>
+      </g>
+      <g color="#459c92">
+        <use href="#pad" x="433" y="121"/><use href="#pad" x="135" y="244"/><use href="#pad" x="325" y="386"/>
+        <use href="#pad" x="391" y="461"/><use href="#pad" x="340" y="524"/><use href="#pad" x="546" y="602"/>
+        <use href="#pad" x="270" y="330"/>
+      </g>
+      <g stroke="currentColor" stroke-width="6">
+        <path d="M-10 179H132L199 246H446 M446 330H328L278 280H178L127 331H90"/>
+        <path d="M516 85 411-20"/>
+        <use href="#pad" x="90" y="331"/><use href="#pad" x="132" y="179"/>
+      </g>
+      <g stroke="#58d6bb" stroke-width="5" color="#58d6bb">
+        <path d="M446 288H344 M-10 552H49L137 464H190"/>
+        <use href="#pad" x="344" y="288"/><use href="#pad" x="190" y="464"/>
+      </g>
+    </g>
+    <g id="pins" fill="url(#metal)">
+      <rect x="-184" y="-94" width="60" height="20" rx="5"/><rect x="-184" y="-52" width="60" height="20" rx="5"/>
+      <rect x="-184" y="-10" width="60" height="20" rx="5"/>
+      <rect x="-184" y="32" width="60" height="20" rx="5"/><rect x="-184" y="74" width="60" height="20" rx="5"/>
+    </g>
+    <path id="signal" d="M-104 0H-90C-50 0-54-67-22-67S-10 67 22 67 50 0 90 0H104"
+          stroke-linecap="round" fill="none" stroke-width="17"/>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#board)"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <use href="#tracks" color="#41d6ac"/>
+  <use href="#tracks" color="#ffc46d" transform="translate(1200 0) scale(-1 1)"/>
+
+  <!-- Keep the mark and wordmark inside the central square for compact link previews. -->
+  <g transform="translate(600 246)">
+    <rect x="-146" y="-146" width="292" height="292" rx="54" fill="#15f6bb" filter="url(#halo)" opacity=".29"/>
+    <use href="#pins"/><use href="#pins" transform="rotate(90)"/><use href="#pins" transform="rotate(180)"/><use href="#pins" transform="rotate(270)"/>
+    <rect x="-145" y="-145" width="290" height="290" rx="49" fill="url(#metal)"/>
+    <rect x="-133" y="-133" width="266" height="266" rx="39" fill="url(#chip)" stroke="#083840" stroke-width="4"/>
+    <rect x="-130" y="-130" width="260" height="260" rx="37" fill="url(#grid)"/>
+    <circle cx="-94" cy="-94" r="9" fill="#ffca70"/>
+    <use href="#signal" stroke="#33f9b6" filter="url(#halo)"/>
+    <use href="#signal" stroke="#f1fff9"/>
+  </g>
+  <text x="600" y="555" fill="#f1fff9" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-weight="700" font-size="105" letter-spacing="-5"><tspan fill="#6ef1c4">EC</tspan>Schema</text>
+</svg>
